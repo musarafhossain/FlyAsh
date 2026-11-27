@@ -67,7 +67,6 @@
   },
   "sales": {
     "list": "Sales fetched successfully",
-    "upcoming": "Upcoming deliveries fetched successfully",
     "saved": "Sale saved successfully",
     "fetched": "Sale fetched successfully",
     "updated": "Sale updated successfully",
@@ -87,8 +86,6 @@
     "discount_too_big": "Discount cannot be more than subtotal + transport charge",
     "payments_over_total": "Payments (₹{paid}) cannot be more than the total (₹{total})",
     "select_customer": "Select a customer or add a new one",
-    "delivery_date_required": "Delivery date is required for a booking",
-    "delivery_before_sale": "Delivery date cannot be before the sale date",
     "delivery_added": "Delivery saved",
     "delivery_removed": "Delivery removed",
     "closed": "Booking closed with the delivered quantities",

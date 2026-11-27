@@ -7,7 +7,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/list_items.dart';
-import '../../../../core/widgets/status_pill.dart';
 import '../../domain/sale.dart';
 import '../../domain/sale_summary.dart';
 import '../sale_labels.dart';
@@ -23,8 +22,6 @@ class SaleTile extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.showCustomer = false,
-    this.showDelivery = false,
-    this.action,
   });
 
   final SaleSummary sale;
@@ -34,21 +31,12 @@ class SaleTile extends StatelessWidget {
   final ValueChanged<BuildContext>? onLongPress;
   final bool showCustomer;
 
-  /// A button shown under the row (e.g. "Mark delivered").
-  final Widget? action;
-
-  /// Upcoming deliveries: the delivery date instead of the sale date, and
-  /// an "Overdue" pill when it has passed.
-  final bool showDelivery;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = context.tokens;
     final s = sale;
-    final date = showDelivery && s.deliveryDate != null
-        ? l.deliverOn(Fmt.date(s.deliveryDate))
-        : Fmt.date(s.saleDate);
+    final date = Fmt.date(s.saleDate);
     final title = showCustomer ? (s.customerName ?? s.invoiceNo) : s.invoiceNo;
     final subtitle = showCustomer
         ? '${s.invoiceNo} · $date'
@@ -89,7 +77,7 @@ class SaleTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.caption.copyWith(
-                          color: s.isOverdue ? t.error : t.textSecondary,
+                          color: t.textSecondary,
                         ),
                       ),
                     ],
@@ -107,18 +95,11 @@ class SaleTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: Space.s1),
-                    if (showDelivery && s.isOverdue)
-                      StatusPill(l.overdue, tone: StatusTone.error)
-                    else
-                      SaleStatusPill(s),
+                    SaleStatusPill(s),
                   ],
                 ),
               ],
             ),
-            if (action != null) ...[
-              const SizedBox(height: Space.s2),
-              Align(alignment: Alignment.centerRight, child: action),
-            ],
           ],
         ),
       ),
@@ -133,18 +114,11 @@ class SalesTable extends StatelessWidget {
     required this.sales,
     this.onOpen,
     this.showCustomer = false,
-    this.showDelivery = false,
-    this.actionBuilder,
   });
 
   final List<SaleSummary> sales;
   final ValueChanged<SaleSummary>? onOpen;
   final bool showCustomer;
-  final bool showDelivery;
-
-  /// Last column with a button per row (e.g. "Mark delivered").
-  final Widget Function(SaleSummary sale)? actionBuilder;
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -153,13 +127,11 @@ class SalesTable extends StatelessWidget {
       columns: [
         TableColumnDef(l.invoiceNo, flex: 2),
         if (showCustomer) TableColumnDef(l.customerDetails, flex: 3),
-        TableColumnDef(showDelivery ? l.deliveryDate : l.date, flex: 2),
+        TableColumnDef(l.date, flex: 2),
         TableColumnDef(l.type, flex: 2),
         TableColumnDef(l.total, flex: 2, alignEnd: true),
         TableColumnDef(l.due, flex: 2, alignEnd: true),
         TableColumnDef(l.status, flex: 2, alignEnd: true),
-        if (actionBuilder != null)
-          const TableColumnDef('', flex: 3, alignEnd: true),
       ],
       rows: [
         for (final s in sales)
@@ -174,20 +146,16 @@ class SalesTable extends StatelessWidget {
                 ],
               ),
             Text(
-              Fmt.date(showDelivery ? s.deliveryDate : s.saleDate),
+              Fmt.date(s.saleDate),
               maxLines: 1,
               style: AppTypography.body.copyWith(
-                color: s.isOverdue ? t.error : t.textSecondary,
+                color: t.textSecondary,
               ),
             ),
             CellText(l.saleTypeText(s.type)),
             CellText(Fmt.money(s.total)),
             _DueCell(sale: s),
-            if (showDelivery && s.isOverdue)
-              StatusPill(l.overdue, tone: StatusTone.error)
-            else
-              SaleStatusPill(s),
-            if (actionBuilder != null) actionBuilder!(s),
+            SaleStatusPill(s),
           ],
       ],
       onTapRow: onOpen == null ? null : (i) => onOpen!(sales[i]),

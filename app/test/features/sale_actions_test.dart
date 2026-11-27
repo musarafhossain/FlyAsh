@@ -158,22 +158,6 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(1440, 900)]) {
-    testWidgets('Upcoming deliveries: "Mark delivered" on a row '
-        '(${size.width.toInt()} px)', (tester) async {
-      await openAt(tester, '/sales/upcoming', size: size);
-      expect(find.textContaining('INV-000105'), findsWidgets);
-      await tester.tap(find.widgetWithText(TextButton, 'Mark delivered'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Mark delivered'));
-      await tester.pumpAndSettle();
-      expect(last('POST', '/sales/105/deliver'), isNotNull);
-      expect(find.text('Marked as delivered'), findsOneWidget);
-      expect(find.text('No deliveries pending'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
-  for (final size in const [Size(360, 800), Size(1440, 900)]) {
     testWidgets('sheets: no overflow at ${size.width.toInt()} px (Bengali)', (
       tester,
     ) async {

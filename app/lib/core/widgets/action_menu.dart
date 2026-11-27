@@ -63,7 +63,9 @@ Future<void> showActionMenu(
       overlay.size.width - at.dx,
       overlay.size.height - at.dy,
     ),
-    constraints: const BoxConstraints(minWidth: 240, maxWidth: 300),
+    // WhatsApp-style compact menu: narrow enough not to dominate a phone,
+    // while every normal action keeps the 48 dp touch target.
+    constraints: const BoxConstraints(minWidth: 192, maxWidth: 240),
     color: t.surface,
     elevation: 8,
     shadowColor: Colors.black.withValues(alpha: 0.35),
@@ -79,19 +81,20 @@ Future<void> showActionMenu(
           PopupMenuItem<ActionMenuItem>(
             value: item,
             enabled: item.enabled,
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: Space.s5),
+            height: item.hint == null ? kMinTouchTarget : 56,
+            padding: const EdgeInsets.symmetric(horizontal: Space.s3),
             child: Row(
               children: [
                 Icon(
                   item.icon,
+                  size: 20,
                   color: !item.enabled
                       ? t.textDisabled
                       : item.destructive
                       ? t.error
                       : t.textSecondary,
                 ),
-                const SizedBox(width: Space.s5),
+                const SizedBox(width: Space.s3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +103,7 @@ Future<void> showActionMenu(
                       Text(
                         item.label,
                         style: AppTypography.body.copyWith(
-                          fontSize: 16,
+                          fontSize: 14,
                           color: !item.enabled
                               ? t.textDisabled
                               : item.destructive

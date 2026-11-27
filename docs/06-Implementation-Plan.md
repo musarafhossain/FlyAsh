@@ -117,11 +117,12 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 **Done when:** an instant sale with 2 items, transport, discount and a partial payment shows the correct total, due and status everywhere (tax % was added later: total = subtotal + transport − discount + tax).
 
 ### Step 8 · Sales extras
-- [ ] API: payments add / delete, `deliver`, `cancel` (blocked with payments), `upcoming-deliveries`
-- [ ] App: add payment sheet, mark delivered, cancel, upcoming deliveries screen
+- [ ] API: payments add / delete, `deliver`, `cancel` (blocked with payments)
+- [ ] App: add payment sheet, mark delivered, cancel
 - [x] Receipt PDF (factory header + static logo, items, totals, paid, due) → share / print / save (F17, 2026-11-16)
 - [ ] Tests: status transitions, the overpayment block, booking revenue counted on the delivered date
 - [x] Partial deliveries for bookings: `sale_deliveries` tables (0029), `POST`/`DELETE` deliveries, `POST close`, revenue by delivery date, app Add delivery / Close booking / Deliveries list (2026-11-27)
+- [x] Booking sale detail: every non-cancelled item shows delivered / remaining quantities and its delivery progress bar; delivery history retains the date and note per delivery (2026-11-27)
 
 ### Step 9 · Labours & attendance
 - [ ] API: labours CRUD + status (left date), `GET/PUT /attendance` with wage snapshot, labour monthly calendar

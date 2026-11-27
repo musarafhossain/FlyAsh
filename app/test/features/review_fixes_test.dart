@@ -160,14 +160,14 @@ void main() {
     testWidgets('a section left on an inner page is back on its list: swipe '
         'from Home shows the Sales list and can swipe on', (tester) async {
       await openApp(tester);
-      testContainer.read(routerProvider).go('/sales/upcoming');
+      testContainer.read(routerProvider).go('/sales/104');
       await tester.pumpAndSettle();
-      expect(path(), '/sales/upcoming');
+      expect(path(), '/sales/104');
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
       expect(path(), '/home');
       await swipe(tester, left: true);
-      expect(path(), '/sales', reason: 'the list, not Upcoming deliveries');
+      expect(path(), '/sales', reason: 'the list, not its detail page');
       await swipe(tester, left: true);
       expect(path(), '/attendance', reason: 'swiping still works');
     });

@@ -80,8 +80,8 @@ class _AppShellState extends State<AppShell> {
     // A section always opens on its first screen (the list), also when a
     // detail page of it was left open earlier.
     if (index != current && !atRoot && kPrimaryBranches.contains(current)) {
-      // Leaving a bottom-bar section on an inner page (Upcoming deliveries,
-      // a form …): put it back on its list first, so swiping to it later
+      // Leaving a bottom-bar section on an inner page (a form, for example):
+      // put it back on its list first, so swiping to it later
       // shows the list (and swiping works there).
       widget.shell.goBranch(current, initialLocation: true);
       WidgetsBinding.instance.addPostFrameCallback((_) {

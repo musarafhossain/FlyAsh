@@ -44,7 +44,6 @@ async function seedOctober(client: any) {
       type: 'booking',
       customer_id: customer.id,
       sale_date: '2026-10-11',
-      delivery_date: '2026-10-20',
       items: [{ product_id: brick.id, quantity: 2000 }],
       payment: { amount: 3000, method: 'cash' },
     })
@@ -60,7 +59,6 @@ async function seedOctober(client: any) {
       type: 'booking',
       customer_id: customer.id,
       sale_date: '2026-10-12',
-      delivery_date: '2099-01-01',
       items: [{ product_id: brick.id, quantity: 100 }],
     })
 
@@ -198,7 +196,6 @@ test.group('Reports', (group) => {
         type: 'booking',
         new_customer: { name: 'Split Buyer', phone: '9833334444' },
         sale_date: '2026-09-01',
-        delivery_date: '2026-10-31',
         items: [{ product_id: product.body().data.id, quantity: 1000 }],
         tax_percent: 10,
       })
@@ -243,7 +240,6 @@ test.group('Reports', (group) => {
       'today_sales',
       'total_due',
       'deliveries_today',
-      'overdue_deliveries',
       'present_today',
       'labours_total',
       'month_expenses',

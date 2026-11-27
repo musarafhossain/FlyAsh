@@ -78,26 +78,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     ref.onDataChanged({DataTag.dashboard}, () => unawaited(_load()));
     final l = context.l10n;
     final data = _data;
-    final overdue = data?.overdueDeliveries ?? 0;
-
     return Scaffold(
       // In the swipe pager the bar stays put; only its contents change.
       backgroundColor: sectionBackground(context),
       appBar: SectionAppBar(
         leading: ShellMenuButton.maybe(context),
         title: Text(l.navHome),
-        actions: [
-          IconButton(
-            tooltip: l.upcomingDeliveries,
-            onPressed: () => context.go('/sales/upcoming'),
-            icon: Badge.count(
-              count: overdue,
-              isLabelVisible: overdue > 0,
-              child: const Icon(Icons.notifications_outlined),
-            ),
-          ),
-          const AppBarActions(),
-        ],
+        actions: const [AppBarActions()],
       ),
       body: AppRefreshIndicator(
         onRefresh: () => QueryCache.fresh(_load),
@@ -154,13 +141,10 @@ class _Body extends ConsumerWidget {
         ),
         KpiChip(
           icon: Icons.local_shipping_outlined,
-          label: (d?.overdueDeliveries ?? 0) > 0
-              ? l.deliveriesTodayOverdue('${d!.overdueDeliveries}')
-              : l.deliveriesToday,
+          label: l.deliveriesToday,
           value: '${d?.deliveriesToday ?? 0}',
           loading: loading,
           tint: KpiTint.sky,
-          onTap: () => context.go('/sales/upcoming'),
         ),
         KpiChip(
           icon: Icons.how_to_reg_outlined,

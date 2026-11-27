@@ -23,9 +23,6 @@ const saleFields = {
   new_customer: vine.object(customerFields).optional(),
   /** Defaults to today */
   sale_date: pastDateRule().optional(),
-  /** Booking only (required for bookings) */
-  delivery_date: dateRule().optional(),
-  delivery_address: vine.string().trim().maxLength(500).nullable().optional(),
   items: vine.array(item).minLength(1).maxLength(50),
   transport_charge: moneyRule().optional(),
   discount: moneyRule().optional(),

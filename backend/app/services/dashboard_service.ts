@@ -22,15 +22,13 @@ export default class DashboardService {
       .sum('due_amount as total')
       .first()
 
-    const deliveriesToday = await notDeletedSales()
-      .where('status', 'booked')
-      .where('delivery_date', date)
-      .count('* as count')
-      .first()
-
-    const overdue = await notDeletedSales()
-      .where('status', 'booked')
-      .where('delivery_date', '<', date)
+    // Only actual deliveries count; bookings have no planned delivery date.
+    const deliveriesToday = await db
+      .from('sale_deliveries')
+      .join('sales', 'sales.id', 'sale_deliveries.sale_id')
+      .where('sale_deliveries.delivered_date', date)
+      .whereNull('sales.deleted_at')
+      .whereNot('sales.status', 'cancelled')
       .count('* as count')
       .first()
 
@@ -55,7 +53,6 @@ export default class DashboardService {
       today_sales: { amount: fromPaise(todaySales.paise), count: todaySales.count },
       total_due: money(due?.total),
       deliveries_today: Number(deliveriesToday?.count ?? 0),
-      overdue_deliveries: Number(overdue?.count ?? 0),
       present_today: Number(present?.count ?? 0),
       labours_total: Number(labours[0]?.$extras.total ?? 0),
       month_expenses: money(expenses?.total),

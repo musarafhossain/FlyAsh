@@ -25,8 +25,6 @@ export type SaleInput = {
   customer_id?: string
   new_customer?: { name: string; phone?: string | null; address?: string | null }
   sale_date?: string
-  delivery_date?: string
-  delivery_address?: string | null
   items: SaleItemInput[]
   transport_charge?: number
   discount?: number
@@ -62,7 +60,6 @@ export default class SaleService {
     return db.transaction(async (trx) => {
       const saleDate = input.sale_date ?? today()
       const isBooking = input.type === 'booking'
-      this.assertDeliveryDate(isBooking, saleDate, input.delivery_date)
 
       const customerId = await this.resolveCustomer(input, userId, trx)
 
@@ -73,9 +70,7 @@ export default class SaleService {
         status: isBooking ? 'booked' : 'delivered',
         customerId,
         saleDate,
-        deliveryDate: isBooking ? input.delivery_date! : null,
         deliveredDate: isBooking ? null : saleDate,
-        deliveryAddress: input.delivery_address ?? null,
         transportCharge: money(input.transport_charge),
         discount: money(input.discount),
         taxPercent: money(input.tax_percent),
@@ -117,12 +112,6 @@ export default class SaleService {
       sale.useTransaction(trx)
       const saleDate = input.sale_date ?? sale.saleDate
       const isBooking = sale.type === 'booking'
-      this.assertDeliveryDate(
-        isBooking,
-        saleDate,
-        input.delivery_date ?? sale.deliveryDate ?? undefined
-      )
-
       if (isBooking) {
         const first = await SaleDelivery.query({ client: trx })
           .where('sale_id', sale.id)
@@ -138,10 +127,8 @@ export default class SaleService {
       sale.merge({
         customerId,
         saleDate,
-        deliveryDate: isBooking ? (input.delivery_date ?? sale.deliveryDate) : null,
         // Instant sales are delivered on their sale date
         deliveredDate: isBooking ? sale.deliveredDate : saleDate,
-        deliveryAddress: input.delivery_address ?? null,
         transportCharge: money(input.transport_charge),
         discount: money(input.discount),
         taxPercent: money(input.tax_percent),
@@ -580,13 +567,4 @@ export default class SaleService {
     return customer.id
   }
 
-  private static assertDeliveryDate(isBooking: boolean, saleDate: string, deliveryDate?: string) {
-    if (!isBooking) return
-    if (!deliveryDate) {
-      throw AppError.validation('delivery_date', 'sales.delivery_date_required')
-    }
-    if (deliveryDate < saleDate) {
-      throw AppError.validation('delivery_date', 'sales.delivery_before_sale')
-    }
-  }
 }

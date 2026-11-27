@@ -308,8 +308,8 @@ void main() {
     await api.post('/auth/logout', parse: (d) => d);
   }, skip: !live);
 
-  // F10: read-only checks of the sales list, filters, detail and upcoming.
-  test('F10: sales list, filters, detail, upcoming deliveries', () async {
+  // F10: read-only checks of the sales list, filters and detail.
+  test('F10: sales list, filters and detail', () async {
     final api = c.read(apiClientProvider);
     final res = await api.post(
       '/auth/login',
@@ -358,9 +358,6 @@ void main() {
     final sale = await repo.get(first.id);
     expect(sale.summary.invoiceNo, first.invoiceNo);
     expect(sale.items, isNotEmpty);
-
-    final upcoming = await repo.upcoming();
-    expect(upcoming.items.every((s) => s.status == 'booked'), isTrue);
 
     await api.post('/auth/logout', parse: (d) => d);
   }, skip: !live);
@@ -454,14 +451,10 @@ void main() {
         type: 'booking',
         customerId: customerId,
         saleDate: today,
-        deliveryDate: today,
-        deliveryAddress: 'Live test road',
         items: [item('500')],
       ),
     );
     expect(booking.summary.status, 'booked');
-    final upcoming = await sales.upcoming();
-    expect(upcoming.items.map((s) => s.id), contains(booking.id));
     final (delivered, _) = await sales.deliver(
       booking.id,
       deliveredDate: today,
@@ -474,7 +467,6 @@ void main() {
         type: 'booking',
         customerId: customerId,
         saleDate: today,
-        deliveryDate: today,
         items: [item('100')],
         payment: const PaymentInput(amount: '100'),
       ),
@@ -721,12 +713,6 @@ void main() {
         .read(expensesRepositoryProvider)
         .list(range: DateRange.preset(DatePreset.thisMonth, today));
     expect(d.monthExpenses, month.extra['period_total']);
-
-    final upcoming = await c.read(salesRepositoryProvider).upcoming();
-    expect(
-      upcoming.items.where((s) => s.isOverdue).length,
-      lessThanOrEqualTo(d.overdueDeliveries),
-    );
 
     await api.post('/auth/logout', parse: (d) => d);
   }, skip: !live);

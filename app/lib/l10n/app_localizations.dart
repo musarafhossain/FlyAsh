@@ -1436,47 +1436,11 @@ abstract class AppLocalizations {
   /// **'Custom…'**
   String get presetCustom;
 
-  /// No description provided for @upcomingDeliveries.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming deliveries'**
-  String get upcomingDeliveries;
-
-  /// No description provided for @noUpcomingDeliveries.
-  ///
-  /// In en, this message translates to:
-  /// **'No deliveries pending'**
-  String get noUpcomingDeliveries;
-
-  /// No description provided for @noUpcomingDeliveriesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookings waiting for delivery will show here.'**
-  String get noUpcomingDeliveriesMessage;
-
-  /// No description provided for @overdue.
-  ///
-  /// In en, this message translates to:
-  /// **'Overdue'**
-  String get overdue;
-
-  /// No description provided for @deliverOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Deliver {date}'**
-  String deliverOn(String date);
-
   /// No description provided for @saleDate.
   ///
   /// In en, this message translates to:
   /// **'Sale date'**
   String get saleDate;
-
-  /// No description provided for @deliveryDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery date'**
-  String get deliveryDate;
 
   /// No description provided for @deliveredOn.
   ///
@@ -1681,12 +1645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this customer'**
   String get useThisCustomer;
-
-  /// No description provided for @deliveryAddressOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery address (optional)'**
-  String get deliveryAddressOptional;
 
   /// No description provided for @selectProduct.
   ///

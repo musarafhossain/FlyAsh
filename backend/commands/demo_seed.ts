@@ -149,15 +149,13 @@ export default class DemoSeed extends BaseCommand {
         const items = lines.filter(
           (item, index) => lines.findIndex((x) => x.product_id === item.product_id) === index
         )
-        const deliveryDate = isBooking ? d.plus({ days: this.int(2, 12) }) : null
+        const deliveredDate = isBooking ? d.plus({ days: this.int(2, 12) }) : null
 
         const id = await SaleService.create(
           {
             type: isBooking ? 'booking' : 'instant',
             customer_id: this.pick(this.chance(0.6) ? regulars : buyers).id,
             sale_date: saleDate,
-            delivery_date: deliveryDate ? iso(deliveryDate) : undefined,
-            delivery_address: isBooking && this.chance(0.5) ? `Site at ${this.pick(places)}` : null,
             items,
             transport_charge: this.chance(0.55) ? this.pick([500, 800, 1000, 1200, 1500, 2000]) : 0,
             discount: this.chance(0.15) ? this.pick([100, 200, 300, 500]) : 0,
@@ -211,11 +209,11 @@ export default class DemoSeed extends BaseCommand {
 
         // Bookings: most past ones delivered; a few cancelled (only without payments)
         await sale.refresh()
-        if (isBooking && deliveryDate && deliveryDate <= end) {
+        if (isBooking && deliveredDate && deliveredDate <= end) {
           if (Number(sale.paidAmount) === 0 && this.chance(0.08)) {
             await SaleService.cancel(sale)
           } else if (this.chance(0.9)) {
-            await SaleService.deliver(sale, iso(deliveryDate))
+            await SaleService.deliver(sale, iso(deliveredDate))
           }
         }
       }

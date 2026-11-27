@@ -164,7 +164,7 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 | SALE-6 | **Payment at the time of sale:** amount received now (for bookings this is the **advance**), plus the payment method (Cash / UPI / Bank / Other) | P0 |
 | SALE-7 | **Add a later payment** to any sale (date, amount, method, note). Payments are listed on the sale with dates | P0 |
 | SALE-8 | Payment status is automatic: **Paid / Partial / Due** | P0 |
-| SALE-9 | **Booking fields:** expected delivery date (required), delivery address (defaults to the customer's address) | P0 |
+| SALE-9 | **Booking creation:** no planned delivery fields. The actual delivery date and item quantities are recorded later when a delivery is added | P0 |
 | SALE-10 | Booking status: **Booked → Delivered** or **Cancelled**. "Mark as delivered" delivers everything still left in one delivery (date defaults to today). A booking becomes **Delivered automatically** once its deliveries cover every item. **Close booking** ends it at what was delivered: undelivered quantities are removed and the bill shrinks. Cancel only works without payments and without deliveries | P0 |
 | SALE-10a | **Partial deliveries** of a booking (e.g. 500 bricks booked → 100, 250, 150 delivered on different days). Each delivery has a date (default today, not before the sale date, not in the future), a quantity per item (up to what is left) and an optional note. Deliveries are listed on the sale, newest first; a delivery can be deleted (long press). An edit cannot cut an item below what was delivered | P0 |
 | SALE-11 | Each sale gets an automatic **invoice number** (`INV-000001`, sequential) | P0 |
@@ -174,7 +174,6 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 | SALE-15 | Edit a sale (items, prices, charges, notes). Totals and status are recalculated | P0 |
 | SALE-16 | Delete a sale, with confirmation (soft delete, removed from all reports) | P1 |
 | SALE-17 | Notes field | P1 |
-| SALE-18 | "Upcoming deliveries" list: bookings not yet delivered, sorted by delivery date, with overdue ones highlighted | P1 |
 
 ### 5.6 Labours (LAB)
 
@@ -315,7 +314,7 @@ All calculations are done **on the server**. The app only displays the results. 
 | Partial delivery | A booking can be delivered in parts. Each delivery stores its share of the total (with tax) in proportion to the quantities it carried. When every item is fully delivered the sale becomes `delivered` (delivered date = the last delivery). **Close booking** removes the undelivered quantities, recalculates the bill and marks it `delivered` |
 | Cancel | Only a `booked` sale without deliveries can be cancelled. If it has payments, the owner must first delete them (refund) before cancelling; deliveries must be deleted first too (or the booking closed) |
 | Which date counts | Sales are counted on the **delivery date**: the sale date for instant sales; for bookings, each delivery counts on its own date with its share of the total (with tax) |
-| Pending bookings | Booked but not (fully) delivered: the undelivered part is not counted in sales yet. Shown in "Upcoming deliveries", and their advances appear in collections |
+| Pending bookings | Booked but not (fully) delivered: the undelivered part is not counted in sales yet; their advances appear in collections |
 | Dues | Due amounts count for `delivered` sales only. For `booked` sales the remaining amount is shown as "balance to collect on delivery" |
 
 ### 6.3 Attendance and Wages
@@ -346,7 +345,7 @@ All calculations are done **on the server**. The app only displays the results. 
 |---|---|
 | Today's sales | Σ total of instant sales today + Σ amount of booking deliveries made today |
 | Total due | Σ due of all delivered, non-deleted sales |
-| Deliveries today | Count of `booked` sales with delivery date = today (overdue counted separately) |
+| Deliveries today | Count of actual booking deliveries recorded today |
 | Present today | Labours marked present today |
 | This month's expenses | Σ expenses from the 1st of the month to today |
 

@@ -30,8 +30,8 @@ import '../../../../core/widgets/skeletons.dart';
 /// Sales list (03-AppFlow §5.3): tabs All / Instant / Booking, search by
 /// invoice no., customer or phone (400 ms debounce), filter sheet (date
 /// range presets + status), infinite scroll. Cards on phones and tablets,
-/// a table on desktop. The truck button opens upcoming deliveries; the
-/// "New sale" button opens the form and then the saved sale.
+/// a table on desktop. The "New sale" button opens the form and then the
+/// saved sale.
 class SalesListPage extends ConsumerStatefulWidget {
   const SalesListPage({super.key, this.initialPeriod});
 
@@ -132,14 +132,7 @@ class _SalesListPageState extends ConsumerState<SalesListPage> {
       appBar: SectionAppBar(
         leading: ShellMenuButton.maybe(context),
         title: Text(l.navSales),
-        actions: [
-          IconButton(
-            tooltip: l.upcomingDeliveries,
-            onPressed: () => context.push('/sales/upcoming'),
-            icon: const Icon(Icons.local_shipping_outlined),
-          ),
-          const AppBarActions(),
-        ],
+        actions: const [AppBarActions()],
       ),
       floatingActionButton: FloatingActionButton.extended(
         // Own tag: several sections are alive at once (swipe pager).

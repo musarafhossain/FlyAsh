@@ -428,6 +428,7 @@ class DetailRow extends StatelessWidget {
     required this.leading,
     required this.title,
     this.subtitle,
+    this.footer,
     required this.amount,
     this.amountColor,
     this.onLongPress,
@@ -436,6 +437,10 @@ class DetailRow extends StatelessWidget {
   final Widget leading;
   final String title;
   final String? subtitle;
+
+  /// Optional content below the subtitle, for example a delivery progress
+  /// indicator on a booked sale item.
+  final Widget? footer;
   final String amount;
   final Color? amountColor;
 
@@ -474,6 +479,10 @@ class DetailRow extends StatelessWidget {
                         fontFeatures: AppTypography.tabular,
                       ),
                     ),
+                  if (footer != null) ...[
+                    const SizedBox(height: Space.s2),
+                    footer!,
+                  ],
                 ],
               ),
             ),

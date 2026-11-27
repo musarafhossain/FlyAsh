@@ -190,12 +190,6 @@ pw.Document _receipt(
                     small(s.customerPhone!),
                   if (sale.customerAddress?.isNotEmpty ?? false)
                     small(sale.customerAddress!, maxWidth: 280),
-                  if (sale.deliveryAddress?.isNotEmpty ?? false) ...[
-                    gap(8),
-                    label(l.deliverTo),
-                    gap(4),
-                    small(sale.deliveryAddress!, color: ink, maxWidth: 280),
-                  ],
                 ],
               ),
             ),
@@ -211,11 +205,6 @@ pw.Document _receipt(
                   label(l.deliveredOnLabel),
                   gap(4),
                   t(Fmt.date(sale.deliveredDate), color: ink),
-                ] else if (s.deliveryDate != null) ...[
-                  gap(8),
-                  label(l.deliveryDate),
-                  gap(4),
-                  t(Fmt.date(s.deliveryDate), color: ink),
                 ],
                 gap(8),
                 label(l.status),

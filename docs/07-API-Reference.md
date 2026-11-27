@@ -223,7 +223,7 @@ The examples in this document are in English. Bengali examples:
 | Kind | Fields | Format | How the app shows it |
 |---|---|---|---|
 | **Timestamp** (when it happened) | `created_at`, `updated_at`, `last_login_at`, `cancelled_at` | `2026-11-08T14:22:18.000Z` (UTC) | Convert to the **device** timezone (`toLocal()`) |
-| **Business date** (which day it counts for) | `sale_date`, `delivery_date`, `delivered_date`, `payment_date`, `date`, `expense_date`, `joining_date`, `left_date`, `wage_month` | `2026-11-08` / `2026-11` | Show **as is**. Never convert to another timezone |
+| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date`, `expense_date`, `joining_date`, `left_date`, `wage_month` | `2026-11-08` / `2026-11` | Show **as is**. Never convert to another timezone |
 
 - **Today = the factory day** (`Asia/Kolkata`), which changes at midnight IST. All "today" defaults on the server (sale date, payment date, attendance date, expense date, report ranges) and all "cannot be a future date" checks use it.
 - **Every response** has `X-Business-Date` (the factory date) and `X-Business-Timezone`. Use `X-Business-Date` as the app default "today" instead of the device clock, so a phone in another timezone never sends a date the server rejects as future.
@@ -285,7 +285,6 @@ X-Business-Timezone: Asia/Kolkata
 | 37 | `POST` | [`/sales/:id/cancel`](#post-salesidcancel) | 🔒 | Cancel a booking |
 | 38 | `POST` | [`/sales/:id/payments`](#post-salesidpayments) | 🔒 | Add a payment |
 | 39 | `DELETE` | [`/sales/:id/payments/:paymentId`](#delete-salesidpaymentspaymentid) | 🔒 | Remove a payment |
-| 40 | `GET` | [`/sales/upcoming-deliveries`](#get-salesupcoming-deliveries) | 🔒 | Upcoming deliveries |
 | 41 | `GET` | [`/labours`](#get-labours) | 🔒 | List labours |
 | 42 | `POST` | [`/labours`](#post-labours) | 🔒 | Add a labour |
 | 43 | `GET` | [`/labours/:id`](#get-laboursid) | 🔒 | Get a labour |
@@ -2326,9 +2325,7 @@ GET /api/v1/customers/01a1defe-5560-74ce-a26c-8ffe2d4867cf/sales?page=1&limit=2
         "status": "booked",
         "customer_id": "01a1defe-5560-74ce-a26c-8ffe2d4867cf",
         "sale_date": "2026-11-15",
-        "delivery_date": "2026-11-21",
         "delivered_date": null,
-        "delivery_address": null,
         "subtotal": "19320.00",
         "transport_charge": "0.00",
         "discount": "500.00",
@@ -2355,9 +2352,7 @@ GET /api/v1/customers/01a1defe-5560-74ce-a26c-8ffe2d4867cf/sales?page=1&limit=2
         "status": "delivered",
         "customer_id": "01a1defe-5560-74ce-a26c-8ffe2d4867cf",
         "sale_date": "2026-10-28",
-        "delivery_date": null,
         "delivered_date": "2026-10-28",
-        "delivery_address": null,
         "subtotal": "1700.00",
         "transport_charge": "0.00",
         "discount": "0.00",
@@ -2436,9 +2431,7 @@ GET /api/v1/sales?page=1&limit=2
         "status": "booked",
         "customer_id": "01a1defe-5560-74ce-a26c-8ffe2d4867cf",
         "sale_date": "2026-11-15",
-        "delivery_date": "2026-11-21",
         "delivered_date": null,
-        "delivery_address": null,
         "subtotal": "19320.00",
         "transport_charge": "0.00",
         "discount": "500.00",
@@ -2465,9 +2458,7 @@ GET /api/v1/sales?page=1&limit=2
         "status": "delivered",
         "customer_id": "01a1defe-555e-7316-a9fe-47d619751d38",
         "sale_date": "2026-11-15",
-        "delivery_date": null,
         "delivered_date": "2026-11-15",
-        "delivery_address": null,
         "subtotal": "13000.00",
         "transport_charge": "800.00",
         "discount": "0.00",
@@ -2512,9 +2503,7 @@ GET /api/v1/sales?page=1&limit=2
         "status": "booked",
         "customer_id": "01a1defe-5560-74ce-a26c-8ffe2d4867cf",
         "sale_date": "2026-11-15",
-        "delivery_date": "2026-11-21",
         "delivered_date": null,
-        "delivery_address": null,
         "subtotal": "19320.00",
         "transport_charge": "0.00",
         "discount": "500.00",
@@ -2541,9 +2530,7 @@ GET /api/v1/sales?page=1&limit=2
         "status": "booked",
         "customer_id": "01a1defe-5576-77f9-bfd0-dcb35110188b",
         "sale_date": "2026-11-05",
-        "delivery_date": "2026-11-10",
         "delivered_date": null,
-        "delivery_address": null,
         "subtotal": "34032.00",
         "transport_charge": "800.00",
         "discount": "0.00",
@@ -2586,8 +2573,6 @@ GET /api/v1/sales?page=1&limit=2
 | `customer_id` | uuid | one of | Existing customer |
 | `new_customer` | object | one of | `{ name, phone?, address? }`: creates the customer inline |
 | `sale_date` | date | no | Default today, not in the future |
-| `delivery_date` | date | booking | Required for bookings, ≥ sale_date |
-| `delivery_address` | string \| null | no | max 500 |
 | `items` | array | yes | 1–50 items |
 | `items[].product_id` | uuid | yes | Existing product |
 | `items[].quantity` | number | yes | > 0, 2 decimals |
@@ -2646,9 +2631,7 @@ Content-Type: application/json
     "status": "delivered",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": null,
     "delivered_date": "2026-11-15",
-    "delivery_address": null,
     "subtotal": "33500.00",
     "transport_charge": "1500.00",
     "discount": "500.00",
@@ -2728,8 +2711,6 @@ Content-Type: application/json
     "phone": "9874425522",
     "address": "Deganga"
   },
-  "delivery_date": "2026-11-25",
-  "delivery_address": "Deganga bazar site",
   "items": [
     {
       "product_id": "01a1defe-5549-7161-b1b0-d881f3dcc27f",
@@ -2758,9 +2739,7 @@ Content-Type: application/json
     "status": "booked",
     "customer_id": "01a1df18-ed20-719a-beee-64a131e58088",
     "sale_date": "2026-11-15",
-    "delivery_date": "2026-11-25",
     "delivered_date": null,
-    "delivery_address": "Deganga bazar site",
     "subtotal": "17400.00",
     "transport_charge": "0.00",
     "discount": "0.00",
@@ -2933,41 +2912,6 @@ Content-Type: application/json
 }
 ```
 
-❌ **422 Validation failed** · Booking without delivery_date
-
-<details><summary>Request body</summary>
-
-```json
-{
-  "type": "booking",
-  "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
-  "items": [
-    {
-      "product_id": "01a1defe-5549-7161-b1b0-d881f3dcc27f",
-      "quantity": 10
-    }
-  ]
-}
-```
-
-</details>
-
-```json
-{
-  "success": false,
-  "status_code": 422,
-  "message": "Validation failed",
-  "data": {
-    "errors": [
-      {
-        "field": "delivery_date",
-        "message": "Delivery date is required for a booking"
-      }
-    ]
-  }
-}
-```
-
 ❌ **400 Bad Request** · Payment more than total
 
 <details><summary>Request body</summary>
@@ -3054,9 +2998,7 @@ Full sale with `customer`, `items`, `payments` (each with `created_by`) and `cre
     "status": "delivered",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": null,
     "delivered_date": "2026-11-15",
-    "delivery_address": null,
     "subtotal": "33500.00",
     "transport_charge": "1500.00",
     "discount": "500.00",
@@ -3180,9 +3122,7 @@ Content-Type: application/json
     "status": "delivered",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": null,
     "delivered_date": "2026-11-15",
-    "delivery_address": null,
     "subtotal": "34800.00",
     "transport_charge": "1500.00",
     "discount": "0.00",
@@ -3355,9 +3295,7 @@ Content-Type: application/json
     "status": "delivered",
     "customer_id": "01a1df18-ed20-719a-beee-64a131e58088",
     "sale_date": "2026-11-15",
-    "delivery_date": "2026-11-25",
     "delivered_date": "2026-11-15",
-    "delivery_address": "Deganga bazar site",
     "subtotal": "17400.00",
     "transport_charge": "0.00",
     "discount": "0.00",
@@ -3581,9 +3519,7 @@ Only `booked` sales without payments.
     "status": "cancelled",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": "2026-11-28",
     "delivered_date": null,
-    "delivery_address": null,
     "subtotal": "58.00",
     "transport_charge": "0.00",
     "discount": "0.00",
@@ -3685,9 +3621,7 @@ Content-Type: application/json
     "status": "delivered",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": null,
     "delivered_date": "2026-11-15",
-    "delivery_address": null,
     "subtotal": "34800.00",
     "transport_charge": "1500.00",
     "discount": "0.00",
@@ -3803,9 +3737,7 @@ Returns the updated sale.
     "status": "delivered",
     "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
     "sale_date": "2026-11-15",
-    "delivery_date": null,
     "delivered_date": "2026-11-15",
-    "delivery_address": null,
     "subtotal": "34800.00",
     "transport_charge": "1500.00",
     "discount": "0.00",
@@ -3858,107 +3790,6 @@ Returns the updated sale.
         }
       }
     ]
-  }
-}
-```
-
----
-
-### GET /sales/upcoming-deliveries
-
-**Upcoming deliveries** · 🔒 Bearer token
-
-`booked` sales by delivery date (overdue first). Each item has `is_overdue`.
-
-**Query parameters**
-
-| Field | Type | Required | Rules / notes |
-|---|---|---|---|
-| `page` | integer | no | ≥ 1, default `1` |
-| `limit` | integer | no | 1–100, default `20` |
-
-**Example request**
-
-```http
-GET /api/v1/sales/upcoming-deliveries?page=1&limit=2
-```
-
-**Responses**
-
-✅ **200 OK** · Success
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Upcoming deliveries fetched successfully",
-  "data": {
-    "items": [
-      {
-        "id": "01a1defe-586d-742a-9f3a-47a109e8fee0",
-        "invoice_no": "INV-000063",
-        "type": "booking",
-        "status": "booked",
-        "customer_id": "01a1defe-5568-75c8-875e-73c401f92826",
-        "sale_date": "2026-09-20",
-        "delivery_date": "2026-09-23",
-        "delivered_date": null,
-        "delivery_address": null,
-        "subtotal": "35418.00",
-        "transport_charge": "0.00",
-        "discount": "0.00",
-        "tax_percent": "0.00",
-        "tax_amount": "0.00",
-        "total": "35418.00",
-        "paid_amount": "14167.00",
-        "due_amount": "21251.00",
-        "payment_status": "partial",
-        "notes": null,
-        "cancelled_at": null,
-        "created_at": "2026-11-15T11:36:13.000Z",
-        "updated_at": "2026-11-15T11:36:13.000Z",
-        "customer": {
-          "id": "01a1defe-5568-75c8-875e-73c401f92826",
-          "name": "Rahim Roy",
-          "phone": "9830142542"
-        },
-        "is_overdue": true
-      },
-      {
-        "id": "01a1defe-5836-754f-9a2f-ce39032c5628",
-        "invoice_no": "INV-000058",
-        "type": "booking",
-        "status": "booked",
-        "customer_id": "01a1defe-5576-77f9-bfd0-dcb35110188b",
-        "sale_date": "2026-11-05",
-        "delivery_date": "2026-11-10",
-        "delivered_date": null,
-        "delivery_address": null,
-        "subtotal": "34032.00",
-        "transport_charge": "800.00",
-        "discount": "0.00",
-        "tax_percent": "0.00",
-        "tax_amount": "0.00",
-        "total": "34832.00",
-        "paid_amount": "0.00",
-        "due_amount": "34832.00",
-        "payment_status": "due",
-        "notes": null,
-        "cancelled_at": null,
-        "created_at": "2026-11-15T11:36:13.000Z",
-        "updated_at": "2026-11-15T11:36:13.000Z",
-        "customer": {
-          "id": "01a1defe-5576-77f9-bfd0-dcb35110188b",
-          "name": "Monirul Das",
-          "phone": "9830205894"
-        },
-        "is_overdue": true
-      }
-    ],
-    "page": 1,
-    "limit": 2,
-    "total": 3,
-    "last_page": 2
   }
 }
 ```
@@ -5149,7 +4980,6 @@ Every home-screen number in one call. `total_due` counts delivered sales and ope
     },
     "total_due": "643831.00",
     "deliveries_today": 0,
-    "overdue_deliveries": 2,
     "present_today": 0,
     "labours_total": 13,
     "month_expenses": "23250.00",
@@ -5161,9 +4991,7 @@ Every home-screen number in one call. `total_due` counts delivered sales and ope
         "status": "cancelled",
         "customer_id": "01a1df18-7550-7746-ba51-d5c531502c1f",
         "sale_date": "2026-11-15",
-        "delivery_date": "2026-11-28",
         "delivered_date": null,
-        "delivery_address": null,
         "subtotal": "58.00",
         "transport_charge": "0.00",
         "discount": "0.00",
@@ -5190,9 +5018,7 @@ Every home-screen number in one call. `total_due` counts delivered sales and ope
         "status": "delivered",
         "customer_id": "01a1df18-ed20-719a-beee-64a131e58088",
         "sale_date": "2026-11-15",
-        "delivery_date": "2026-11-25",
         "delivered_date": "2026-11-15",
-        "delivery_address": "Deganga bazar site",
         "subtotal": "17400.00",
         "transport_charge": "0.00",
         "discount": "0.00",

@@ -724,28 +724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetCustom => 'Custom…';
 
   @override
-  String get upcomingDeliveries => 'Upcoming deliveries';
-
-  @override
-  String get noUpcomingDeliveries => 'No deliveries pending';
-
-  @override
-  String get noUpcomingDeliveriesMessage =>
-      'Bookings waiting for delivery will show here.';
-
-  @override
-  String get overdue => 'Overdue';
-
-  @override
-  String deliverOn(String date) {
-    return 'Deliver $date';
-  }
-
-  @override
   String get saleDate => 'Sale date';
-
-  @override
-  String get deliveryDate => 'Delivery date';
 
   @override
   String get deliveredOn => 'Delivered on';
@@ -859,9 +838,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get useThisCustomer => 'Use this customer';
-
-  @override
-  String get deliveryAddressOptional => 'Delivery address (optional)';
 
   @override
   String get selectProduct => 'Select product';

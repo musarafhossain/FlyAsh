@@ -87,7 +87,7 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
 │   Home │ Sales │ Attendance │ Expenses    │   ← phone: bottom nav (4 items)
 └──────────────────────────────────────────┘
 ☰ (app bar, left) → opens the side drawer:
-  Dashboard · Sales · Upcoming Deliveries · Customers · Products
+  Dashboard · Sales · Customers · Products
   Labours (labour list only) · Attendance · Expenses · Reports · Users · Settings
   [Need help?]  ·  Log out
 ```
@@ -99,7 +99,7 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
 - Each bottom tab keeps its own navigation stack (go_router `StatefulShellRoute`). Opening a section from the bottom nav, rail or drawer **always shows its list** (`goBranch(index, initialLocation: true)`), even if a detail page was left open there before.
 - **The app bar stays still while swiping:** the pager draws one fixed bar (with a shadow); only the title and buttons cross-fade. The bottom bar has a shadow too.
 - **Opening and closing pages (everywhere):** the app bar stays in place and only its title and buttons change (cross-fade); the page under it changes with a quick fade. The page left behind stays fully drawn, so nothing flashes white when you come back (2026-11-16).
-- **A section left on an inner page** (Upcoming deliveries, a form …) through the bottom bar or drawer is put back on its list, so a later swipe to it shows the list and swiping keeps working.
+- **A section left on an inner page** (a form or detail page) through the bottom bar or drawer is put back on its list, so a later swipe to it shows the list and swiping keeps working.
 - **Swipe between tabs (phone and tablet), like WhatsApp:** on the first screen of Home, Sales, Attendance or Expenses, swipe left / right to go to the next / previous bottom-bar section; the page follows the finger and a short drag springs back. A bottom-bar tap slides there too. Swiping does not work on detail pages and forms (their own horizontal gestures stay theirs), in drawer sections, or on desktop. Each section keeps its own state and scroll position while you swipe.
 - The system status bar (clock, battery) is black on every screen.
 - **Back button — what is open on top closes first:** the drawer, a dialog, a bottom sheet or a ⋮ / long-press menu. Only when nothing is open does back change the page.
@@ -122,7 +122,6 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
 | `/sales/new?type=instant\|booking` | Sale form | |
 | `/sales/:id` | Sale detail | |
 | `/sales/:id/edit` | Sale form (edit) | |
-| `/sales/upcoming` | Upcoming deliveries | |
 | `/attendance?date=` | Attendance | Tab 3 |
 | `/expenses` | Expense list | Tab 4 |
 | `/expenses/new` · `/expenses/:id/edit` | Expense form | `/expenses/:id` redirects to the edit form (no detail page) |
@@ -145,7 +144,7 @@ Home (no greeting, name, factory or date line; the page starts with the hero car
  ├─ Pull to refresh → GET /dashboard
  ├─ Hero "Today's Sales" (light card; tap) → /sales?period=today
  ├─ KPI "Total due" → /customers?filter=due
- ├─ KPI "Deliveries today" → /sales/upcoming
+ ├─ KPI "Deliveries today" → information only
  ├─ KPI "Present today" → /attendance (today)
  ├─ KPI "Month expenses" → /expenses
  ├─ Quick: New Sale → /sales/new?type=instant
@@ -170,10 +169,7 @@ flowchart TD
     C -- '+ New customer' --> C2[Inline form: name, phone optional, address] --> D
     D[Items: add product → qty → price prefilled] --> E[Transport, Discount, Tax %]
     E --> F[Payment received now + method]
-    F --> G{Booking?}
-    G -- yes --> G2[Delivery date*, delivery address]
-    G -- no --> H
-    G2 --> H[Sticky summary: Total · Due]
+    F --> H[Sticky summary: Total · Due]
     H --> I[Save → POST /sales]
     I -- 201 --> J[Back to the sales list, reloaded + toast 'Sale saved']
     I -- 422 --> K[Scroll to first error]
@@ -210,17 +206,18 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 | **Share receipt** | ⋮ | Build the PDF on the device (factory profile from `GET /settings/factory`) → share sheet (WhatsApp, mail, Files …; on the web it downloads, on Windows a save dialog). Failure → "Could not make the receipt" |
 | **Print receipt** | ⋮ | Same PDF → system print dialog (also offers "Save as PDF") |
 
-The page shows the totals including the tax line, and has pull to refresh.
+The page shows the totals including the tax line, and has pull to refresh. On
+a non-cancelled booking, every item row also shows its delivered and remaining
+quantity with a progress bar; the delivery history below remains the source for
+the date, note and quantities of each individual delivery. A booking has no
+planned delivery date or delivery address; those details are entered only when
+an actual delivery is added.
 
 ### 5.3 Sales list
 
 - Tabs: All / Instant / Booking. Filter sheet: date range presets + status chips. Search by customer, phone or invoice no. (debounced 400 ms).
 - Flat rows (no card border or background). Tap → detail. **Long press → action menu** next to the row.
 - Endless scroll (`page`, `limit=20`) with no "Showing x of y" line, pull to refresh, a skeleton shaped like the list while loading, and an empty state with a "New sale" button.
-
-### 5.4 Upcoming deliveries
-
-A list of `booked` sales sorted by `delivery_date`. Overdue rows are on top with an "Overdue" pill. Each row has a "Mark delivered" button → the same sheet as 5.2.
 
 ## 6. Customers & Products
 
@@ -389,7 +386,7 @@ flowchart TD
 | After a change | Only the screens showing the changed data reload, **in the background** (rows stay, no skeleton). E.g. a new sale reloads Sales, Customers and Home, not Products (02-TRD §7.5) |
 | Optimistic updates | Deactivate / activate, delete (rows and payments) and attendance switches change the screen at once; if the server refuses, the change is undone and its message is shown |
 | Pagination | Endless scroll: load the next page at 80% scroll, with a footer spinner. No "Showing x of y" line anywhere (lists and picker sheets) |
-| Order | **Every list shows the newest first** (sales, customers, products, labours, expenses, users; payments in a sale or a wage page; the days of a wage page). On purpose not: customers filtered by "has due" (largest due first), upcoming deliveries (soonest first) and attendance (by name, for marking) |
+| Order | **Every list shows the newest first** (sales, customers, products, labours, expenses, users; payments in a sale or a wage page; the days of a wage page). On purpose not: customers filtered by "has due" (largest due first) and attendance (by name, for marking) |
 | Search | Every search box has an ✕ to clear it. Leaving a section clears its search, so a section opened again shows everything. Attendance also goes back to **today** when you leave it (a past day picked with ‹ or the calendar is not kept) |
 | Deletes | "Keep this" / "Yes, delete". The dialog waits for the server (buttons off, spinner next to "Yes, delete"); deleted → it closes and the row goes; refused → the message shows in the dialog and as a toast, the dialog stays open until the user closes it. Rows are never removed before the server confirms |
 | Dialogs | Compact on phones: 15 px title, 40 px buttons |

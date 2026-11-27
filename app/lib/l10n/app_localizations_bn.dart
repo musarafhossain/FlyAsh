@@ -722,28 +722,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetCustom => 'নিজে বাছুন…';
 
   @override
-  String get upcomingDeliveries => 'সামনের ডেলিভারি';
-
-  @override
-  String get noUpcomingDeliveries => 'কোনো ডেলিভারি বাকি নেই';
-
-  @override
-  String get noUpcomingDeliveriesMessage =>
-      'ডেলিভারির অপেক্ষায় থাকা বুকিং এখানে দেখাবে।';
-
-  @override
-  String get overdue => 'দেরি হয়েছে';
-
-  @override
-  String deliverOn(String date) {
-    return 'ডেলিভারি $date';
-  }
-
-  @override
   String get saleDate => 'বিক্রির তারিখ';
-
-  @override
-  String get deliveryDate => 'ডেলিভারির তারিখ';
 
   @override
   String get deliveredOn => 'ডেলিভারি হয়েছে';
@@ -857,9 +836,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get useThisCustomer => 'এই কাস্টমারকেই নিন';
-
-  @override
-  String get deliveryAddressOptional => 'ডেলিভারির ঠিকানা (ঐচ্ছিক)';
 
   @override
   String get selectProduct => 'প্রোডাক্ট বাছুন';

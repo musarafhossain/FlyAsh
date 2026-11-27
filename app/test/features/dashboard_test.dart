@@ -32,7 +32,6 @@ class FakeHome {
     'today_sales': {'amount': '313800.00', 'count': 11},
     'total_due': '828316.00',
     'deliveries_today': 3,
-    'overdue_deliveries': 2,
     'present_today': 14,
     'labours_total': 17,
     'month_expenses': '12900.00',
@@ -53,7 +52,6 @@ class FakeHome {
         : (200, envelope(200, 'ok', dashboard), {}),
     'GET /sales': (_) => _page(const []),
     'GET /customers': (_) => _page(const []),
-    'GET /sales/upcoming-deliveries': (_) => _page(const []),
     'GET /expenses': (_) => (
       200,
       envelope(200, 'ok', {
@@ -161,7 +159,6 @@ void main() {
   });
 
   for (final (label, location) in [
-    ('Deliveries · 2 late', '/sales/upcoming'),
     ('Present today', '/attendance'),
     ('Month expenses', '/expenses'),
   ]) {
@@ -184,9 +181,7 @@ void main() {
     });
   }
 
-  testWidgets('recent sale and View all; the bell opens deliveries', (
-    tester,
-  ) async {
+  testWidgets('recent sale and View all open their sales pages', (tester) async {
     await openHome(tester);
     await tapVisible(tester, find.text('Rahim Biswas Traders'));
     expect(currentLocation(), '/sales/104');
@@ -196,11 +191,6 @@ void main() {
     await tapVisible(tester, find.text('View all'));
     expect(currentLocation(), '/sales');
 
-    testContainer.read(routerProvider).go('/home');
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Upcoming deliveries'));
-    await tester.pumpAndSettle();
-    expect(currentLocation(), '/sales/upcoming');
   });
 
   testWidgets('coming back to Home: cached numbers at once; after a change '

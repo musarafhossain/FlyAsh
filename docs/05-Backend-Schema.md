@@ -152,9 +152,7 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 | status | VARCHAR(20) | no | | `booked` · `delivered` · `cancelled` (instant → `delivered`) |
 | customer_id | CHAR(36) FK → customers.id | no | | index |
 | sale_date | DATE | no | | The day the sale or booking was made |
-| delivery_date | DATE | yes | NULL | Booking: expected delivery date |
 | delivered_date | DATE | yes | NULL | Date it was delivered (instant: = `sale_date`). **Used by all sales reports** |
-| delivery_address | VARCHAR(500) | yes | NULL | |
 | subtotal | DECIMAL(12,2) | no | 0.00 | Σ `sale_items.line_total` |
 | transport_charge | DECIMAL(12,2) | no | 0.00 | |
 | discount | DECIMAL(12,2) | no | 0.00 | |
@@ -170,7 +168,7 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 | created_at / updated_at | DATETIME | no | | |
 | deleted_at | DATETIME | yes | NULL | Soft delete. All queries filter `deleted_at IS NULL` |
 
-**Indexes:** `(status, delivered_date)`, `(status, delivery_date)`, `(payment_status)`, `(sale_date)`, `(customer_id)`, `(deleted_at)`; since migration 0028 also `(deleted_at, sale_date, id)` (the sales list), `(type, sale_date)` (Instant / Booking tabs) and `(customer_id, status)` (a customer's sales and dues).
+**Indexes:** `(status, delivered_date)`, `(payment_status)`, `(sale_date)`, `(customer_id)`, `(deleted_at)`; since migration 0028 also `(deleted_at, sale_date, id)` (the sales list), `(type, sale_date)` (Instant / Booking tabs) and `(customer_id, status)` (a customer's sales and dues). Migration 0030 removes the unused planned-delivery fields.
 
 **More indexes (migration 0028, 2026-11-16)** — each matches a list or report query: `sale_payments (sale_id, payment_date)`, `wage_payments (payment_date)` (net profit), `expenses (category, expense_date)`, `labours (created_at)`, `labours (joining_date, left_date)` (who works on a date), `products (created_at)`, `users (created_at)` (lists newest first), `customers (is_active, created_at)`.
 `total`, `tax_amount`, `paid_amount`, `due_amount` and `payment_status` are written **only** by `SaleService.recalculate()`.
@@ -457,8 +455,6 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
   "type": "booking",                       // instant | booking
   "customer_id": 12,                       // OR "new_customer": { "name", "phone", "address" }
   "sale_date": "2026-11-08",
-  "delivery_date": "2026-11-12",           // booking only (required)
-  "delivery_address": "Barasat",           // optional
   "items": [
     { "product_id": 3, "quantity": "5000", "unit_price": "6.50" }
   ],
@@ -483,17 +479,16 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
 | `POST /sales/:id/cancel` | — | `Sale` (400 if it has payments) |
 | `POST /sales/:id/payments` | `{ amount, payment_date, method, note? }` | `Sale` |
 | `DELETE /sales/:id/payments/:paymentId` | — | `Sale` |
-| `GET /sales/upcoming-deliveries?page&limit` | — | Paginated `SaleListItem` + `is_overdue` |
 
 ```jsonc
 // SaleListItem
 { "id": 101, "invoice_no": "INV-000101", "type": "booking", "status": "booked", "payment_status": "partial",
   "customer": { "id": 12, "name": "Rahim Traders", "phone": "9876543210" },
-  "sale_date": "2026-11-08", "delivery_date": "2026-11-12", "delivered_date": null,
+  "sale_date": "2026-11-08", "delivered_date": null,
   "total": "33500.00", "paid_amount": "10000.00", "due_amount": "23500.00" }
 
 // Sale = SaleListItem + 
-{ "delivery_address": "Barasat", "subtotal": "32500.00", "transport_charge": "1500.00", "discount": "500.00",
+{ "subtotal": "32500.00", "transport_charge": "1500.00", "discount": "500.00",
   "notes": "Deliver before noon",
   "items": [ { "id": 1, "product_id": 3, "product_name": "Fly Ash Brick 9×4×3",
                "quantity": "5000.00", "delivered_quantity": "2000.00", "unit_price": "6.50",
@@ -570,7 +565,7 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 ```jsonc
 // GET /dashboard
 { "today_sales": { "amount": "48500.00", "count": 6 },
-  "total_due": "126400.00", "deliveries_today": 3, "overdue_deliveries": 1,
+  "total_due": "126400.00", "deliveries_today": 3,
   "present_today": 13, "labours_total": 15, "month_expenses": "18250.00",
   "recent_sales": [ /* 5 × SaleListItem */ ] }
 ```
@@ -606,7 +601,7 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | money fields | ≥ 0 (amounts of payments and expenses: > 0), max 2 decimals |
 | quantity | > 0, max 2 decimals |
 | dates | `YYYY-MM-DD`. Attendance, payments and expenses cannot be in the future |
-| sale | ≥ 1 item. Booking needs `delivery_date ≥ sale_date`. `discount ≤ subtotal + transport_charge` |
+| sale | ≥ 1 item. `discount ≤ subtotal + transport_charge` |
 | names | Trimmed, 1–100 characters |
 | `limit` | 1–100, default 20. `page` ≥ 1 |
 

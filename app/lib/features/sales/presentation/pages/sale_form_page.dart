@@ -100,9 +100,6 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
 
   late String _saleDate = ref.read(businessDateProvider);
 
-  /// A booking needs a delivery date; it starts at the sale date.
-  late String? _deliveryDate = _type == 'booking' ? _saleDate : null;
-  final _deliveryAddress = TextEditingController();
   final List<_ItemRow> _items = [_ItemRow()];
   final _transport = TextEditingController();
   final _discount = TextEditingController();
@@ -144,7 +141,6 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
       _ncName,
       _ncPhone,
       _ncAddress,
-      _deliveryAddress,
       _transport,
       _discount,
       _tax,
@@ -189,8 +185,6 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
           address: sale.customerAddress,
         );
         _saleDate = s.saleDate;
-        _deliveryDate = s.deliveryDate;
-        _deliveryAddress.text = sale.deliveryAddress ?? '';
         for (final i in _items) {
           i.dispose();
         }
@@ -359,8 +353,6 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
             )
           : null,
       saleDate: _saleDate,
-      deliveryDate: _deliveryDate,
-      deliveryAddress: textOrNull(_deliveryAddress),
       items: [
         for (final i in _items)
           SaleItemInput(
@@ -523,7 +515,6 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
           onChanged: (type) {
             setState(() {
               _type = type;
-              _deliveryDate ??= type == 'booking' ? _saleDate : null;
             });
             _changed();
           },
@@ -630,41 +621,9 @@ class _SaleFormPageState extends ConsumerState<SaleFormPage> with FormSubmit {
                 last: _today,
                 onPicked: (d) => setState(() {
                   _saleDate = d;
-                  if (_deliveryDate != null &&
-                      _deliveryDate!.compareTo(d) < 0) {
-                    _deliveryDate = d;
-                  }
                 }),
               ),
             ),
-            if (booking) ...[
-              const SizedBox(height: Space.s3),
-              _PickerField(
-                label: l.deliveryDate,
-                value: _deliveryDate == null ? null : Fmt.date(_deliveryDate),
-                icon: Icons.local_shipping_outlined,
-                errorText: fieldErrors['delivery_date'],
-                onTap: () => _pickDate(
-                  current: _deliveryDate ?? _saleDate,
-                  first: _saleDate,
-                  last: Ymd.addDays(_today, 366),
-                  onPicked: (d) => setState(() => _deliveryDate = d),
-                ),
-              ),
-              const SizedBox(height: Space.s3),
-              TextFormField(
-                controller: _deliveryAddress,
-                maxLength: 500,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => _changed(),
-                decoration: InputDecoration(
-                  labelText: l.deliveryAddressOptional,
-                  prefixIcon: const Icon(Icons.place_outlined),
-                  counterText: '',
-                  errorText: fieldErrors['delivery_address'],
-                ),
-              ),
-            ],
           ],
         ),
       ),

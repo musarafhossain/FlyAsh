@@ -34,13 +34,15 @@ export type ScannedRoutes = {
     'customers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.by_customer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.index': { paramsTuple?: []; params?: {} }
-    'sales.upcoming': { paramsTuple?: []; params?: {} }
     'sales.store': { paramsTuple?: []; params?: {} }
     'sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.deliver': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.close': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.add_delivery': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.delete_delivery': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deliveryId': ParamValue} }
     'sales.add_payment': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.delete_payment': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'paymentId': ParamValue} }
     'labours.index': { paramsTuple?: []; params?: {} }
@@ -82,7 +84,6 @@ export type ScannedRoutes = {
     'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.by_customer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.index': { paramsTuple?: []; params?: {} }
-    'sales.upcoming': { paramsTuple?: []; params?: {} }
     'sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labours.index': { paramsTuple?: []; params?: {} }
     'labours.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -113,7 +114,6 @@ export type ScannedRoutes = {
     'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.by_customer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.index': { paramsTuple?: []; params?: {} }
-    'sales.upcoming': { paramsTuple?: []; params?: {} }
     'sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labours.index': { paramsTuple?: []; params?: {} }
     'labours.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -145,6 +145,8 @@ export type ScannedRoutes = {
     'sales.store': { paramsTuple?: []; params?: {} }
     'sales.deliver': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.close': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.add_delivery': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.add_payment': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labours.store': { paramsTuple?: []; params?: {} }
     'wages.store_payment': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -174,6 +176,7 @@ export type ScannedRoutes = {
     'products.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'customers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'sales.delete_delivery': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'deliveryId': ParamValue} }
     'sales.delete_payment': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'paymentId': ParamValue} }
     'wages.destroy_payment': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'expenses.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

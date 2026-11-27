@@ -87,7 +87,6 @@ class FakeSalesBackend {
       type: 'booking',
       customerId: 2,
       saleDate: '2026-11-08',
-      deliveryDate: '2026-11-15',
       items: [
         {'product_id': 1, 'quantity': '3000', 'unit_price': '6.5'},
       ],
@@ -295,10 +294,6 @@ class FakeSalesBackend {
     'GET /customers/1/sales': (_) => _page(const []),
     'GET /sales': (_) => _page(sales.values.toList()),
     'POST /sales': _create,
-    'GET /sales/upcoming-deliveries': (_) => _page([
-      for (final s in sales.values)
-        if (s['status'] == 'booked') {...s, 'is_overdue': false},
-    ]),
     for (final id in [104, 105, 200, 201]) ...{
       'GET /sales/$id': (_) => sales[id] == null
           ? (404, envelope(404, 'Record not found', null), {})
@@ -516,12 +511,13 @@ void main() {
     expect(testContainer.read(routerProvider).canPop(), isFalse);
   });
 
-  testWidgets('Booking: delivery date and address, advance; two items, one '
+  testWidgets('Booking: advance; two items, one '
       'removed', (tester) async {
     await openAt(tester, '/sales/new?type=booking');
     expect(find.text('New booking'), findsOneWidget);
     expect(find.text('Advance received'), findsOneWidget);
-    expect(find.text('Delivery date'), findsOneWidget);
+    expect(find.text('Delivery date'), findsNothing);
+    expect(find.text('Delivery address (optional)'), findsNothing);
 
     await pickCustomer(tester, 'Habib Enterprise');
     await pickProduct(tester, 'Fly Ash Brick 9×4×3');
@@ -534,15 +530,14 @@ void main() {
     await tapVisible(tester, find.byTooltip('Remove item').last);
     expect(find.text('Items (1)'), findsOneWidget);
 
-    await tester.enterText(field('Delivery address (optional)'), 'Bongaon');
     await tester.enterText(field('Amount (optional)'), '5000');
     await tester.tap(find.widgetWithText(FilledButton, 'Save sale'));
     await tester.pumpAndSettle();
 
     final b = body(last('POST', '/sales'));
     expect(b['type'], 'booking');
-    expect(b['delivery_date'], '2026-11-09'); // defaults to the sale date
-    expect(b['delivery_address'], 'Bongaon');
+    expect(b.containsKey('delivery_date'), isFalse);
+    expect(b.containsKey('delivery_address'), isFalse);
     expect((b['payment']! as Map)['amount'], '5000');
     expect((b['items']! as List).length, 1);
     // Opened on its own (/sales/new): saved → the sales list

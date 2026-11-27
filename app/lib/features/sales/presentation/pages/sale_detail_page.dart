@@ -501,18 +501,11 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: Space.s3),
           _Meta(icon: Icons.event, text: line(l.saleDate, s.saleDate)),
-          if (s.type == 'booking' && s.deliveryDate != null)
-            _Meta(
-              icon: Icons.local_shipping_outlined,
-              text: line(l.deliveryDate, s.deliveryDate),
-            ),
           if (sale.deliveredDate != null && s.type == 'booking')
             _Meta(
               icon: Icons.check_circle_outline,
               text: line(l.deliveredOn, sale.deliveredDate),
             ),
-          if (sale.deliveryAddress != null && sale.deliveryAddress!.isNotEmpty)
-            _Meta(icon: Icons.place_outlined, text: sale.deliveryAddress!),
           if (sale.notes != null && sale.notes!.isNotEmpty)
             _Meta(icon: Icons.sticky_note_2_outlined, text: sale.notes!),
           if (sale.createdBy != null)
@@ -655,25 +648,60 @@ class _Items extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final booking = sale.summary.type == 'booking' &&
+        !sale.summary.isCancelled;
     return DetailSection(
       title: l.itemsCount('${sale.items.length}'),
       children: [
         for (final item in sale.items)
-          DetailRow(
-            leading: ProductIcon(seed: item.productName, size: 44),
-            title: item.productName,
-            subtitle: [
-              '${Fmt.count(item.quantity)} × ${Fmt.money(item.unitPrice)}',
-              // Bookings: how much went out and how much is left.
-              if (sale.summary.type == 'booking' && !sale.summary.isCancelled)
-                l.deliveredRemaining(
-                  Fmt.count(item.deliveredQuantity),
-                  Fmt.count(item.remaining.toString()),
-                ),
-            ].join('\n'),
-            amount: Fmt.money(item.lineTotal),
-          ),
+          _SaleItemRow(item: item, showDeliveryProgress: booking),
       ],
+    );
+  }
+}
+
+/// One booked item's progress stays beside its own quantity, so a partial
+/// delivery is understandable without matching rows in the delivery history.
+class _SaleItemRow extends StatelessWidget {
+  const _SaleItemRow({required this.item, required this.showDeliveryProgress});
+
+  final SaleItem item;
+  final bool showDeliveryProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final deliveryText = l.deliveredRemaining(
+      Fmt.count(item.deliveredQuantity),
+      Fmt.count(item.remaining.toString()),
+    );
+    return DetailRow(
+      leading: ProductIcon(seed: item.productName, size: 44),
+      title: item.productName,
+      subtitle: [
+        '${Fmt.count(item.quantity)} × ${Fmt.money(item.unitPrice)}',
+        if (showDeliveryProgress) deliveryText,
+      ].join('\n'),
+      footer: showDeliveryProgress
+          ? Semantics(
+              label: item.productName,
+              value: deliveryText,
+              child: ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: item.deliveryProgress,
+                    minHeight: 6,
+                    color: item.deliveryProgress == 1
+                        ? context.tokens.success
+                        : context.tokens.primary,
+                    backgroundColor: context.tokens.surfaceVariant,
+                  ),
+                ),
+              ),
+            )
+          : null,
+      amount: Fmt.money(item.lineTotal),
     );
   }
 }

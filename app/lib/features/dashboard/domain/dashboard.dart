@@ -12,7 +12,6 @@ class DashboardData {
     required this.todaySalesCount,
     required this.totalDue,
     required this.deliveriesToday,
-    required this.overdueDeliveries,
     required this.presentToday,
     required this.laboursTotal,
     required this.monthExpenses,
@@ -25,7 +24,6 @@ class DashboardData {
   final int todaySalesCount;
   final String totalDue;
   final int deliveriesToday;
-  final int overdueDeliveries;
   final int presentToday;
   final int laboursTotal;
   final String monthExpenses;
@@ -43,7 +41,6 @@ class DashboardData {
       todaySalesCount: n(today['count']),
       totalDue: m(json['total_due']),
       deliveriesToday: n(json['deliveries_today']),
-      overdueDeliveries: n(json['overdue_deliveries']),
       presentToday: n(json['present_today']),
       laboursTotal: n(json['labours_total']),
       monthExpenses: m(json['month_expenses']),

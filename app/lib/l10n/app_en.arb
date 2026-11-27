@@ -317,20 +317,7 @@
   "presetThisMonth": "This month",
   "presetLastMonth": "Last month",
   "presetCustom": "Custom…",
-  "upcomingDeliveries": "Upcoming deliveries",
-  "noUpcomingDeliveries": "No deliveries pending",
-  "noUpcomingDeliveriesMessage": "Bookings waiting for delivery will show here.",
-  "overdue": "Overdue",
-  "deliverOn": "Deliver {date}",
-  "@deliverOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "saleDate": "Sale date",
-  "deliveryDate": "Delivery date",
   "deliveredOn": "Delivered on",
   "createdBy": "Entered by {name}",
   "@createdBy": {
@@ -400,7 +387,6 @@
   "newCustomer": "New customer",
   "pickExistingCustomer": "Pick an existing customer instead",
   "useThisCustomer": "Use this customer",
-  "deliveryAddressOptional": "Delivery address (optional)",
   "selectProduct": "Select product",
   "selectProductError": "Select a product",
   "addItem": "Add item",

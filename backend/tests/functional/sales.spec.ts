@@ -250,7 +250,7 @@ test.group('Sales: bookings', (group) => {
     response.assertStatus(422)
   })
 
-  test('booked → upcoming, not in dues; delivered → counts in dues', async ({ client, assert }) => {
+  test('booked is not in delivered dues; delivered → counts in dues', async ({ client, assert }) => {
     const { user, brick, customer } = await setup()
     const created = await client
       .post(`${API}/sales`)
@@ -258,17 +258,12 @@ test.group('Sales: bookings', (group) => {
       .json({
         type: 'booking',
         customer_id: customer.id,
-        delivery_date: '2099-01-01',
         items: [{ product_id: brick.id, quantity: 1000 }],
         payment: { amount: 2000, note: 'Advance' },
       })
     created.assertStatus(201)
     const sale = created.body().data
     assert.containsSubset(sale, { status: 'booked', delivered_date: null, due_amount: '4500.00' })
-
-    const upcoming = await client.get(`${API}/sales/upcoming-deliveries`).loginAs(user)
-    const row = upcoming.body().data.items.find((s: any) => s.id === sale.id)
-    assert.isFalse(row.is_overdue)
 
     // An open booking's due counts for the customer (owed on delivery)
     let cust = await client.get(`${API}/customers/${customer.id}`).loginAs(user)
@@ -300,7 +295,6 @@ test.group('Sales: bookings', (group) => {
       .json({
         type: 'booking',
         customer_id: customer.id,
-        delivery_date: today(),
         items: [{ product_id: brick.id, quantity: 10 }],
       })
     const cancel = await client.post(`${API}/sales/${created.body().data.id}/cancel`).loginAs(user)
@@ -399,7 +393,6 @@ test.group('Sales: deliveries', (group) => {
         type: 'booking',
         customer_id: ctx.customer.id,
         sale_date: '2026-11-01',
-        delivery_date: '2026-11-20',
         items: [{ product_id: ctx.brick.id, quantity: 500 }],
       })
     created.assertStatus(201)
@@ -527,7 +520,7 @@ test.group('Sales: deliveries', (group) => {
       items: [{ sale_item_id: itemId, quantity: 200 }],
     }).then((r: any) => r.assertStatus(200))
 
-    const base = { customer_id: customer.id, delivery_date: '2026-11-20' }
+    const base = { customer_id: customer.id }
 
     const below = await client
       .put(`${API}/sales/${sale.id}`)

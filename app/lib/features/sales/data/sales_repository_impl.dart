@@ -33,13 +33,6 @@ class SalesRepositoryImpl implements SalesRepository {
     parse: (d) => Sale.fromJson(d as Json),
   )).data;
 
-  @override
-  Future<Paginated<SaleSummary>> upcoming({int page = 1}) => _api.getPage(
-    '/sales/upcoming-deliveries',
-    page: page,
-    item: SaleSummary.fromJson,
-  );
-
   static Sale _sale(Object? d) => Sale.fromJson(d as Json);
 
   (Sale, String) _pair(ApiResponse<Sale> r) => (r.data, r.message);

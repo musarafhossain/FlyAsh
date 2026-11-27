@@ -12,7 +12,6 @@ class SaleSummary {
     required this.type,
     required this.status,
     required this.saleDate,
-    this.deliveryDate,
     required this.total,
     required this.paidAmount,
     required this.dueAmount,
@@ -20,7 +19,6 @@ class SaleSummary {
     this.customerId,
     this.customerName,
     this.customerPhone,
-    this.isOverdue = false,
   });
 
   final String id;
@@ -32,7 +30,6 @@ class SaleSummary {
   /// booked | delivered | cancelled
   final String status;
   final String saleDate;
-  final String? deliveryDate;
   final String total;
   final String paidAmount;
   final String dueAmount;
@@ -43,9 +40,6 @@ class SaleSummary {
   final String? customerName;
   final String? customerPhone;
 
-  /// Booked and the delivery date has passed (upcoming deliveries only).
-  final bool isOverdue;
-
   bool get isCancelled => status == 'cancelled';
 
   factory SaleSummary.fromJson(Json json) => SaleSummary(
@@ -54,7 +48,6 @@ class SaleSummary {
     type: json['type'] as String? ?? 'instant',
     status: json['status'] as String? ?? 'delivered',
     saleDate: json['sale_date'] as String? ?? '',
-    deliveryDate: json['delivery_date'] as String?,
     total: '${json['total'] ?? '0'}',
     paidAmount: '${json['paid_amount'] ?? '0'}',
     dueAmount: '${json['due_amount'] ?? '0'}',
@@ -62,6 +55,5 @@ class SaleSummary {
     customerId: idOrNull(json['customer_id']),
     customerName: (json['customer'] as Json?)?['name'] as String?,
     customerPhone: (json['customer'] as Json?)?['phone'] as String?,
-    isOverdue: json['is_overdue'] as bool? ?? false,
   );
 }

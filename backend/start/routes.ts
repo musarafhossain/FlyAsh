@@ -93,7 +93,6 @@ router
 
         // Sales
         router.get('sales', [SalesController, 'index'])
-        router.get('sales/upcoming-deliveries', [SalesController, 'upcoming'])
         router.post('sales', [SalesController, 'store'])
         router.get('sales/:id', [SalesController, 'show'])
         router.put('sales/:id', [SalesController, 'update'])

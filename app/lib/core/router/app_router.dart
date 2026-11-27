@@ -30,7 +30,6 @@ import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/sales/presentation/pages/sale_detail_page.dart';
 import '../../features/sales/presentation/pages/sale_form_page.dart';
 import '../../features/sales/presentation/pages/sales_list_page.dart';
-import '../../features/sales/presentation/pages/upcoming_deliveries_page.dart';
 import '../../features/settings/presentation/pages/about_page.dart';
 import '../../features/settings/presentation/pages/appearance_page.dart';
 import '../../features/settings/presentation/pages/factory_profile_page.dart';
@@ -277,11 +276,7 @@ List<RouteBase> sectionRoutes(NavItem item) => switch (item.path) {
       builder: (_, state) =>
           SalesListPage(initialPeriod: state.uri.queryParameters['period']),
       routes: [
-        // Before ':id' so "upcoming" / "new" are not read as sale ids.
-        GoRoute(
-          path: 'upcoming',
-          builder: (_, _) => const UpcomingDeliveriesPage(),
-        ),
+        // Before ':id' so "new" is not read as a sale id.
         GoRoute(
           path: 'new',
           builder: (_, state) => SaleFormPage(

@@ -36,6 +36,15 @@ class SaleItem {
     return r < Decimal.zero ? Decimal.zero : r;
   }
 
+  /// The delivered share of this item, bounded for display in a progress bar.
+  /// Quantities are still kept as exact decimals; this lossy value is UI-only.
+  double get deliveryProgress {
+    final total = Decimal.tryParse(quantity) ?? Decimal.zero;
+    if (total <= Decimal.zero) return 0;
+    final delivered = Decimal.tryParse(deliveredQuantity) ?? Decimal.zero;
+    return (delivered / total).toDouble().clamp(0.0, 1.0).toDouble();
+  }
+
   factory SaleItem.fromJson(Json json) => SaleItem(
     id: idOrNull(json['id']) ?? '',
     productId: idOrNull(json['product_id']),
@@ -139,7 +148,6 @@ class Sale {
   const Sale({
     required this.summary,
     this.deliveredDate,
-    this.deliveryAddress,
     this.customerAddress,
     required this.subtotal,
     required this.transportCharge,
@@ -155,7 +163,6 @@ class Sale {
 
   final SaleSummary summary;
   final String? deliveredDate;
-  final String? deliveryAddress;
   final String? customerAddress;
   final String subtotal;
   final String transportCharge;
@@ -181,7 +188,6 @@ class Sale {
   factory Sale.fromJson(Json json) => Sale(
     summary: SaleSummary.fromJson(json),
     deliveredDate: json['delivered_date'] as String?,
-    deliveryAddress: json['delivery_address'] as String?,
     customerAddress: (json['customer'] as Json?)?['address'] as String?,
     subtotal: '${json['subtotal'] ?? '0'}',
     transportCharge: '${json['transport_charge'] ?? '0'}',
@@ -344,8 +350,6 @@ class SaleInput {
     this.customerId,
     this.newCustomer,
     required this.saleDate,
-    this.deliveryDate,
-    this.deliveryAddress,
     required this.items,
     this.transportCharge = '0',
     this.discount = '0',
@@ -359,8 +363,6 @@ class SaleInput {
   final String? customerId;
   final NewCustomerInput? newCustomer;
   final String saleDate;
-  final String? deliveryDate;
-  final String? deliveryAddress;
   final List<SaleItemInput> items;
   final String transportCharge;
   final String discount;
@@ -375,8 +377,6 @@ class SaleInput {
     'customer_id': ?customerId,
     if (newCustomer != null) 'new_customer': newCustomer!.toJson(),
     'sale_date': saleDate,
-    if (type == 'booking') 'delivery_date': deliveryDate,
-    'delivery_address': type == 'booking' ? deliveryAddress : null,
     'items': [for (final i in items) i.toJson()],
     'transport_charge': transportCharge,
     'discount': discount,
@@ -394,9 +394,6 @@ abstract interface class SalesRepository {
 
   /// GET /sales/:id
   Future<Sale> get(String id);
-
-  /// GET /sales/upcoming-deliveries (booked, by delivery date, overdue first)
-  Future<Paginated<SaleSummary>> upcoming({int page = 1});
 
   /// POST /sales
   Future<(Sale, String)> create(SaleInput input);

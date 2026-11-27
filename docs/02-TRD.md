@@ -141,7 +141,7 @@ There are two kinds of time values, and they follow different rules:
 | Kind | Examples | Format | Stored | In the app |
 |---|---|---|---|---|
 | **Timestamp** (when something happened) | `created_at`, `updated_at`, `last_login_at`, `cancelled_at` | ISO-8601 UTC: `2026-11-08T14:22:18.000Z` | `DATETIME` in UTC | `DateTime.parse(v).toLocal()` → shown in the **device** timezone |
-| **Business date** (which day it counts for) | `sale_date`, `delivery_date`, `delivered_date`, `payment_date`, `date` (attendance), `expense_date`, `joining_date`, `left_date`, `wage_month` | `YYYY-MM-DD` (months: `YYYY-MM`) | `DATE`, no timezone | Shown **as is**. Never call `toLocal()` / `toUtc()` on it |
+| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date` (attendance), `expense_date`, `joining_date`, `left_date`, `wage_month` | `YYYY-MM-DD` (months: `YYYY-MM`) | `DATE`, no timezone | Shown **as is**. Never call `toLocal()` / `toUtc()` on it |
 
 - **"Today" is the factory's day** (`APP_TIMEZONE`, default `Asia/Kolkata`), not the server's UTC day and not the viewer's device day. It changes at midnight IST.
 - **Reports, dashboard and wages use business dates only**, so every viewer sees the same numbers wherever they are, and a sale at 11:59 PM never moves to the next day.
@@ -193,7 +193,6 @@ All endpoints require auth except the ones marked 🌐.
 | | `POST /sales/:id/close` | Close a booking at what was delivered (the bill shrinks) → delivered |
 | | `POST /sales/:id/cancel` | Booking → cancelled |
 | | `POST /sales/:id/payments` · `DELETE /sales/:id/payments/:paymentId` | Add / remove payment |
-| | `GET /sales/upcoming-deliveries` | Booked, not delivered, paginated |
 | **Labours** | `GET /labours` | List (search, `active`), paginated |
 | | `POST /labours` · `GET/PUT /labours/:id` | Create / view / update |
 | | `PATCH /labours/:id/status` | Deactivate (with `left_date`) / activate |

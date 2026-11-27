@@ -123,11 +123,6 @@ export default class extends BaseSeeder {
           type: isBooking ? 'booking' : 'instant',
           customer_id: this.pick(customers).id,
           sale_date: saleDate,
-          delivery_date: isBooking
-            ? DateTime.fromISO(saleDate)
-                .plus({ days: this.int(2, 10) })
-                .toISODate()!
-            : undefined,
           items: uniqueItems,
           transport_charge: this.random() < 0.5 ? this.pick([500, 800, 1200, 1500]) : 0,
           discount: this.random() < 0.2 ? this.pick([100, 200, 500]) : 0,
@@ -149,8 +144,9 @@ export default class extends BaseSeeder {
 
       // Most past bookings have been delivered
       await sale.refresh()
-      if (isBooking && sale.deliveryDate! <= today() && this.random() < 0.8) {
-        await SaleService.deliver(sale, sale.deliveryDate!)
+      const deliveredDate = DateTime.fromISO(saleDate).plus({ days: this.int(2, 10) }).toISODate()!
+      if (isBooking && deliveredDate <= today() && this.random() < 0.8) {
+        await SaleService.deliver(sale, deliveredDate)
       }
     }
 

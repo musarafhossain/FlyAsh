@@ -20,7 +20,6 @@ Map<String, Object?> saleJson(
   int customerId = 1,
   String date = '2026-11-08',
   String? delivery,
-  bool overdue = false,
   String total = '38000.00',
   String due = '28000.00',
 }) => {
@@ -42,7 +41,6 @@ Map<String, Object?> saleJson(
   'payment_status': payment,
   'notes': null,
   'customer': {'id': customerId, 'name': customer, 'phone': '9830000000'},
-  'is_overdue': overdue,
 };
 
 final sales = [
@@ -129,23 +127,6 @@ FakeRoutes salesRoutes() => {
           s,
     ]);
   },
-  'GET /sales/upcoming-deliveries': (_) => page([
-    saleJson(
-      63,
-      type: 'booking',
-      status: 'booked',
-      customer: 'Rahim Roy',
-      delivery: '2026-09-16',
-      overdue: true,
-    ),
-    saleJson(
-      105,
-      type: 'booking',
-      status: 'booked',
-      customer: 'Nazrul Islam',
-      delivery: '2026-11-15',
-    ),
-  ]),
   'GET /sales/104': (_) => (200, envelope(200, 'ok', detail104()), {}),
   'GET /sales/105': (_) => (
     200,
@@ -159,7 +140,16 @@ FakeRoutes salesRoutes() => {
         delivery: '2026-11-15',
       ),
       'delivery_address': 'Bongaon station road',
-      'items': const [],
+      'items': const [
+        {
+          'id': 501,
+          'product_name': 'Fly Ash Brick 9×4×3',
+          'quantity': '5000.00',
+          'delivered_quantity': '1250.00',
+          'unit_price': '3.90',
+          'line_total': '19500.00',
+        },
+      ],
       'payments': const [],
     }),
     {},
@@ -425,33 +415,24 @@ void main() {
     expect(currentPath(), '/customers/1');
   });
 
-  testWidgets('booking detail shows delivery date and address', (tester) async {
+  testWidgets('booking detail shows delivery progress and address, not date', (
+    tester,
+  ) async {
     await openSales(tester, location: '/sales/105');
     expect(find.text('Booking'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
-    expect(find.text('Delivery date: 15 Nov 2026'), findsOneWidget);
+    expect(find.text('Delivery date: 15 Nov 2026'), findsNothing);
     expect(find.text('Bongaon station road'), findsOneWidget);
+    expect(find.text('Delivered 1,250 · Left 3,750'), findsOneWidget);
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.value, 0.25);
     await tester.scrollUntilVisible(
       find.text('No payment received yet'),
       200,
       scrollable: pageScroll,
     );
-  });
-
-  testWidgets('truck button → upcoming deliveries, overdue first', (
-    tester,
-  ) async {
-    await openSales(tester);
-    await tester.tap(find.byTooltip('Upcoming deliveries'));
-    await tester.pumpAndSettle();
-    expect(currentPath(), '/sales/upcoming');
-    expect(find.text('Overdue'), findsOneWidget);
-    expect(find.text('INV-000063 · Deliver 16 Sep 2026'), findsOneWidget);
-    expect(find.text('INV-000105 · Deliver 15 Nov 2026'), findsOneWidget);
-
-    await tester.tap(find.text('Nazrul Islam'));
-    await tester.pumpAndSettle();
-    expect(currentPath(), '/sales/105');
   });
 
   testWidgets('a sale on the customer page opens the sale', (tester) async {
@@ -485,7 +466,6 @@ void main() {
         await tester.pumpAndSettle();
         for (final path in [
           '/sales',
-          '/sales/upcoming',
           '/sales/104',
           '/sales/105',
         ]) {

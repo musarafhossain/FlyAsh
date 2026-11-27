@@ -4,7 +4,6 @@ import Sale from '#models/sale'
 import Customer from '#models/customer'
 import SaleService from '#services/sale_service'
 import { created, ok, paginated } from '#helpers/api_response'
-import { today } from '#helpers/dates'
 import { DEFAULT_LIMIT } from '#validators/rules'
 import {
   addDeliveryValidator,
@@ -58,23 +57,6 @@ export default class SalesController {
       .paginate(page, limit)
 
     return paginated(response, sales, 'sales.list')
-  }
-
-  /**
-   * GET /sales/upcoming-deliveries: booked sales by delivery date (overdue first).
-   */
-  async upcoming({ request, response }: HttpContext) {
-    const { page = 1, limit = DEFAULT_LIMIT } = await request.validateUsing(paginationValidator)
-    const sales = await this.listQuery()
-      .where('sales.status', 'booked')
-      .orderBy('sales.delivery_date', 'asc')
-      .orderBy('sales.id', 'asc')
-      .paginate(page, limit)
-
-    const now = today()
-    return paginated(response, sales, 'sales.upcoming', {
-      map: (sale) => ({ ...sale.serialize(), is_overdue: (sale.deliveryDate ?? now) < now }),
-    })
   }
 
   /**
