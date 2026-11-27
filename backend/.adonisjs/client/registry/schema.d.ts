@@ -606,97 +606,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/attendance_controller').default['labourMonth']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'wages.sheet': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/wages'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/labour').wageSheetValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['sheet']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['sheet']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['sheet']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'wages.labour': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/labours/:id/wages'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/labour').monthValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['labour']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['labour']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['labour']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'wages.advances': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/labours/:id/advances'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/sale').paginationValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['advances']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['advances']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['advances']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'wages.store_advance': {
-    methods: ["POST"]
-    pattern: '/api/v1/labours/:id/advances'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/labour').advanceValidator)>>
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/labour').advanceValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storeAdvance']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storeAdvance']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storeAdvance']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'wages.destroy_advance': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/advances/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyAdvance']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyAdvance']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyAdvance']>>>
-    }
-  }
-  'wages.store_payment': {
-    methods: ["POST"]
-    pattern: '/api/v1/labours/:id/wage-payments'
-    types: {
-      body: ExtractBody<InferInput<(typeof import('#validators/labour').wagePaymentValidator)>>
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: ExtractQuery<InferInput<(typeof import('#validators/labour').wagePaymentValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storePayment']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storePayment']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['storePayment']>>> | { status: 422; response: { errors: SimpleError[] } }
-    }
-  }
-  'wages.destroy_payment': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/wage-payments/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyPayment']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyPayment']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/wages_controller').default['destroyPayment']>>>
-    }
-  }
   'expenses.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/expenses'
@@ -851,19 +760,6 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['expenses']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['expenses']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['expenses']>>>
-    }
-  }
-  'reports.wages': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/reports/wages'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/report').reportMonthValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['wages']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['wages']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['wages']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'reports.net_profit': {

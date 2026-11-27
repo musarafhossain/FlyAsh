@@ -309,7 +309,7 @@ class SummaryLine {
 }
 
 /// Label → amount rows with an optional total line (§9.12),
-/// e.g. sale totals, wage breakdown.
+/// e.g. sale totals.
 class LineItemSummaryCard extends StatelessWidget {
   const LineItemSummaryCard({super.key, required this.lines, this.title});
 

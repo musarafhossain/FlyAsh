@@ -415,15 +415,15 @@ void main() {
     expect(currentPath(), '/customers/1');
   });
 
-  testWidgets('booking detail shows delivery progress and address, not date', (
+  testWidgets('booking detail shows delivery progress, not date or address', (
     tester,
   ) async {
     await openSales(tester, location: '/sales/105');
     expect(find.text('Booking'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('Delivery date: 15 Nov 2026'), findsNothing);
-    expect(find.text('Bongaon station road'), findsOneWidget);
-    expect(find.text('Delivered 1,250 · Left 3,750'), findsOneWidget);
+    expect(find.text('Bongaon station road'), findsNothing);
+    expect(find.textContaining('Delivered 1,250 · Left 3,750'), findsOneWidget);
     final progress = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
@@ -464,11 +464,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        for (final path in [
-          '/sales',
-          '/sales/104',
-          '/sales/105',
-        ]) {
+        for (final path in ['/sales', '/sales/104', '/sales/105']) {
           testContainer.read(routerProvider).go(path);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: path);

@@ -33,7 +33,7 @@ export class AppVersionSchema extends BaseModel {
 }
 
 export class AttendanceSchema extends BaseModel {
-  static $columns = ['createdAt', 'createdBy', 'date', 'id', 'labourId', 'updatedAt', 'wageAmount', 'wageType'] as const
+  static $columns = ['createdAt', 'createdBy', 'date', 'id', 'labourId', 'updatedAt'] as const
   $columns = AttendanceSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -47,10 +47,6 @@ export class AttendanceSchema extends BaseModel {
   declare labourId: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
-  @column()
-  declare wageAmount: string
-  @column()
-  declare wageType: string
 }
 
 export class AuthAccessTokenSchema extends BaseModel {
@@ -150,7 +146,7 @@ export class FactorySettingSchema extends BaseModel {
 }
 
 export class LabourSchema extends BaseModel {
-  static $columns = ['address', 'createdAt', 'createdBy', 'id', 'isActive', 'joiningDate', 'leftDate', 'name', 'phone', 'updatedAt', 'wageAmount', 'wageType'] as const
+  static $columns = ['address', 'createdAt', 'createdBy', 'id', 'isActive', 'joiningDate', 'leftDate', 'name', 'phone', 'updatedAt'] as const
   $columns = LabourSchema.$columns
   @column()
   declare address: string | null
@@ -172,10 +168,6 @@ export class LabourSchema extends BaseModel {
   declare phone: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
-  @column()
-  declare wageAmount: string
-  @column()
-  declare wageType: string
 }
 
 export class PasswordResetOtpSchema extends BaseModel {
@@ -221,7 +213,7 @@ export class ProductSchema extends BaseModel {
 }
 
 export class SaleSchema extends BaseModel {
-  static $columns = ['cancelledAt', 'createdAt', 'createdBy', 'customerId', 'deletedAt', 'deliveredDate', 'deliveryAddress', 'deliveryDate', 'discount', 'dueAmount', 'id', 'invoiceNo', 'notes', 'paidAmount', 'paymentStatus', 'saleDate', 'status', 'subtotal', 'taxAmount', 'taxPercent', 'total', 'transportCharge', 'type', 'updatedAt'] as const
+  static $columns = ['cancelledAt', 'createdAt', 'createdBy', 'customerId', 'deletedAt', 'deliveredDate', 'discount', 'dueAmount', 'id', 'invoiceNo', 'notes', 'paidAmount', 'paymentStatus', 'saleDate', 'status', 'subtotal', 'taxAmount', 'taxPercent', 'total', 'transportCharge', 'type', 'updatedAt'] as const
   $columns = SaleSchema.$columns
   @column.dateTime()
   declare cancelledAt: DateTime | null
@@ -235,10 +227,6 @@ export class SaleSchema extends BaseModel {
   declare deletedAt: DateTime | null
   @column()
   declare deliveredDate: string | null
-  @column()
-  declare deliveryAddress: string | null
-  @column()
-  declare deliveryDate: string | null
   @column()
   declare discount: string
   @column()
@@ -390,29 +378,4 @@ export class UserSchema extends BaseModel {
   declare themeMode: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
-}
-
-export class WagePaymentSchema extends BaseModel {
-  static $columns = ['amount', 'createdAt', 'createdBy', 'id', 'labourId', 'method', 'note', 'paymentDate', 'updatedAt', 'wageMonth'] as const
-  $columns = WagePaymentSchema.$columns
-  @column()
-  declare amount: string
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
-  @column({ serializeAs: null })
-  declare createdBy: string | null
-  @column({ isPrimary: true })
-  declare id: string
-  @column()
-  declare labourId: string
-  @column()
-  declare method: string
-  @column()
-  declare note: string | null
-  @column()
-  declare paymentDate: string
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime
-  @column()
-  declare wageMonth: string
 }

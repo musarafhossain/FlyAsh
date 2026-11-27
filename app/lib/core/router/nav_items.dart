@@ -105,7 +105,7 @@ const List<NavItem> kNavItems = [
     label: 'Labours',
     icon: Icons.engineering_outlined,
     selectedIcon: Icons.engineering,
-    step: 'F12', // Wages is a tab inside Labours (F13)
+    step: 'F12',
     group: NavGroup.business,
   ),
   NavItem(

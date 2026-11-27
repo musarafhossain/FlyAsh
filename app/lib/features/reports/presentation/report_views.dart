@@ -31,12 +31,6 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
       KpiTint.amber,
     ),
     ReportFigure(
-      l.wagesPaid,
-      Fmt.money(r.wagesPaid),
-      Icons.engineering_outlined,
-      KpiTint.rose,
-    ),
-    ReportFigure(
       l.netProfit,
       Fmt.money(r.netProfit),
       Icons.savings_outlined,
@@ -50,7 +44,6 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
         ReportColumn(l.monthColumn, flex: 3),
         ReportColumn(l.salesWithTax, numeric: true, flex: 3),
         ReportColumn(l.reportExpenses, numeric: true, flex: 3),
-        ReportColumn(l.wagesPaid, numeric: true, flex: 3),
         ReportColumn(l.netProfit, numeric: true, flex: 3),
       ],
       rows: [
@@ -59,7 +52,6 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
             Fmt.month(m.month),
             Fmt.money(m.sales),
             Fmt.money(m.expenses),
-            Fmt.money(m.wagesPaid),
             Fmt.money(m.netProfit),
           ],
       ],

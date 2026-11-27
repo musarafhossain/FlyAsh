@@ -15,8 +15,8 @@ import '../helpers.dart';
 
 Reply _ok(Object? data) => (200, envelope(200, 'ok', data), {});
 
-/// `GET /reports/net-profit` (07-API §14): sales with tax − expenses −
-/// wages paid, with a row per month.
+/// `GET /reports/net-profit` (07-API §14): sales with tax − expenses,
+/// with a row per month.
 class FakeReports {
   final requests = <RequestOptions>[];
 
@@ -26,22 +26,19 @@ class FakeReports {
       'to': o.queryParameters['to'],
       'sales': '19500.00',
       'expenses': '1350.00',
-      'wages_paid': '20000.00',
-      'net_profit': '-1850.00',
+      'net_profit': '18150.00',
       'monthly': [
         {
           'month': '2026-10',
           'sales': '9000.00',
           'expenses': '350.00',
-          'wages_paid': '8000.00',
-          'net_profit': '650.00',
+          'net_profit': '8650.00',
         },
         {
           'month': '2026-11',
           'sales': '10500.00',
           'expenses': '1000.00',
-          'wages_paid': '12000.00',
-          'net_profit': '-2500.00',
+          'net_profit': '9500.00',
         },
       ],
     }),
@@ -104,7 +101,7 @@ void main() {
     ]);
   });
 
-  testWidgets('4 cards: Sales (with tax), Expenses, Wages paid, Net profit', (
+  testWidgets('3 cards: Sales (with tax), Expenses, Net profit', (
     tester,
   ) async {
     await openAt(tester, '/reports');
@@ -112,13 +109,8 @@ void main() {
       'from': '2026-11-01',
       'to': '2026-11-16',
     });
-    expect(find.byType(KpiChip), findsNWidgets(4));
-    for (final label in [
-      'Sales (with tax)',
-      'Expenses',
-      'Wages paid',
-      'Net profit',
-    ]) {
+    expect(find.byType(KpiChip), findsNWidgets(3));
+    for (final label in ['Sales (with tax)', 'Expenses', 'Net profit']) {
       expect(
         find.descendant(of: find.byType(KpiChip), matching: find.text(label)),
         findsOneWidget,
@@ -126,8 +118,8 @@ void main() {
       );
     }
     expect(find.text('₹19,500'), findsOneWidget);
-    expect(find.text('₹20,000'), findsOneWidget);
-    expect(find.text('-₹1,850'), findsOneWidget);
+    expect(find.text('₹1,350'), findsOneWidget);
+    expect(find.text('₹18,150'), findsOneWidget);
     expect(find.text('Sales (without tax)'), findsNothing);
   });
 
@@ -146,11 +138,11 @@ void main() {
       reason: 'newest first',
     );
     expect(
-      find.descendant(of: nov, matching: find.text('-₹2,500')),
+      find.descendant(of: nov, matching: find.text('₹9,500')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: nov, matching: find.text('₹12,000')),
+      find.descendant(of: nov, matching: find.text('₹1,000')),
       findsOneWidget,
     );
   });
@@ -187,8 +179,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Real cards and labels, values pulsing.
-    expect(find.byType(KpiChip), findsNWidgets(4));
-    expect(find.text('Wages paid'), findsWidgets);
+    expect(find.byType(KpiChip), findsNWidgets(3));
+    expect(find.text('Net profit'), findsWidgets);
     expect(find.byType(SkeletonBox), findsWidgets);
     expect(find.byKey(const Key('reportChart')), findsOneWidget);
     final chartBefore = tester.getRect(find.byKey(const Key('reportChart')));
@@ -202,7 +194,7 @@ void main() {
     await openAt(tester, '/reports');
     await testContainer.read(localeProvider.notifier).setLocale('bn');
     await tester.pumpAndSettle();
-    expect(find.text('মজুরি দেওয়া'), findsWidgets);
+    expect(find.text('নিট লাভ'), findsWidgets);
     expect(find.text('বিক্রি (ট্যাক্স সহ)'), findsWidgets);
   });
 

@@ -8,7 +8,6 @@
   "navCustomers": "Customers",
   "navProducts": "Products",
   "navLabours": "Labours",
-  "navWages": "Wages",
   "navReports": "Reports",
   "navUsers": "Users",
   "navSettings": "Settings",
@@ -471,33 +470,9 @@
   "editLabour": "Edit labour",
   "labourDetails": "Labour",
   "laboursEmptyTitle": "No labours yet",
-  "laboursEmptyMessage": "Add the people who work at the factory with their daily or monthly wage.",
+  "laboursEmptyMessage": "Add the people who work at the factory.",
   "labourCreated": "Labour added",
   "labourUpdated": "Labour updated",
-  "wage": "Wage",
-  "wageDaily": "Daily",
-  "wageMonthly": "Monthly",
-  "wagePerDay": "Wage per day",
-  "wagePerMonth": "Wage per month",
-  "dailyWageHint": "Paid for each day present; half for a half day.",
-  "monthlyWageHint": "Divided by the days in the month, then counted per day present.",
-  "wageChangeHint": "The new wage applies to attendance saved from now on. Past days keep their wage.",
-  "perDay": "{amount} / day",
-  "@perDay": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "perMonth": "{amount} / month",
-  "@perMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "joiningDate": "Joining date",
   "leavingDate": "Leaving date",
   "joined": "Joined",
@@ -519,7 +494,7 @@
       }
     }
   },
-  "deactivateLabourMessage": "Choose the last working day. After it they are not on the attendance sheet. Their wages stay.",
+  "deactivateLabourMessage": "Choose the last working day. After it they are not on the attendance sheet. Their attendance stays.",
   "wkMon": "Mon",
   "wkTue": "Tue",
   "wkWed": "Wed",
@@ -550,14 +525,6 @@
   "days": "Days",
   "earned": "Earned",
   "balance": "Balance",
-  "daysWorked": "{count} days",
-  "@daysWorked": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "earnedAmount": "earned {amount}",
   "@earnedAmount": {
     "placeholders": {
@@ -574,46 +541,7 @@
       }
     }
   },
-  "balanceAmount": "Balance {amount}",
-  "@balanceAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "searchLabour": "Search labour",
-  "noWagesThisMonth": "No wages this month",
-  "noWagesThisMonthMessage": "Labours employed in this month and their attendance make the wage sheet.",
-  "wageDetails": "Wage",
-  "wageBreakdown": "Wage for the month",
-  "workedDaysLine": "Present {present} · Absent {absent}",
-  "@workedDaysLine": {
-    "placeholders": {
-      "present": {
-        "type": "String"
-      },
-      "absent": {
-        "type": "String"
-      }
-    }
-  },
-  "payWage": "Pay wage",
-  "payWageTitle": "Pay {name} for {month}",
-  "@payWageTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "month": {
-        "type": "String"
-      }
-    }
-  },
-  "noWagePayments": "Nothing paid for this month yet",
-  "balanceRecalculated": "The balance is worked out again.",
-  "dayByDay": "Day by day",
-  "wageThisMonth": "Wage this month",
   "note": "Note",
   "category": "Category",
   "icon": "Icon",
@@ -637,14 +565,6 @@
   "deleteExpenseMessage": "It is removed from the totals and reports.",
   "totalDue": "Total due",
   "deliveriesToday": "Deliveries today",
-  "deliveriesTodayOverdue": "Deliveries · {count} late",
-  "@deliveriesTodayOverdue": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "presentToday": "Present today",
   "monthExpenses": "Month expenses",
   "quickActions": "Quick actions",
@@ -685,51 +605,9 @@
     }
   },
   "productDetails": "Product details",
-  "dayWage": "Day wage",
-  "editDayWage": "Edit day wage",
-  "editDayWageTitle": "Day wage for {name}",
-  "@editDayWageTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "editDayWageMessage": "Used when you mark {name} present for {date}.",
-  "@editDayWageMessage": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dayWageLocked": "Already present: mark absent to change the wage",
-  "wageEdited": "edited",
   "keepThis": "Keep this",
   "yesDelete": "Yes, delete",
-  "resetDayWage": "Back to the usual wage",
   "salesCountLabel": "Sales",
-  "totalWageAllTime": "Total wage (all time)",
-  "daysPresent": "Days present",
-  "paidShort": "Paid {amount}",
-  "balanceShort": "Bal {amount}",
-  "@paidShort": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "@balanceShort": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "removeTax": "Remove tax",
   "reportSales": "Sales",
   "reportSalesHint": "Sales and amount, by product and day",
@@ -737,10 +615,8 @@
   "reportDuesHint": "Customers who owe money",
   "reportExpenses": "Expenses",
   "reportExpensesHint": "Spending by category",
-  "reportWages": "Wages",
-  "reportWagesHint": "Earned, paid and balance per labour",
   "reportNetProfit": "Net profit",
-  "reportNetProfitHint": "Sales − expenses − wages",
+  "reportNetProfitHint": "Sales − expenses",
   "reportCollections": "Collections",
   "reportCollectionsHint": "Money received, by method and day",
   "presetThisYear": "This year",
@@ -784,7 +660,6 @@
   },
   "receipt": "Receipt",
   "billTo": "Bill to",
-  "deliverTo": "Deliver to",
   "deliveredOnLabel": "Delivered on",
   "rateColumn": "Rate",
   "paymentsTitle": "Payments",
@@ -794,7 +669,13 @@
   "receiptFailed": "Could not make the receipt",
   "updateAvailableTitle": "Update available",
   "updateVersion": "Version {version}",
-  "@updateVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@updateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "updateLater": "Later",
   "updateNow": "Update now",
   "updateReload": "Reload",
@@ -802,7 +683,13 @@
   "updateRequiredMessage": "This version of FlyAsh is no longer supported. Update to keep using the app.",
   "updateButton": "Update",
   "updateDownloading": "Downloading… {percent}%",
-  "@updateDownloading": {"placeholders": {"percent": {"type": "String"}}},
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "updateDownloadingNoSize": "Downloading…",
   "updateInstallHint": "The first time, Android asks to allow installs from FlyAsh: allow it, come back and tap Update again.",
   "updateFailed": "Download failed. Check the internet and try again.",
@@ -814,38 +701,97 @@
   "noCustomerPhone": "No phone number for this customer",
   "whatsAppNotInstalled": "WhatsApp is not installed on this phone",
   "receiptWhatsAppText": "{factory}: receipt {invoice}. Total {total}, due {due}.",
-  "@receiptWhatsAppText": {"placeholders": {"factory": {"type": "String"}, "invoice": {"type": "String"}, "total": {"type": "String"}, "due": {"type": "String"}}},
+  "@receiptWhatsAppText": {
+    "placeholders": {
+      "factory": {
+        "type": "String"
+      },
+      "invoice": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
   "gstNumberOptional": "GST number (optional)",
   "gstNumberHint": "Printed on receipts, e.g. 19ABCDE1234F1Z5",
   "gstNumberRule": "Enter a valid 15-character GSTIN, e.g. 19ABCDE1234F1Z5",
   "gstinLabel": "GSTIN",
   "salesWithTax": "Sales (with tax)",
-  "wagesPaid": "Wages paid",
   "presetLast7Days": "Last 7 days",
   "export": "Export",
   "bookingDue": "Booking due",
   "bookingDueAmount": "Booking {amount}",
-  "@bookingDueAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "@bookingDueAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "addDelivery": "Add delivery",
   "addDeliveryTitle": "Delivery for {invoice}",
-  "@addDeliveryTitle": {"placeholders": {"invoice": {"type": "String"}}},
+  "@addDeliveryTitle": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      }
+    }
+  },
   "deliveriesCount": "Deliveries ({count})",
-  "@deliveriesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@deliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noDeliveriesYet": "Nothing delivered yet",
   "deliveredRemaining": "Delivered {delivered} · Left {remaining}",
-  "@deliveredRemaining": {"placeholders": {"delivered": {"type": "String"}, "remaining": {"type": "String"}}},
+  "@deliveredRemaining": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "remainingQty": "Left: {remaining}",
-  "@remainingQty": {"placeholders": {"remaining": {"type": "String"}}},
+  "@remainingQty": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "deleteDeliveryTitle": "Delete delivery?",
   "deleteDeliveryMessage": "The delivery of {date} will be removed and its quantities go back to the booking.",
-  "@deleteDeliveryMessage": {"placeholders": {"date": {"type": "String"}}},
+  "@deleteDeliveryMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "closeBooking": "Close booking",
   "closeBookingTitle": "Close this booking?",
   "closeBookingMessage": "The booking ends at what was delivered. Undelivered quantities are removed and the bill becomes smaller.",
   "removeDeliveriesFirst": "This booking has deliveries. Delete them first, or close the booking at what was delivered.",
   "deliveryNoteOptional": "Note (optional)",
   "overRemaining": "Only {remaining} left",
-  "@overRemaining": {"placeholders": {"remaining": {"type": "String"}}},
+  "@overRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "enterSomeQuantity": "Enter a quantity for at least one item",
   "deliverAllRemaining": "Deliver all remaining",
   "saveDelivery": "Save delivery"

@@ -169,13 +169,10 @@ export default class extends BaseSeeder {
     ]
     const labours: Labour[] = []
     for (const [index, name] of labourNames.entries()) {
-      const monthly = index < 2
       labours.push(
         await Labour.create({
           name,
           phone: `91${String(20000000 + index * 104729).padStart(8, '0')}`,
-          wageType: monthly ? 'monthly' : 'daily',
-          wageAmount: monthly ? '15000.00' : this.pick(['450.00', '500.00', '550.00']),
           joiningDate: days(75),
           isActive: true,
           createdBy: userId,
@@ -189,8 +186,6 @@ export default class extends BaseSeeder {
         await Attendance.create({
           labourId: labour.id,
           date,
-          wageType: labour.wageType,
-          wageAmount: labour.wageAmount,
           createdBy: userId,
         })
       }

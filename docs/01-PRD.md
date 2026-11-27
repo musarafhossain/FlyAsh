@@ -29,7 +29,7 @@ The app supports **multiple users with equal access** (no roles). There is no si
 - Sales, dues and advances are written in notebooks. Entries get lost, and totals are often wrong.
 - Nobody knows the exact net profit per month.
 - Dues are hard to follow up because there is no quick list of who owes how much.
-- Labour attendance and wage calculation at month end take hours and cause disputes.
+- Labour attendance is kept on paper; checking who came on which day takes time and causes disputes.
 - Small expenses (tiffin, repairs, fuel) are not recorded, so the profit looks higher than it really is.
 
 **Goals for v1**
@@ -40,8 +40,7 @@ The app supports **multiple users with equal access** (no roles). There is no si
 | G2 | Know profit instantly | Net profit per month (sales − expenses) is visible without manual calculation |
 | G3 | Never lose track of dues | A dues list per customer, always correct to the rupee |
 | G4 | Attendance in under 1 minute per day | One switch per labour (Present / Absent), saved at once |
-| G5 | Attendance in under 1 minute per day | One switch per labour, with no financial input |
-| G6 | Real net profit | Net profit = sales (with tax) − expenses, for any period |
+| G5 | Real net profit | Net profit = sales (with tax) − expenses, for any period |
 
 ## 3. Users
 
@@ -214,7 +213,7 @@ Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: 
 | REP-1 | **Sales report** | Number of sales and sales amount. Breakdown by product. Daily chart — *removed from the app on 2026-11-16 (the API endpoint stays)* | P0 |
 | REP-2 | **Dues report** | Every customer with dues: name, phone, total due, oldest due date. Sorted by due — *removed from the app on 2026-11-16 (the API endpoint stays)* | P0 |
 | REP-3 | **Expense report** | Total, and a breakdown by category (chart and table) — *removed from the app on 2026-11-16 (the API endpoint stays)* | P0 |
-| REP-4 | **Wage report** | Per month: total earned, paid, balance, per labour — *removed from the app on 2026-11-16 (the API endpoint stays)* | P1 |
+| REP-4 | **Wage report** | *Removed with the labour wages on 2026-11-27: the app and the API record attendance only* | — |
 | REP-5 | **Net profit report** (the Reports screen) | Sales (with tax) − expenses = **net profit** for the period, with a monthly chart and a card per month | P0 |
 | REP-6 | **Collection report** | Money received (all payments) by date and method — *removed from the app on 2026-11-16 (the API endpoint stays)* | P1 |
 | REP-7 | **Export** any report as PDF or Excel | P1 |
@@ -361,5 +360,5 @@ All calculations are done **on the server**. The app only displays the results. 
 1. There is one factory. Every user works on the same data, with equal access.
 2. The owner keeps money in ₹. No GST invoice is needed in v1.
 3. A product has one price; the quantity sold is just a number (no unit is stored).
-4. Labour wages are daily or monthly. Piece-rate wages are not in v1.
+4. Labour wages are worked out and paid outside the app; it records attendance only.
 5. The server (VPS) and domain will be ready before launch.

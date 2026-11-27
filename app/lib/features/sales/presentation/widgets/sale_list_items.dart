@@ -148,9 +148,7 @@ class SalesTable extends StatelessWidget {
             Text(
               Fmt.date(s.saleDate),
               maxLines: 1,
-              style: AppTypography.body.copyWith(
-                color: t.textSecondary,
-              ),
+              style: AppTypography.body.copyWith(color: t.textSecondary),
             ),
             CellText(l.saleTypeText(s.type)),
             CellText(Fmt.money(s.total)),

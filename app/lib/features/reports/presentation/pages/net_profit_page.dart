@@ -31,7 +31,7 @@ import '../report_views.dart';
 import '../widgets/report_view.dart';
 
 /// Reports = net profit (03-AppFlow §9): period chips → Sales (with tax) ·
-/// Expenses · Wages paid · Net profit → net profit by month (chart and a
+/// Expenses · Net profit → net profit by month (chart and a
 /// card per month). Export (next to the dates) → PDF / Excel.
 ///
 /// While loading, the same cards show with pulsing placeholders instead of
@@ -131,7 +131,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
 
   @override
   Widget build(BuildContext context) {
-    // A new sale, expense or wage payment anywhere reloads the report.
+    // A new sale or expense anywhere reloads the report.
     ref.onDataChanged({DataTag.reports}, () => unawaited(_load()));
     final l = context.l10n;
     final t = context.tokens;
@@ -232,13 +232,6 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                   loading: loading,
                 ),
                 KpiChip(
-                  icon: Icons.engineering_outlined,
-                  label: l.wagesPaid,
-                  value: Fmt.money(data?.wagesPaid),
-                  tint: KpiTint.rose,
-                  loading: loading,
-                ),
-                KpiChip(
                   key: const Key('netProfitChip'),
                   icon: Icons.savings_outlined,
                   label: l.netProfit,
@@ -291,7 +284,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
   }
 }
 
-/// One month: name and net profit, then Sales · Expenses · Wages paid.
+/// One month: name and net profit, then Sales · Expenses.
 /// [month] null = loading (same card, placeholders for the text).
 class _MonthCard extends StatelessWidget {
   const _MonthCard({required this.month});
@@ -379,8 +372,6 @@ class _MonthCard extends StatelessWidget {
               figure(l.salesWithTax, m?.sales),
               const SizedBox(width: Space.s3),
               figure(l.reportExpenses, m?.expenses),
-              const SizedBox(width: Space.s3),
-              figure(l.wagesPaid, m?.wagesPaid),
             ],
           ),
         ],

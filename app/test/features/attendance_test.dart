@@ -27,9 +27,6 @@ class FakeAttendance {
     '2026-11-08': {'9', '1'},
   };
 
-  /// date → labour id → wage saved with a present row (07-API §11).
-  final Map<String, Map<String, String>> wages = {};
-
   static const sampleNames = {
     '9': 'Abdul Karim',
     '12': 'Asit Roy',
@@ -49,7 +46,6 @@ class FakeAttendance {
     Iterable<String>? ids,
   }) {
     final p = present.putIfAbsent(date, () => {});
-    final saved = wages[date] ?? const {};
     final all = empty ? const <String>[] : names.keys.toList();
     final matching = [
       for (final id in all)
@@ -73,19 +69,7 @@ class FakeAttendance {
       'last_page': matching.isEmpty ? 1 : (matching.length / size).ceil(),
       'items': [
         for (final id in pageIds)
-          {
-            'labour_id': id,
-            'name': names[id],
-            'wage_type': id == '1' ? 'monthly' : 'daily',
-            'wage_amount': id == '1' ? '15000.00' : '450.00',
-            'present': p.contains(id),
-            // Default: 450 a day, or 15,000 ÷ 30 days in November.
-            'day_wage': p.contains(id)
-                ? saved[id] ?? (id == '1' ? '15000.00' : '450.00')
-                : (id == '1' ? '15000.00' : '450.00'),
-            // Monthly: the month's wage (one present day earns all of it).
-            'default_day_wage': id == '1' ? '15000.00' : '450.00',
-          },
+          {'labour_id': id, 'name': names[id], 'present': p.contains(id)},
       ],
     };
   }
@@ -119,15 +103,10 @@ class FakeAttendance {
       final records = (b['records']! as List).cast<Map<String, Object?>>();
       for (final r in records) {
         final id = '${r['labour_id']}';
-        final day = wages.putIfAbsent(date, () => {});
         if (r['present'] == true) {
-          if (!p.contains(id) && r['wage'] != null) {
-            day[id] = double.parse('${r['wage']}').toStringAsFixed(2);
-          }
           p.add(id);
         } else {
           p.remove(id);
-          day.remove(id);
         }
       }
       return (
@@ -183,21 +162,6 @@ Finder rowOf(String name) => find.ancestor(
 Finder switchOf(String name) =>
     find.descendant(of: rowOf(name), matching: find.byType(Switch));
 
-/// The ✏ button on the row of [name].
-Finder pencilOf(String name) => find.descendant(
-  of: rowOf(name),
-  matching: find.widgetWithIcon(IconButton, Icons.edit_outlined),
-);
-
-/// The ↺ button on the row of [name] (only when the wage is not the usual).
-Finder resetOf(String name) => find.descendant(
-  of: rowOf(name),
-  matching: find.widgetWithIcon(IconButton, Icons.restart_alt),
-);
-
-bool pencilEnabled(WidgetTester tester, String name) =>
-    tester.widget<IconButton>(pencilOf(name)).onPressed != null;
-
 bool isOn(WidgetTester tester, String name) =>
     tester.widget<Switch>(switchOf(name)).value;
 
@@ -216,7 +180,7 @@ List<RequestOptions> puts() => api.requests
     .toList();
 
 void main() {
-  testWidgets('today: names, wages, switches; no Save button, no half day', (
+  testWidgets('today: names and switches; no Save button, no half day', (
     tester,
   ) async {
     await openAttendance(tester);
@@ -224,11 +188,6 @@ void main() {
     expect(find.text('Today, 09 Nov 2026'), findsOneWidget);
     expect(find.text('Select date'), findsOneWidget);
     expect(find.text('Asit Roy'), findsOneWidget);
-    // Daily: the day's wage; monthly: the full month (not ÷ days), no ✏
-    expect(find.text('₹450 / day'), findsNWidgets(2));
-    expect(find.text('₹15,000 / month'), findsOneWidget);
-    expect(find.byKey(const Key('editWage-1')), findsNothing);
-    expect(find.byKey(const Key('editWage-9')), findsOneWidget);
     expect(find.text('1 present · 2 absent'), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(3));
     expect(isOn(tester, 'Abdul Karim'), isTrue);
@@ -266,82 +225,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(isOn(tester, 'Kartik Mondal'), isFalse);
     expect(puts(), hasLength(2));
-  });
-
-  testWidgets('✏ is on only while absent; an edited wage shows and is saved '
-      'when marked present', (tester) async {
-    await openAttendance(tester);
-    expect(pencilEnabled(tester, 'Abdul Karim'), isFalse, reason: 'present');
-    expect(pencilEnabled(tester, 'Asit Roy'), isTrue, reason: 'absent');
-
-    await tester.tap(pencilOf('Asit Roy'));
-    await tester.pumpAndSettle();
-    expect(find.text('Day wage for Asit Roy'), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, '450'), findsOneWidget);
-
-    // Not more than 0 → error, dialog stays
-    await tester.enterText(find.byType(TextFormField), '0');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-    expect(find.text('Day wage for Asit Roy'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField), '520.5');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-    // Shown like any wage (no "edited" label), with ↺ next to ✏
-    expect(find.text('₹520.50 / day'), findsOneWidget);
-    expect(find.textContaining('edited'), findsNothing);
-    expect(resetOf('Asit Roy'), findsOneWidget);
-    expect(resetOf('Kartik Mondal'), findsNothing, reason: 'usual wage');
-    expect(puts(), isEmpty, reason: 'nothing saved yet');
-
-    await flip(tester, 'Asit Roy');
-    expect(body(puts().last)['records'], [
-      {'labour_id': '12', 'present': true, 'wage': '520.5'},
-    ]);
-    expect(find.text('₹520.50 / day'), findsOneWidget, reason: 'saved wage');
-    expect(pencilEnabled(tester, 'Asit Roy'), isFalse);
-    expect(
-      tester.widget<IconButton>(resetOf('Asit Roy')).onPressed,
-      isNull,
-      reason: '↺ off while present, like ✏',
-    );
-
-    // Absent again: the wage stays 520.50 while the list is open
-    await flip(tester, 'Asit Roy');
-    expect(body(puts().last)['records'], [
-      {'labour_id': '12', 'present': false},
-    ]);
-    expect(find.text('₹520.50 / day'), findsOneWidget);
-    expect(pencilEnabled(tester, 'Asit Roy'), isTrue);
-
-    // ↺ goes back to the usual wage and disappears
-    await tester.tap(resetOf('Asit Roy'));
-    await tester.pumpAndSettle();
-    expect(find.text('₹450 / day'), findsNWidgets(2));
-    expect(resetOf('Asit Roy'), findsNothing);
-  });
-
-  testWidgets('✏ cancel keeps the wage; the usual wage again sends no wage', (
-    tester,
-  ) async {
-    await openAttendance(tester);
-    await tester.tap(pencilOf('Asit Roy'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('edited'), findsNothing);
-
-    await tester.tap(pencilOf('Asit Roy'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '450');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('edited'), findsNothing);
-    await flip(tester, 'Asit Roy');
-    expect(body(puts().last)['records'], [
-      {'labour_id': '12', 'present': true},
-    ]);
   });
 
   testWidgets('a refused save puts the switch back and shows the message', (

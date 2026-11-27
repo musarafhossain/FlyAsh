@@ -26,7 +26,7 @@ DateRange reportRange(ReportPeriod p, String today) => switch (p) {
 
 String _s(Object? v) => '${v ?? '0'}';
 
-/// `GET /reports/net-profit`: sales (with tax) − expenses − wages paid.
+/// `GET /reports/net-profit`: sales (with tax) − expenses.
 @immutable
 class NetProfitReport {
   const NetProfitReport({
@@ -34,7 +34,6 @@ class NetProfitReport {
     required this.to,
     required this.sales,
     required this.expenses,
-    required this.wagesPaid,
     required this.netProfit,
     required this.monthly,
   });
@@ -45,7 +44,6 @@ class NetProfitReport {
   /// Sales with tax (delivered in the period).
   final String sales;
   final String expenses;
-  final String wagesPaid;
   final String netProfit;
   final List<MonthProfit> monthly;
 
@@ -54,7 +52,6 @@ class NetProfitReport {
     to: j['to'] as String? ?? '',
     sales: _s(j['sales']),
     expenses: _s(j['expenses']),
-    wagesPaid: _s(j['wages_paid']),
     netProfit: _s(j['net_profit']),
     monthly: [
       for (final m in (j['monthly'] as List<Object?>? ?? const []))
@@ -70,7 +67,6 @@ class MonthProfit {
     required this.month,
     required this.sales,
     required this.expenses,
-    required this.wagesPaid,
     required this.netProfit,
   });
 
@@ -78,14 +74,12 @@ class MonthProfit {
   final String month;
   final String sales;
   final String expenses;
-  final String wagesPaid;
   final String netProfit;
 
   factory MonthProfit.fromJson(Json j) => MonthProfit(
     month: j['month'] as String? ?? '',
     sales: _s(j['sales']),
     expenses: _s(j['expenses']),
-    wagesPaid: _s(j['wages_paid']),
     netProfit: _s(j['net_profit']),
   );
 }

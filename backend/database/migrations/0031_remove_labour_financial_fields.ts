@@ -33,6 +33,8 @@ export default class extends BaseSchema {
       table.string('note', 500).nullable()
       table.uuid('created_by').notNullable().references('id').inTable('users')
       table.timestamps(true, true)
+      // 0028 adds this index; restore it so 0028's down can drop it again
+      table.index(['payment_date'])
     })
   }
 }

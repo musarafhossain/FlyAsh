@@ -512,10 +512,7 @@ void main() {
 
     final edited = await labours.update(
       created.id,
-      LabourInput(
-        name: created.name,
-        joiningDate: created.joiningDate,
-      ),
+      LabourInput(name: created.name, joiningDate: created.joiningDate),
     );
     expect(edited.name, created.name);
 

@@ -82,7 +82,7 @@ mysql flyash_test -e "SET FOREIGN_KEY_CHECKS=0; $SQL UPDATE factory_settings SET
 cd /var/www/workspace/FlyAsh/backend/build && . /root/.nvm/nvm.sh && DB_DATABASE=flyash_test node ace demo:seed --months=6
 ```
 
-`node ace demo:seed` (`commands/demo_seed.ts`) refuses any database whose name does not contain "test". It creates 6 products, 60 customers (a few without phone, one inactive), 1–3 sales a day with payments (full / part / later), bookings (most delivered, a few cancelled), 5–18 % tax on some, 16 labours (2 monthly, one who left, two who joined later) with daily attendance, monthly wage payments, and daily + monthly expenses. Sales go through `SaleService`, so totals, dues and invoice numbers are real. The same seed gives the same data every time.
+`node ace demo:seed` (`commands/demo_seed.ts`) refuses any database whose name does not contain "test". It creates 6 products, 60 customers (a few without phone, one inactive), 1–3 sales a day with payments (full / part / later), bookings (most delivered, a few cancelled), 5–18 % tax on some, 16 labours (one who left, two who joined later) with daily attendance, and daily + monthly expenses. Sales go through `SaleService`, so totals, dues and invoice numbers are real. The same seed gives the same data every time.
 
 ## Handy commands
 

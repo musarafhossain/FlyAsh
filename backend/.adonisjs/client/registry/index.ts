@@ -284,48 +284,6 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"labours"],[1,"id"],[0,"attendance"]],
     types: placeholder as Registry['attendance.labour_month']['types'],
   },
-  'wages.sheet': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/wages',
-    tokens: [[0,"api"],[0,"v1"],[0,"wages"]],
-    types: placeholder as Registry['wages.sheet']['types'],
-  },
-  'wages.labour': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/labours/:id/wages',
-    tokens: [[0,"api"],[0,"v1"],[0,"labours"],[1,"id"],[0,"wages"]],
-    types: placeholder as Registry['wages.labour']['types'],
-  },
-  'wages.advances': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/labours/:id/advances',
-    tokens: [[0,"api"],[0,"v1"],[0,"labours"],[1,"id"],[0,"advances"]],
-    types: placeholder as Registry['wages.advances']['types'],
-  },
-  'wages.store_advance': {
-    methods: ["POST"],
-    pattern: '/api/v1/labours/:id/advances',
-    tokens: [[0,"api"],[0,"v1"],[0,"labours"],[1,"id"],[0,"advances"]],
-    types: placeholder as Registry['wages.store_advance']['types'],
-  },
-  'wages.destroy_advance': {
-    methods: ["DELETE"],
-    pattern: '/api/v1/advances/:id',
-    tokens: [[0,"api"],[0,"v1"],[0,"advances"],[1,"id"]],
-    types: placeholder as Registry['wages.destroy_advance']['types'],
-  },
-  'wages.store_payment': {
-    methods: ["POST"],
-    pattern: '/api/v1/labours/:id/wage-payments',
-    tokens: [[0,"api"],[0,"v1"],[0,"labours"],[1,"id"],[0,"wage-payments"]],
-    types: placeholder as Registry['wages.store_payment']['types'],
-  },
-  'wages.destroy_payment': {
-    methods: ["DELETE"],
-    pattern: '/api/v1/wage-payments/:id',
-    tokens: [[0,"api"],[0,"v1"],[0,"wage-payments"],[1,"id"]],
-    types: placeholder as Registry['wages.destroy_payment']['types'],
-  },
   'expenses.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/expenses',
@@ -397,12 +355,6 @@ const routes = {
     pattern: '/api/v1/reports/expenses',
     tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"expenses"]],
     types: placeholder as Registry['reports.expenses']['types'],
-  },
-  'reports.wages': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/reports/wages',
-    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"wages"]],
-    types: placeholder as Registry['reports.wages']['types'],
   },
   'reports.net_profit': {
     methods: ["GET","HEAD"],

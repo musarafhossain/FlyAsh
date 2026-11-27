@@ -10,7 +10,6 @@ import 'expenses_test.dart' show FakeExpenses;
 import 'labours_test.dart' show FakeLabours;
 import 'reports_test.dart' show FakeReports;
 import 'sale_form_test.dart' show FakeSalesBackend;
-import 'wages_test.dart' show FakeWages;
 
 /// Accessibility pass (04-UI-UX §13, F19): on every main screen, in light
 /// and dark, every tap target is at least 48×48 dp and has a label for
@@ -40,7 +39,6 @@ Future<void> openApp(
   final routes = {
     ...FakeHome().routes,
     ...FakeLabours().routes,
-    ...FakeWages().routes,
     ...FakeAttendance().routes,
     ...FakeExpenses().routes,
     ...FakeReports().routes,

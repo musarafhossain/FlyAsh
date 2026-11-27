@@ -20,8 +20,6 @@ Map<String, Object?> body(RequestOptions o) =>
 Map<String, Object?> labour(
   int id,
   String name, {
-  String type = 'daily',
-  String amount = '450.00',
   String? phone,
   bool active = true,
   String? today,
@@ -32,8 +30,6 @@ Map<String, Object?> labour(
   'name': name,
   'phone': phone,
   'address': null,
-  'wage_type': type,
-  'wage_amount': amount,
   'joining_date': joined,
   'left_date': left,
   'is_active': active,
@@ -45,7 +41,7 @@ class FakeLabours {
   FakeLabours()
     : labours = [
         labour(9, 'Abdul Karim', phone: '9120837832', today: 'present'),
-        labour(1, 'Kartik Mondal', type: 'monthly', amount: '15000.00'),
+        labour(1, 'Kartik Mondal'),
         labour(5, 'Old Worker', active: false, left: '2026-10-31'),
       ];
 
@@ -55,10 +51,7 @@ class FakeLabours {
   Reply _ok(Object? d, [String m = 'ok', int c = 200]) =>
       (c, envelope(c, m, d), {});
 
-  Map<String, Object?> _clean(Map<String, Object?> b) => {
-    ...b,
-    'wage_amount': double.parse('${b['wage_amount']}').toStringAsFixed(2),
-  };
+  Map<String, Object?> _clean(Map<String, Object?> b) => {...b};
 
   FakeRoutes get routes => {
     'GET /labours': (o) {
@@ -208,19 +201,15 @@ void main() {
     };
   });
 
-  testWidgets('phone: active labours with wage and today\'s attendance', (
+  testWidgets('phone: active labours with today\'s attendance, no money', (
     tester,
   ) async {
     await openLabours(tester);
     expect(api.requests.last.queryParameters['active'], 'true');
     expect(find.byType(LabourTile), findsNWidgets(2));
-    expect(find.text('₹450 / day'), findsOneWidget);
-    expect(find.text('₹15,000 / month'), findsOneWidget);
-    // All-time wage on the right, no present / absent
-    expect(find.text('Present'), findsNothing);
-    expect(find.text('Absent'), findsNothing);
-    expect(find.textContaining('Paid ₹'), findsNWidgets(2));
-    expect(find.textContaining('Bal ₹'), findsNWidgets(2));
+    expect(find.text('Present'), findsOneWidget);
+    expect(find.text('Absent'), findsOneWidget);
+    expect(find.textContaining('₹'), findsNothing);
     expect(find.byType(DataTableCard), findsNothing);
   });
 
@@ -236,52 +225,39 @@ void main() {
     expect(find.byType(LabourTile), findsNWidgets(3));
   });
 
-  testWidgets('desktop: a table with wage and all-time earned, paid, balance', (
+  testWidgets('desktop: a table with name, phone and today\'s attendance', (
     tester,
   ) async {
     await openLabours(tester, size: const Size(1440, 900));
     expect(find.byType(DataTableCard), findsOneWidget);
-    expect(find.text('Earned'), findsOneWidget, reason: 'column header');
-    expect(find.text('Balance'), findsOneWidget);
-    expect(find.text('Today'), findsNothing, reason: 'no present column');
+    expect(find.text('Phone'), findsOneWidget, reason: 'column header');
+    expect(find.text('Present'), findsOneWidget);
+    expect(find.text('Earned'), findsNothing);
+    expect(find.text('Balance'), findsNothing);
+    expect(find.textContaining('₹'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('add: wage type + amount required, monthly, then back to the '
-      'list with the new labour', (tester) async {
+  testWidgets('add: name required, then back to the list with the new '
+      'labour', (tester) async {
     await openLabours(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
     expect(currentPath(), '/labours/new');
+    expect(find.textContaining('Wage'), findsNothing);
 
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Add labour'));
-    expect(find.text('This field is required'), findsNWidgets(2)); // name, wage
+    expect(find.text('This field is required'), findsOneWidget); // name
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Name'),
       'Motiur',
-    );
-    await tester.tap(find.text('Monthly'));
-    await tester.pumpAndSettle();
-    expect(find.text('Wage per month'), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Wage per month'),
-      '0',
-    );
-    await tapVisible(tester, find.widgetWithText(FilledButton, 'Add labour'));
-    expect(find.text('Enter an amount, e.g. 4.50'), findsOneWidget);
-
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Wage per month'),
-      '12000',
     );
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Add labour'));
     expect(body(last('POST', '/labours')), {
       'name': 'Motiur',
       'phone': null,
       'address': null,
-      'wage_type': 'monthly',
-      'wage_amount': '12000',
       'joining_date': '2026-11-09',
     });
     expect(currentPath(), '/labours');
@@ -324,26 +300,22 @@ void main() {
     expect(launched.single, Uri.parse('tel:+919120837832'));
   });
 
-  testWidgets('edit: a new wage explains it applies from now on', (
+  testWidgets('edit: changes the name and returns to the detail', (
     tester,
   ) async {
     await openLabours(tester, location: '/labours/9');
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextFormField, '450'), findsOneWidget);
+    expect(find.textContaining('Wage'), findsNothing);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Wage per day'),
-      '500',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('applies to attendance saved from now on'),
-      findsOneWidget,
+      find.widgetWithText(TextFormField, 'Name'),
+      'Abdul Karim Sk',
     );
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
-    expect(body(last('PUT', '/labours/9'))['wage_amount'], '500');
+    final sent = body(last('PUT', '/labours/9'));
+    expect(sent['name'], 'Abdul Karim Sk');
+    expect(sent.containsKey('wage_amount'), isFalse);
     expect(currentPath(), '/labours/9');
-    expect(find.text('₹500 / day'), findsOneWidget);
   });
 
   testWidgets('deactivate asks for the leaving date; activate asks first', (

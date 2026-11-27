@@ -168,7 +168,9 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_card));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tapAt(const Offset(10, 10)); // close
+      // On wide screens the sheet covers only the content pane, so close it
+      // through its own navigator rather than tapping the barrier.
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();

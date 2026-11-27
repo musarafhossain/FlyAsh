@@ -648,8 +648,7 @@ class _Items extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final booking = sale.summary.type == 'booking' &&
-        !sale.summary.isCancelled;
+    final booking = sale.summary.type == 'booking' && !sale.summary.isCancelled;
     return DetailSection(
       title: l.itemsCount('${sale.items.length}'),
       children: [

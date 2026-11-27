@@ -32,8 +32,7 @@ import '../widgets/labours_tab.dart' show TodayPill;
 
 /// Labour detail (03-AppFlow §7.1): info, Call / WhatsApp, the month's
 /// attendance calendar (‹ month ›), Edit, and Deactivate (asks for the
-/// leaving date) / Activate, ⋮ → Pay wage, and this month's wage (earned,
-/// paid, balance) as stat cards → the wage detail. Pull to refresh.
+/// leaving date) / Activate. Pull to refresh.
 class LabourDetailPage extends ConsumerStatefulWidget {
   const LabourDetailPage({super.key, required this.labourId, this.initial});
 
@@ -73,7 +72,7 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
     _loadMonth();
   }
 
-  /// Pull to refresh: the labour, this month's wage and the calendar.
+  /// Pull to refresh: the labour and the calendar.
   Future<void> _refresh() => Future.wait([_load(), _loadMonth()]);
 
   Future<void> _load() async {

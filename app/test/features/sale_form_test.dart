@@ -491,7 +491,6 @@ void main() {
       'type': 'instant',
       'customer_id': '1',
       'sale_date': '2026-11-09',
-      'delivery_address': null,
       'items': [
         {'product_id': '1', 'quantity': '5000', 'unit_price': '6.5'},
       ],

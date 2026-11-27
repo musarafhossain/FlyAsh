@@ -217,7 +217,7 @@ export default class DemoSeed extends BaseCommand {
       }
     }
 
-    // Labours: 2 monthly, the rest daily; one left last month
+    // Labours: one left last month, two joined two months ago
     const names = [
       'Kartik Mondal',
       'Sujit Das',

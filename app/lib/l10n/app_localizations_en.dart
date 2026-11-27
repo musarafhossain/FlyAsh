@@ -33,9 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLabours => 'Labours';
 
   @override
-  String get navWages => 'Wages';
-
-  @override
   String get navReports => 'Reports';
 
   @override
@@ -981,50 +978,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get laboursEmptyTitle => 'No labours yet';
 
   @override
-  String get laboursEmptyMessage =>
-      'Add the people who work at the factory with their daily or monthly wage.';
+  String get laboursEmptyMessage => 'Add the people who work at the factory.';
 
   @override
   String get labourCreated => 'Labour added';
 
   @override
   String get labourUpdated => 'Labour updated';
-
-  @override
-  String get wage => 'Wage';
-
-  @override
-  String get wageDaily => 'Daily';
-
-  @override
-  String get wageMonthly => 'Monthly';
-
-  @override
-  String get wagePerDay => 'Wage per day';
-
-  @override
-  String get wagePerMonth => 'Wage per month';
-
-  @override
-  String get dailyWageHint => 'Paid for each day present; half for a half day.';
-
-  @override
-  String get monthlyWageHint =>
-      'Divided by the days in the month, then counted per day present.';
-
-  @override
-  String get wageChangeHint =>
-      'The new wage applies to attendance saved from now on. Past days keep their wage.';
-
-  @override
-  String perDay(String amount) {
-    return '$amount / day';
-  }
-
-  @override
-  String perMonth(String amount) {
-    return '$amount / month';
-  }
 
   @override
   String get joiningDate => 'Joining date';
@@ -1054,7 +1014,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deactivateLabourMessage =>
-      'Choose the last working day. After it they are not on the attendance sheet. Their wages stay.';
+      'Choose the last working day. After it they are not on the attendance sheet. Their attendance stays.';
 
   @override
   String get wkMon => 'Mon';
@@ -1110,11 +1070,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balance => 'Balance';
 
   @override
-  String daysWorked(String count) {
-    return '$count days';
-  }
-
-  @override
   String earnedAmount(String amount) {
     return 'earned $amount';
   }
@@ -1125,50 +1080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String balanceAmount(String amount) {
-    return 'Balance $amount';
-  }
-
-  @override
   String get searchLabour => 'Search labour';
-
-  @override
-  String get noWagesThisMonth => 'No wages this month';
-
-  @override
-  String get noWagesThisMonthMessage =>
-      'Labours employed in this month and their attendance make the wage sheet.';
-
-  @override
-  String get wageDetails => 'Wage';
-
-  @override
-  String get wageBreakdown => 'Wage for the month';
-
-  @override
-  String workedDaysLine(String present, String absent) {
-    return 'Present $present · Absent $absent';
-  }
-
-  @override
-  String get payWage => 'Pay wage';
-
-  @override
-  String payWageTitle(String name, String month) {
-    return 'Pay $name for $month';
-  }
-
-  @override
-  String get noWagePayments => 'Nothing paid for this month yet';
-
-  @override
-  String get balanceRecalculated => 'The balance is worked out again.';
-
-  @override
-  String get dayByDay => 'Day by day';
-
-  @override
-  String get wageThisMonth => 'Wage this month';
 
   @override
   String get note => 'Note';
@@ -1221,11 +1133,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveriesToday => 'Deliveries today';
-
-  @override
-  String deliveriesTodayOverdue(String count) {
-    return 'Deliveries · $count late';
-  }
 
   @override
   String get presentToday => 'Present today';
@@ -1282,54 +1189,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productDetails => 'Product details';
 
   @override
-  String get dayWage => 'Day wage';
-
-  @override
-  String get editDayWage => 'Edit day wage';
-
-  @override
-  String editDayWageTitle(String name) {
-    return 'Day wage for $name';
-  }
-
-  @override
-  String editDayWageMessage(String name, String date) {
-    return 'Used when you mark $name present for $date.';
-  }
-
-  @override
-  String get dayWageLocked => 'Already present: mark absent to change the wage';
-
-  @override
-  String get wageEdited => 'edited';
-
-  @override
   String get keepThis => 'Keep this';
 
   @override
   String get yesDelete => 'Yes, delete';
 
   @override
-  String get resetDayWage => 'Back to the usual wage';
-
-  @override
   String get salesCountLabel => 'Sales';
-
-  @override
-  String get totalWageAllTime => 'Total wage (all time)';
-
-  @override
-  String get daysPresent => 'Days present';
-
-  @override
-  String paidShort(String amount) {
-    return 'Paid $amount';
-  }
-
-  @override
-  String balanceShort(String amount) {
-    return 'Bal $amount';
-  }
 
   @override
   String get removeTax => 'Remove tax';
@@ -1353,16 +1219,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportExpensesHint => 'Spending by category';
 
   @override
-  String get reportWages => 'Wages';
-
-  @override
-  String get reportWagesHint => 'Earned, paid and balance per labour';
-
-  @override
   String get reportNetProfit => 'Net profit';
 
   @override
-  String get reportNetProfitHint => 'Sales − expenses − wages';
+  String get reportNetProfitHint => 'Sales − expenses';
 
   @override
   String get reportCollections => 'Collections';
@@ -1475,9 +1335,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billTo => 'Bill to';
 
   @override
-  String get deliverTo => 'Deliver to';
-
-  @override
   String get deliveredOnLabel => 'Delivered on';
 
   @override
@@ -1587,9 +1444,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesWithTax => 'Sales (with tax)';
-
-  @override
-  String get wagesPaid => 'Wages paid';
 
   @override
   String get presetLast7Days => 'Last 7 days';

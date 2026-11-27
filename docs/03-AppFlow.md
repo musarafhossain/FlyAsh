@@ -271,23 +271,8 @@ Attendance always opens on today: a past day picked with ‹ / the calendar is r
 - Present stores a row in `attendances`; absent removes the row (no row = absent).
 - Future dates are disabled in the picker and on the › arrow.
 - The list has a search box.
-- Each row shows the **day wage** (`₹450 / day`): the saved wage when present, the usual wage when absent. A **monthly** labour shows the monthly wage (`₹16,000 / month`) and has no ✏ / ↺: one present day in a month earns the full month (2026-11-16).
-- ✏ sits right next to the wage (not next to the switch) and works only while the labour is **absent**: it opens "Day wage for <name>" (compact dialog) → Save. The row shows the new wage like any wage (no "edited" label) and ↺ appears next to ✏; ↺ goes back to the usual wage (shown only when the wage is not the usual one; off while present, like ✏). The wage is sent with the next switch-on and **kept while the list is open**, also after switching back to absent (a 300 stays 300). Changing the date clears it.
+- Each row shows the labour's name and the Present / Absent switch; there is no money on this screen (wages are paid outside the app).
 - Only the switch marks attendance; tapping the row does nothing.
-
-### 7.3 Wages (per labour)
-
-There is no wage sheet screen in the Labours section any more. A labour's wages open from their page. Since 2026-11-16 there is no screen with every labour's month together (the Wages report was removed with the other reports).
-
-```
-Labour detail → ⋮ → Wage → Labour wage detail (/labours/:id/wages?month, ‹ month ›)
-        ├─ Breakdown: present days × rate − paid = balance
-        ├─ Day-by-day attendance list
-        ├─ ⋮ → "Pay wage" → sheet (amount prefilled with the balance, date, method, note) → POST /labours/:id/wage-payments
-        └─ Payment row: long press → Delete (confirm)
-```
-
-There are **no advances**. Money given early is recorded as a wage payment.
 
 ## 8. Expenses
 
@@ -311,11 +296,11 @@ Since 2026-11-16 Reports is one screen: the net profit report (the list of six r
 Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
  ├─ Period chips: Today · Last 7 days (today and the 6 days before) · This month (default) · Last month · This year · Custom (date range picker)
  ├─ The dates · Export → PDF / Excel (made on the device; share / print / save; downloaded on the web)
- ├─ 4 stat cards (2 × 2 on a phone): Sales (with tax) · Expenses · Wages paid · Net profit (red tint when a loss)
+ ├─ 3 stat cards: Sales (with tax) · Expenses · Net profit (red tint when a loss)
  ├─ By month: bar chart of net profit per month (losses red, under a zero line; tap a bar for its value)
- │            then a card per month, newest first: month · net profit (green / red), and Sales · Expenses · Wages paid
+ │            then a card per month, newest first: month · net profit (green / red), and Sales · Expenses
  ├─ Loading: the same chips, cards, chart card and two month cards, with pulsing placeholders where the numbers go (nothing moves when the data arrives)
- └─ Pull to refresh; any data change (sale, payment, expense, wage payment …) reloads it
+ └─ Pull to refresh; any data change (sale, delivery, payment, expense …) reloads it
 ```
 
 Net profit = sales with tax (delivered in the period) − expenses.
@@ -383,7 +368,7 @@ flowchart TD
 | After a change | Only the screens showing the changed data reload, **in the background** (rows stay, no skeleton). E.g. a new sale reloads Sales, Customers and Home, not Products (02-TRD §7.5) |
 | Optimistic updates | Deactivate / activate, delete (rows and payments) and attendance switches change the screen at once; if the server refuses, the change is undone and its message is shown |
 | Pagination | Endless scroll: load the next page at 80% scroll, with a footer spinner. No "Showing x of y" line anywhere (lists and picker sheets) |
-| Order | **Every list shows the newest first** (sales, customers, products, labours, expenses, users; payments in a sale or a wage page; the days of a wage page). On purpose not: customers filtered by "has due" (largest due first) and attendance (by name, for marking) |
+| Order | **Every list shows the newest first** (sales, customers, products, labours, expenses, users; payments in a sale). On purpose not: customers filtered by "has due" (largest due first) and attendance (by name, for marking) |
 | Search | Every search box has an ✕ to clear it. Leaving a section clears its search, so a section opened again shows everything. Attendance also goes back to **today** when you leave it (a past day picked with ‹ or the calendar is not kept) |
 | Deletes | "Keep this" / "Yes, delete". The dialog waits for the server (buttons off, spinner next to "Yes, delete"); deleted → it closes and the row goes; refused → the message shows in the dialog and as a toast, the dialog stays open until the user closes it. Rows are never removed before the server confirms |
 | Dialogs | Compact on phones: 15 px title, 40 px buttons |

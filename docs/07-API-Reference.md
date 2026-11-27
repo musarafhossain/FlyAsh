@@ -223,11 +223,11 @@ The examples in this document are in English. Bengali examples:
 | Kind | Fields | Format | How the app shows it |
 |---|---|---|---|
 | **Timestamp** (when it happened) | `created_at`, `updated_at`, `last_login_at`, `cancelled_at` | `2026-11-08T14:22:18.000Z` (UTC) | Convert to the **device** timezone (`toLocal()`) |
-| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date`, `expense_date`, `joining_date`, `left_date`, `wage_month` | `2026-11-08` / `2026-11` | Show **as is**. Never convert to another timezone |
+| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date`, `expense_date`, `joining_date`, `left_date` | `2026-11-08` | Show **as is**. Never convert to another timezone |
 
 - **Today = the factory day** (`Asia/Kolkata`), which changes at midnight IST. All "today" defaults on the server (sale date, payment date, attendance date, expense date, report ranges) and all "cannot be a future date" checks use it.
 - **Every response** has `X-Business-Date` (the factory date) and `X-Business-Timezone`. Use `X-Business-Date` as the app default "today" instead of the device clock, so a phone in another timezone never sends a date the server rejects as future.
-- **Reports, the dashboard and wages are based on business dates**, so the numbers are the same for every viewer in every timezone.
+- **Reports and the dashboard are based on business dates**, so the numbers are the same for every viewer in every timezone.
 
 ```http
 HTTP/1.1 200 OK
@@ -3797,7 +3797,7 @@ Returns the updated sale.
 
 **List labours** · 🔒 Bearer token
 
-Newest first (since 2026-11-16). Each item includes `present_today` (true / false) and the all-time wage: `total_earned` (every present day at its saved wage), `total_paid` (all wage payments) and `total_balance`. `GET /labours/:id` returns the same fields.
+Newest first (since 2026-11-16). Each item includes `present_today` (true / false). `GET /labours/:id` returns the same fields. Labours have no wage fields: wages are paid outside the app.
 
 **Query parameters**
 
@@ -3830,8 +3830,6 @@ GET /api/v1/labours?page=1&limit=2&active=true
         "name": "Abdul Karim",
         "phone": "9120837832",
         "address": null,
-        "wage_type": "daily",
-        "wage_amount": "450.00",
         "joining_date": "2026-09-01",
         "left_date": null,
         "is_active": true,
@@ -3844,8 +3842,6 @@ GET /api/v1/labours?page=1&limit=2&active=true
         "name": "Asit Roy",
         "phone": "9121152019",
         "address": null,
-        "wage_type": "daily",
-        "wage_amount": "550.00",
         "joining_date": "2026-09-01",
         "left_date": null,
         "is_active": true,
@@ -3875,8 +3871,6 @@ GET /api/v1/labours?page=1&limit=2&active=true
 | `name` | string | yes | 1–100 chars |
 | `phone` | string \| null | no | 10 digits |
 | `address` | string \| null | no | max 500 |
-| `wage_type` | enum | yes | `daily` · `monthly` |
-| `wage_amount` | money | yes | > 0 (₹ per day or per month) |
 | `joining_date` | date | no | Default today |
 
 **Example request**
@@ -3889,8 +3883,6 @@ Content-Type: application/json
   "name": "Motiur Rahaman",
   "phone": "9374425544",
   "address": "Habra",
-  "wage_type": "daily",
-  "wage_amount": 500,
   "joining_date": "2026-10-01"
 }
 ```
@@ -3909,8 +3901,6 @@ Content-Type: application/json
     "name": "Motiur Rahaman",
     "phone": "9374425544",
     "address": "Habra",
-    "wage_type": "daily",
-    "wage_amount": "500.00",
     "joining_date": "2026-10-01",
     "left_date": null,
     "is_active": true,
@@ -3927,9 +3917,7 @@ Content-Type: application/json
 
 ```json
 {
-  "name": "",
-  "wage_type": "weekly",
-  "wage_amount": 0
+  "name": ""
 }
 ```
 
@@ -3945,14 +3933,6 @@ Content-Type: application/json
       {
         "field": "name",
         "message": "The name field is required"
-      },
-      {
-        "field": "wage_type",
-        "message": "The selected wage type is invalid"
-      },
-      {
-        "field": "wage_amount",
-        "message": "The wage amount field must be at least 0.01"
       }
     ]
   }
@@ -3979,8 +3959,6 @@ Content-Type: application/json
     "name": "Motiur Rahaman",
     "phone": "9374425544",
     "address": "Habra",
-    "wage_type": "daily",
-    "wage_amount": "500.00",
     "joining_date": "2026-10-01",
     "left_date": null,
     "is_active": true,
@@ -3997,7 +3975,7 @@ Content-Type: application/json
 
 **Edit a labour** · 🔒 Bearer token
 
-Same body as create. A new wage applies to attendance saved from now on; past days keep their wage snapshot.
+Same body as create.
 
 **Example request**
 
@@ -4007,8 +3985,6 @@ Content-Type: application/json
 
 {
   "name": "Motiur Rahaman",
-  "wage_type": "daily",
-  "wage_amount": 550,
   "joining_date": "2026-10-01"
 }
 ```
@@ -4027,8 +4003,6 @@ Content-Type: application/json
     "name": "Motiur Rahaman",
     "phone": null,
     "address": null,
-    "wage_type": "daily",
-    "wage_amount": "550.00",
     "joining_date": "2026-10-01",
     "left_date": null,
     "is_active": true,
@@ -4080,8 +4054,6 @@ Content-Type: application/json
     "name": "Motiur Rahaman",
     "phone": null,
     "address": null,
-    "wage_type": "daily",
-    "wage_amount": "550.00",
     "joining_date": "2026-10-01",
     "left_date": "2026-11-15",
     "is_active": false,
@@ -4114,8 +4086,6 @@ Content-Type: application/json
     "name": "Motiur Rahaman",
     "phone": null,
     "address": null,
-    "wage_type": "daily",
-    "wage_amount": "550.00",
     "joining_date": "2026-10-01",
     "left_date": null,
     "is_active": true,
@@ -4158,7 +4128,7 @@ A labour is either **present** (a row is stored for that day) or **absent** (no 
 
 **Attendance for a day** · 🔒 Bearer token
 
-The labours employed on that date, **20 a page** by name (since 2026-11-16), each with `present`, `day_wage` and `default_day_wage` (always the usual wage for one day, so the app can offer ↺ when they differ). `summary` (total · present · absent) counts **every** labour of the day, not only the page or the search. `day_wage` = the saved wage of that day when present, else the labour's usual wage. For a monthly labour (`wage_type: "monthly"`) `day_wage` and `default_day_wage` are the **monthly** wage: one present day in a month earns all of it (since 2026-11-16). `records[].wage` on PUT is ignored for monthly labours. The answer also has `page`, `limit`, `total` (labours matching the search) and `last_page`.
+The labours employed on that date, **20 a page** by name (since 2026-11-16), each with `present`. `summary` (total · present · absent) counts **every** labour of the day, not only the page or the search. The answer also has `page`, `limit`, `total` (labours matching the search) and `last_page`.
 
 **Query parameters**
 
@@ -4195,18 +4165,12 @@ GET /api/v1/attendance?date=2026-11-07
       {
         "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
         "name": "Abdul Karim",
-        "wage_type": "daily",
-        "wage_amount": "450.00",
-        "present": true,
-        "day_wage": "450.00"
+        "present": true
       },
       {
         "labour_id": "01a1defe-5935-76fe-88cc-53f21f508678",
         "name": "Asit Roy",
-        "wage_type": "daily",
-        "wage_amount": "550.00",
-        "present": true,
-        "day_wage": "550.00"
+        "present": true
       }
     ],
     "page": 1,
@@ -4223,7 +4187,7 @@ GET /api/v1/attendance?date=2026-11-07
 
 **Save attendance** · 🔒 Bearer token
 
-Sets the given labours for one day; labours not in `records` are not touched. `present: true` stores a row with the labour's current wage as a snapshot, or with `wage` as that day's daily wage when given (an existing row is kept as it is, and `wage` is ignored); `present: false` removes the row. The app sends one labour each time a switch is turned.
+Sets the given labours for one day; labours not in `records` are not touched. `present: true` stores a row for that day (an existing row is kept); `present: false` removes the row. The app sends one labour each time a switch is turned.
 
 **Request body**
 
@@ -4233,7 +4197,6 @@ Sets the given labours for one day; labours not in `records` are not touched. `p
 | `records` | array | yes | max 500 |
 | `records[].labour_id` | uuid | yes | Must be employed on that date |
 | `records[].present` | boolean | yes | `true` = present · `false` = absent |
-| `records[].wage` | money | no | > 0. That day's wage when the labour is marked present (edited in the app with ✏). Saved as a daily wage snapshot |
 
 **Example request**
 
@@ -4276,18 +4239,12 @@ Content-Type: application/json
       {
         "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
         "name": "Abdul Karim",
-        "wage_type": "daily",
-        "wage_amount": "450.00",
-        "present": false,
-        "day_wage": "450.00"
+        "present": false
       },
       {
         "labour_id": "01a1defe-5935-76fe-88cc-53f21f508678",
         "name": "Asit Roy",
-        "wage_type": "daily",
-        "wage_amount": "550.00",
-        "present": true,
-        "day_wage": "550.00"
+        "present": true
       }
     ]
   }
@@ -4400,275 +4357,7 @@ GET /api/v1/labours/01a1df19-ad26-700b-92f1-69fa1e6fdcaf/attendance?month=2026-1
 
 ---
 
-## 12. Removed wage API
-
-> Wage calculation, wage payments and all wage endpoints were removed in API v1.8. Historical material below is retained temporarily only for migration reference; clients must not call these endpoints.
-
-Daily wage: `earned = present_days × daily wage`. Monthly wage (since 2026-11-16): **present at least one day in the month → `earned` = the full monthly wage** (the latest saved amount that month); no present day → 0. Not divided by the days. `balance = earned − paid (for the month)`. Status: `due` · `partial` · `paid`. There are **no advances**: money given early is a wage payment.
-
-### GET /wages
-
-**Monthly wage sheet** · 🔒 Bearer token
-
-Every labour employed during the month, plus `month` and `totals` for the whole month.
-
-**Query parameters**
-
-| Field | Type | Required | Rules / notes |
-|---|---|---|---|
-| `page` | integer | no | ≥ 1, default `1` |
-| `limit` | integer | no | 1–100, default `20` |
-| `month` | YYYY-MM | no | Default current month |
-| `search` | string | no | Labour name |
-
-**Example request**
-
-```http
-GET /api/v1/wages?month=2026-10&page=1&limit=2
-```
-
-**Responses**
-
-✅ **200 OK** · Success
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Wage sheet fetched successfully",
-  "data": {
-    "items": [
-      {
-        "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
-        "name": "Abdul Karim",
-        "wage_type": "daily",
-        "wage_amount": "450.00",
-        "is_active": true,
-        "present_days": 29,
-        "absent_days": 2,
-        "earned": "13050.00",
-        "paid": "0.00",
-        "balance": "13050.00",
-        "status": "due"
-      },
-      {
-        "labour_id": "01a1defe-5935-76fe-88cc-53f21f508678",
-        "name": "Asit Roy",
-        "wage_type": "daily",
-        "wage_amount": "550.00",
-        "is_active": true,
-        "present_days": 27,
-        "absent_days": 4,
-        "earned": "14850.00",
-        "paid": "0.00",
-        "balance": "14850.00",
-        "status": "due"
-      }
-    ],
-    "page": 1,
-    "limit": 2,
-    "total": 13,
-    "last_page": 7,
-    "month": "2026-10",
-    "totals": {
-      "earned": "154612.91",
-      "paid": "0.00",
-      "balance": "154612.91"
-    }
-  }
-}
-```
-
----
-
-### GET /labours/:id/wages
-
-**A labour's wage detail** · 🔒 Bearer token
-
-`days` and `payments` are newest first (since 2026-11-16).
-
-Wage row + `days` (each with `earned`) and `payments` of the month, plus `lifetime: { earned, paid, balance }` for all time.
-
-**Query parameters**
-
-| Field | Type | Required | Rules / notes |
-|---|---|---|---|
-| `month` | YYYY-MM | no | Default current month |
-
-**Example request**
-
-```http
-GET /api/v1/labours/01a1defe-5930-725e-97d9-f628a96c3781/wages?month=2026-10
-```
-
-**Responses**
-
-✅ **200 OK** · Success (days shortened here)
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Wage detail fetched successfully",
-  "data": {
-    "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
-    "name": "Abdul Karim",
-    "wage_type": "daily",
-    "wage_amount": "450.00",
-    "is_active": true,
-    "present_days": 29,
-    "absent_days": 2,
-    "earned": "13050.00",
-    "paid": "5000.00",
-    "balance": "8050.00",
-    "status": "partial",
-    "month": "2026-10",
-    "days": [
-      {
-        "date": "2026-10-01",
-        "earned": "450.00"
-      },
-      {
-        "date": "2026-10-02",
-        "earned": "450.00"
-      }
-    ],
-    "payments": [
-      {
-        "id": "01a1df1a-1ca0-7295-a672-1c209b918ea8",
-        "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
-        "wage_month": "2026-10-01",
-        "amount": "5000.00",
-        "payment_date": "2026-11-01",
-        "method": "cash",
-        "note": "October wages",
-        "created_at": "2026-11-15T12:06:32.000Z",
-        "updated_at": "2026-11-15T12:06:32.000Z",
-        "created_by": {
-          "id": "01a1defe-60f9-74db-b3fc-2b5069c38edb",
-          "name": "Test Owner"
-        }
-      }
-    ]
-  }
-}
-```
-
----
-
-### POST /labours/:id/wage-payments
-
-**Pay wages** · 🔒 Bearer token
-
-Partial payments are allowed. Money given before the month ends is recorded the same way.
-
-**Request body**
-
-| Field | Type | Required | Rules / notes |
-|---|---|---|---|
-| `wage_month` | YYYY-MM | yes | Month being paid |
-| `amount` | money | yes | > 0 |
-| `payment_date` | date | no | Default today, not future |
-| `method` | enum | no | `cash` (default) · `upi` · `bank` · `other` |
-| `note` | string \| null | no | max 500 |
-
-**Example request**
-
-```http
-POST /api/v1/labours/01a1defe-5930-725e-97d9-f628a96c3781/wage-payments
-Content-Type: application/json
-
-{
-  "wage_month": "2026-10",
-  "amount": 5000,
-  "payment_date": "2026-11-01",
-  "method": "cash",
-  "note": "October wages"
-}
-```
-
-**Responses**
-
-✅ **201 Created** · Created
-
-```json
-{
-  "success": true,
-  "status_code": 201,
-  "message": "Wage payment recorded",
-  "data": {
-    "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
-    "wage_month": "2026-10-01",
-    "amount": "5000.00",
-    "payment_date": "2026-11-01",
-    "method": "cash",
-    "note": "October wages",
-    "id": "01a1df1a-1ca0-7295-a672-1c209b918ea8",
-    "created_at": "2026-11-15T12:06:32.864Z",
-    "updated_at": "2026-11-15T12:06:32.864Z",
-    "created_by": {
-      "id": "01a1defe-60f9-74db-b3fc-2b5069c38edb",
-      "name": "Test Owner"
-    }
-  }
-}
-```
-
-❌ **422 Validation failed** · Validation errors
-
-<details><summary>Request body</summary>
-
-```json
-{
-  "wage_month": "2026-13",
-  "amount": -5
-}
-```
-
-</details>
-
-```json
-{
-  "success": false,
-  "status_code": 422,
-  "message": "Validation failed",
-  "data": {
-    "errors": [
-      {
-        "field": "wage_month",
-        "message": "The wage month field format is invalid"
-      },
-      {
-        "field": "amount",
-        "message": "The amount field must be at least 0.01"
-      }
-    ]
-  }
-}
-```
-
----
-
-### DELETE /wage-payments/:id
-
-**Delete a wage payment** · 🔒 Bearer token
-
-**Responses**
-
-✅ **200 OK** · Deleted
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Wage payment deleted",
-  "data": null
-}
-```
-
----
-
-## 13. Expenses
+## 12. Expenses
 
 The category is **free text** stored on the expense (for example "Labour Tiffin"). There is no category table and no category id.
 
@@ -4950,9 +4639,9 @@ A plain list of names for the suggestion chips in the expense form: categories u
 
 ---
 
-## 14. Dashboard & reports
+## 13. Dashboard & reports
 
-Sales count on the **delivered date**; collections on the **payment date**. `from`/`to` default to the 1st of the current month → today. **Net profit** uses sales with tax and wages paid (since 2026-11-16). The app shows only the net profit report; the other report endpoints stay for API use.
+Sales count on the **delivered date**; collections on the **payment date**. `from`/`to` default to the 1st of the current month → today. **Net profit** = sales with tax − expenses (no wages since API v1.8). The app shows only the net profit report; the other report endpoints stay for API use.
 
 ### GET /dashboard
 
@@ -5231,77 +4920,11 @@ GET /api/v1/reports/expenses?from=2026-11-01&to=2026-11-15
 
 ---
 
-### GET /reports/wages
-
-**Wage report** · 🔒 Bearer token
-
-Earned, paid and balance for the month, with a row per labour.
-
-**Query parameters**
-
-| Field | Type | Required | Rules / notes |
-|---|---|---|---|
-| `month` | YYYY-MM | no | Default current month |
-
-**Example request**
-
-```http
-GET /api/v1/reports/wages?month=2026-10
-```
-
-**Responses**
-
-✅ **200 OK** · Success
-
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "Wage report fetched successfully",
-  "data": {
-    "month": "2026-10",
-    "earned": "154612.91",
-    "paid": "0.00",
-    "balance": "154612.91",
-    "rows": [
-      {
-        "labour_id": "01a1defe-5930-725e-97d9-f628a96c3781",
-        "name": "Abdul Karim",
-        "wage_type": "daily",
-        "wage_amount": "450.00",
-        "is_active": true,
-        "present_days": 29,
-        "absent_days": 2,
-        "earned": "13050.00",
-        "paid": "0.00",
-        "balance": "13050.00",
-        "status": "due"
-      },
-      {
-        "labour_id": "01a1defe-5935-76fe-88cc-53f21f508678",
-        "name": "Asit Roy",
-        "wage_type": "daily",
-        "wage_amount": "550.00",
-        "is_active": true,
-        "present_days": 27,
-        "absent_days": 4,
-        "earned": "14850.00",
-        "paid": "0.00",
-        "balance": "14850.00",
-        "status": "due"
-      }
-    ]
-  }
-}
-```
-
----
-
 ### GET /reports/net-profit
 
 **Net profit report** · 🔒 Bearer token
 
-`net_profit = sales (with tax) − expenses − wages_paid` for the range, plus a `monthly` series. `sales` = delivered sales with tax (delivered date); `wages_paid` = wage payments by payment date. (Changed on 2026-11-16; the field `wages` was wages earned.) The app's Reports screen shows only this report.
+`net_profit = sales (with tax) − expenses` for the range, plus a `monthly` series. `sales` = sales with tax (an instant sale on its sale date, a booking on each delivery's date). Labour wages are paid outside the app and are not part of this report (since API v1.8). The app's Reports screen shows only this report.
 
 **Query parameters**
 
@@ -5330,22 +4953,19 @@ GET /api/v1/reports/net-profit?from=2026-10-01&to=2026-11-15
     "to": "2026-11-15",
     "sales": "1662240.00",
     "expenses": "60250.00",
-    "wages_paid": "210000.00",
-    "net_profit": "1391990.00",
+    "net_profit": "1601990.00",
     "monthly": [
       {
         "month": "2026-10",
         "sales": "1160944.00",
         "expenses": "37000.00",
-        "wages_paid": "150000.00",
-        "net_profit": "973944.00"
+        "net_profit": "1123944.00"
       },
       {
         "month": "2026-11",
         "sales": "501296.00",
         "expenses": "23250.00",
-        "wages_paid": "60000.00",
-        "net_profit": "418046.00"
+        "net_profit": "478046.00"
       }
     ]
   }
@@ -5413,7 +5033,7 @@ GET /api/v1/reports/collections?from=2026-11-01&to=2026-11-15
 ---
 
 
-## 15. Settings
+## 14. Settings
 
 ### GET /settings/factory
 

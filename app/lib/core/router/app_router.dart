@@ -350,7 +350,7 @@ List<RouteBase> sectionRoutes(NavItem item) => switch (item.path) {
       ],
     ),
   ],
-  // The labour list only; a labour's wages are at /labours/:id/wages.
+  // The labour list; a labour's page is /labours/:id.
   '/labours' => [
     GoRoute(
       path: '/labours',

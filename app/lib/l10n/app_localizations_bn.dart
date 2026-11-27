@@ -33,9 +33,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navLabours => 'শ্রমিক';
 
   @override
-  String get navWages => 'মজুরি';
-
-  @override
   String get navReports => 'রিপোর্ট';
 
   @override
@@ -978,50 +975,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get laboursEmptyTitle => 'এখনো কোনো শ্রমিক নেই';
 
   @override
-  String get laboursEmptyMessage =>
-      'কারখানায় যাঁরা কাজ করেন তাঁদের দৈনিক বা মাসিক মজুরিসহ যোগ করুন।';
+  String get laboursEmptyMessage => 'কারখানায় যাঁরা কাজ করেন তাঁদের যোগ করুন।';
 
   @override
   String get labourCreated => 'শ্রমিক যোগ হয়েছে';
 
   @override
   String get labourUpdated => 'শ্রমিক আপডেট হয়েছে';
-
-  @override
-  String get wage => 'মজুরি';
-
-  @override
-  String get wageDaily => 'দৈনিক';
-
-  @override
-  String get wageMonthly => 'মাসিক';
-
-  @override
-  String get wagePerDay => 'প্রতিদিনের মজুরি';
-
-  @override
-  String get wagePerMonth => 'মাসিক মজুরি';
-
-  @override
-  String get dailyWageHint => 'উপস্থিত প্রতিদিনের জন্য; অর্ধদিনে অর্ধেক।';
-
-  @override
-  String get monthlyWageHint =>
-      'মাসের দিন দিয়ে ভাগ করে উপস্থিত দিন অনুযায়ী হিসাব।';
-
-  @override
-  String get wageChangeHint =>
-      'নতুন মজুরি এখন থেকে সেভ করা হাজিরায় লাগবে। আগের দিনের মজুরি বদলাবে না।';
-
-  @override
-  String perDay(String amount) {
-    return '$amount / দিন';
-  }
-
-  @override
-  String perMonth(String amount) {
-    return '$amount / মাস';
-  }
 
   @override
   String get joiningDate => 'যোগদানের তারিখ';
@@ -1050,7 +1010,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deactivateLabourMessage =>
-      'শেষ কাজের দিনটা বাছুন। তার পরে হাজিরার তালিকায় থাকবেন না। মজুরির হিসাব থেকে যাবে।';
+      'শেষ কাজের দিনটা বাছুন। তার পরে হাজিরার তালিকায় থাকবেন না। হাজিরার হিসাব থেকে যাবে।';
 
   @override
   String get wkMon => 'সোম';
@@ -1106,11 +1066,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get balance => 'বাকি';
 
   @override
-  String daysWorked(String count) {
-    return '$count দিন';
-  }
-
-  @override
   String earnedAmount(String amount) {
     return 'পাওনা $amount';
   }
@@ -1121,50 +1076,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String balanceAmount(String amount) {
-    return 'বাকি $amount';
-  }
-
-  @override
   String get searchLabour => 'শ্রমিক খুঁজুন';
-
-  @override
-  String get noWagesThisMonth => 'এই মাসে কোনো মজুরি নেই';
-
-  @override
-  String get noWagesThisMonthMessage =>
-      'এই মাসে কাজ করা শ্রমিক আর তাঁদের হাজিরা থেকে মজুরির হিসাব হয়।';
-
-  @override
-  String get wageDetails => 'মজুরি';
-
-  @override
-  String get wageBreakdown => 'মাসের মজুরি';
-
-  @override
-  String workedDaysLine(String present, String absent) {
-    return 'উপস্থিত $present · অনুপস্থিত $absent';
-  }
-
-  @override
-  String get payWage => 'মজুরি দিন';
-
-  @override
-  String payWageTitle(String name, String month) {
-    return '$name-কে $month-এর মজুরি';
-  }
-
-  @override
-  String get noWagePayments => 'এই মাসের জন্য এখনো কিছু দেওয়া হয়নি';
-
-  @override
-  String get balanceRecalculated => 'বাকি আবার হিসাব হবে।';
-
-  @override
-  String get dayByDay => 'দিনভিত্তিক';
-
-  @override
-  String get wageThisMonth => 'এই মাসের মজুরি';
 
   @override
   String get note => 'নোট';
@@ -1216,11 +1128,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deliveriesToday => 'আজকের ডেলিভারি';
-
-  @override
-  String deliveriesTodayOverdue(String count) {
-    return 'ডেলিভারি · $countটি দেরি';
-  }
 
   @override
   String get presentToday => 'আজ উপস্থিত';
@@ -1277,55 +1184,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get productDetails => 'প্রোডাক্টের বিবরণ';
 
   @override
-  String get dayWage => 'দিনের মজুরি';
-
-  @override
-  String get editDayWage => 'দিনের মজুরি বদলান';
-
-  @override
-  String editDayWageTitle(String name) {
-    return '$name-এর দিনের মজুরি';
-  }
-
-  @override
-  String editDayWageMessage(String name, String date) {
-    return '$date তারিখে $name-কে উপস্থিত করলে এই মজুরি ধরা হবে।';
-  }
-
-  @override
-  String get dayWageLocked =>
-      'উপস্থিত করা আছে: মজুরি বদলাতে আগে অনুপস্থিত করুন';
-
-  @override
-  String get wageEdited => 'বদলানো';
-
-  @override
   String get keepThis => 'রেখে দিন';
 
   @override
   String get yesDelete => 'হ্যাঁ, মুছে দিন';
 
   @override
-  String get resetDayWage => 'সাধারণ মজুরিতে ফেরান';
-
-  @override
   String get salesCountLabel => 'বিক্রি';
-
-  @override
-  String get totalWageAllTime => 'মোট মজুরি (শুরু থেকে)';
-
-  @override
-  String get daysPresent => 'উপস্থিত দিন';
-
-  @override
-  String paidShort(String amount) {
-    return 'দেওয়া $amount';
-  }
-
-  @override
-  String balanceShort(String amount) {
-    return 'বাকি $amount';
-  }
 
   @override
   String get removeTax => 'ট্যাক্স সরান';
@@ -1349,16 +1214,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportExpensesHint => 'ক্যাটাগরি অনুযায়ী খরচ';
 
   @override
-  String get reportWages => 'মজুরি';
-
-  @override
-  String get reportWagesHint => 'প্রতি শ্রমিকের আয়, দেওয়া ও বাকি';
-
-  @override
   String get reportNetProfit => 'নিট লাভ';
 
   @override
-  String get reportNetProfitHint => 'বিক্রি − খরচ − মজুরি';
+  String get reportNetProfitHint => 'বিক্রি − খরচ';
 
   @override
   String get reportCollections => 'আদায়';
@@ -1471,9 +1330,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get billTo => 'ক্রেতা';
 
   @override
-  String get deliverTo => 'ডেলিভারির ঠিকানা';
-
-  @override
   String get deliveredOnLabel => 'ডেলিভারি হয়েছে';
 
   @override
@@ -1581,9 +1437,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get salesWithTax => 'বিক্রি (ট্যাক্স সহ)';
-
-  @override
-  String get wagesPaid => 'মজুরি দেওয়া';
 
   @override
   String get presetLast7Days => 'গত ৭ দিন';

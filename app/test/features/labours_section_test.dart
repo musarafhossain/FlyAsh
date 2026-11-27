@@ -21,9 +21,8 @@ Future<void> open(WidgetTester tester, Size size, String location) async {
 String currentPath() =>
     testContainer.read(routerProvider).routeInformationProvider.value.uri.path;
 
-/// The Labours section is the labour list only (2026-11-16): no Wages tab.
-/// A labour's wages: their page → ⋮ → Wage details (/labours/:id/wages);
-/// there is no all-labours month view any more.
+/// The Labours section is the labour list only: no Wages tab or wage screens
+/// (wages are paid outside the app since 2026-11-27).
 void main() {
   test('Wages is not a section', () {
     expect(kNavItems.map((i) => i.path), isNot(contains('/wages')));

@@ -139,7 +139,7 @@ The row is deleted after a successful reset, so the reset token is single use. O
 | created_by | CHAR(36) FK → users.id | yes | NULL | |
 | created_at / updated_at | DATETIME | no | | |
 
-Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales_count`) are **calculated** from `sales` in queries, not stored: delivered sales and open bookings (see 4.4).
+Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales_count`) are **calculated** from `sales` in queries, not stored: delivered sales and open bookings (see 4.3).
 
 ### 3.7 `sales`
 
@@ -169,7 +169,7 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 
 **Indexes:** `(status, delivered_date)`, `(payment_status)`, `(sale_date)`, `(customer_id)`, `(deleted_at)`; since migration 0028 also `(deleted_at, sale_date, id)` (the sales list), `(type, sale_date)` (Instant / Booking tabs) and `(customer_id, status)` (a customer's sales and dues). Migration 0030 removes the unused planned-delivery fields.
 
-**More indexes (migration 0028, 2026-11-16)** — each matches a list or report query: `sale_payments (sale_id, payment_date)`, `wage_payments (payment_date)` (net profit), `expenses (category, expense_date)`, `labours (created_at)`, `labours (joining_date, left_date)` (who works on a date), `products (created_at)`, `users (created_at)` (lists newest first), `customers (is_active, created_at)`.
+**More indexes (migration 0028, 2026-11-16)** — each matches a list or report query: `sale_payments (sale_id, payment_date)`, `expenses (category, expense_date)`, `labours (created_at)`, `labours (joining_date, left_date)` (who works on a date), `products (created_at)`, `users (created_at)` (lists newest first), `customers (is_active, created_at)`.
 `total`, `tax_amount`, `paid_amount`, `due_amount` and `payment_status` are written **only** by `SaleService.recalculate()`.
 
 ### 3.8 `sale_items`
@@ -253,27 +253,15 @@ A row means the labour was **present** that day. No row means absent (there is n
 
 **Unique:** `(labour_id, date)`. **Index:** `(date)`. "Not marked" = no row.
 
-Products have no unit (migration 0024) and no cost (migration 0025): a product is a name and a price. Sales keep no cost or per-sale profit; net profit = sales with tax − expenses (§4.3).
+Products have no unit (migration 0024) and no cost (migration 0025): a product is a name and a price. Sales keep no cost or per-sale profit; net profit = sales with tax − expenses (§4.2).
 
 ### 3.12 (removed) `labour_advances`
 
-Dropped by migration 0023. Money given to a labour before the month ends is just a wage payment (below), so there is one place for all payments.
+Dropped by migration 0023.
 
-### 3.13 `wage_payments`
+### 3.13 (removed) `wage_payments`
 
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| id | CHAR(36) PK (UUID v7) | | app | |
-| labour_id | CHAR(36) FK → labours.id | no | | |
-| wage_month | DATE | no | | First day of the month being paid (`2026-11-01`) |
-| amount | DECIMAL(12,2) | no | | > 0 |
-| payment_date | DATE | no | | |
-| method | VARCHAR(20) | no | 'cash' | `cash` · `upi` · `bank` · `other` |
-| note | VARCHAR(500) | yes | NULL | |
-| created_by | CHAR(36) FK → users.id | yes | NULL | |
-| created_at / updated_at | DATETIME | no | | |
-
-**Index:** `(labour_id, wage_month)`.
+Dropped by migration 0031 (2026-11-27), together with the `wage_type` / `wage_amount` columns on `labours` and `attendances`. The app records attendance only; wages are paid outside the app.
 
 ### 3.14 (removed) `expense_categories`
 
@@ -322,30 +310,7 @@ due_amount  = total − paid_amount
 payment_status = paid_amount = 0 ? 'due' : (due_amount = 0 ? 'paid' : 'partial')
 ```
 
-### 4.2 Monthly wage sheet (`WageService`)
-
-```sql
--- absent_days = employed days in the month (up to today) − present_days
--- earned (since 2026-11-16): daily rows → Σ wage_amount;
---   monthly rows → the FULL monthly wage once if present at least one day
---   (the latest saved wage_amount in the month), not ÷ days
-SELECT a.labour_id,
-  COUNT(*) AS present_days,
-  SUM(IF(a.wage_type = 'daily', a.wage_amount, 0))
-    + COALESCE(MAX(IF(a.wage_type = 'monthly', 1, 0)) * <latest monthly wage_amount in the month>, 0) AS earned
-FROM attendances a
-WHERE a.date BETWEEN :month_start AND :month_end
-GROUP BY a.labour_id;
-```
-
-In code: `earnedForRows()` / `earnedByDay()` in `app/services/wage_service.ts` (the day list puts the month's wage on the first present day so the days add up).
-
-- `paid` = Σ `wage_payments.amount` where `wage_month = :month_start`
-- `balance = earned − paid` (an advance is an early wage payment)
-- `status`: earned > 0 and paid = 0 → `due` · balance > 0 → `partial` · balance ≤ 0 → `paid`
-- Money is rounded to 2 decimals at the end (`ROUND(earned, 2)`).
-
-### 4.3 Net profit for a period
+### 4.2 Net profit for a period
 
 ```
 sales        = Σ sales.total (with tax)   WHERE type='instant' AND status='delivered' AND deleted_at IS NULL AND sale_date BETWEEN from AND to
@@ -355,7 +320,7 @@ expenses     = Σ expenses.amount WHERE expense_date BETWEEN from AND to
 net_profit   = sales − expenses
 ```
 
-### 4.4 Customer due
+### 4.3 Customer due
 
 ```
 total_due   = Σ sales.due_amount WHERE customer_id = :id AND status IN ('delivered','booked') AND deleted_at IS NULL
@@ -365,11 +330,6 @@ sales_count = COUNT(sales)       with the same filter
 -- open bookings count (their due is owed on delivery); cancelled and deleted sales do not.
 -- The same rule is used for the dashboard's total_due and the dues report.
 
--- Labour lifetime wage (GET /labours, /labours/:id: total_earned / total_paid / total_balance;
--- GET /labours/:id/wages: lifetime { earned, paid, balance }):
-earned = Σ daily attendances' wage_amount + Σ over months with a monthly present day of that month's latest monthly wage_amount (SQL in Labour.withLifetime, ROW_NUMBER per labour + month)
-paid   = Σ wage_payments.amount
-balance = earned − paid
 ```
 
 ---
@@ -494,7 +454,7 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
   "created_by": { "id": 1, "name": "Rahim Sheikh" }, "created_at": "2026-11-08T06:30:00.000Z" }
 ```
 
-### 5.6 Labours, attendance, wages
+### 5.6 Labours, attendance
 
 | Endpoint | Request body | `data` |
 |---|---|---|
@@ -504,31 +464,21 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
 | `PATCH /labours/:id/status` | `{ is_active, left_date? }` | `Labour` |
 | `GET /attendance?date` | — | `AttendanceDay` |
 | `PUT /attendance` | `{ date, records: [{ labour_id, present }] }` | `AttendanceDay` |
-| `GET /labours/:id/attendance?month=2026-11` | — | `{ month, days: [{ date, status }] , summary }` |
+| `GET /labours/:id/attendance?month=2026-11` | — | `{ labour_id, month, days: [{ date, present }], summary: { present, absent } }` |
 
 ```jsonc
 // Labour
-{ "id": 5, "name": "Kartik Mondal", "phone": "9123456780", "address": null, "wage_type": "daily",
-  "wage_amount": "500.00", "joining_date": "2026-06-01", "left_date": null, "is_active": true,
-  "present_today": true }
+{ "id": "01a1…", "name": "Kartik Mondal", "phone": "9123456780", "address": null,
+  "joining_date": "2026-06-01", "left_date": null, "is_active": true, "present_today": true }
 
-// AttendanceDay (not paginated: all labours active on that date)
+// AttendanceDay (paginated, 20 a page: labours employed on that date)
 { "date": "2026-11-08",
   "summary": { "total": 15, "present": 12, "absent": 3 },
-  "items": [ { "labour_id": "01a1…", "name": "Kartik Mondal", "wage_type": "daily", "wage_amount": "500.00",
-               "present": true, "day_wage": "600.00" },
-             { "labour_id": "01a2…", "name": "Sujit Das", "wage_type": "monthly", "wage_amount": "15000.00",
-               "present": false, "day_wage": "500.00" } ] }
-// default_day_wage: always the labour's usual wage for one day (the app shows ↺ when they differ).
-// day_wage: the saved day's wage when present; else the labour's usual wage. For a monthly labour (wage_type "monthly") both are the MONTHLY wage; `wage` is ignored for monthly labours.
-// PUT /attendance { "date": "2026-11-08", "records": [ { "labour_id": "01a1…", "present": true, "wage": 600 } ] }
-// present → row saved (wage snapshot; with `wage` it is saved as wage_type daily + that amount);
-// false → row removed. `wage` is ignored when the labour is already present. One switch at a time.
-
-// WageRow
-{ "labour_id": 5, "name": "Kartik Mondal", "wage_type": "daily", "wage_amount": "500.00",
-  "present_days": 23, "absent_days": 3,
-  "earned": "11500.00", "paid": "7000.00", "balance": "4500.00", "status": "partial" }
+  "items": [ { "labour_id": "01a1…", "name": "Kartik Mondal", "present": true },
+             { "labour_id": "01a2…", "name": "Sujit Das", "present": false } ],
+  "page": 1, "limit": 20, "total": 15, "last_page": 1 }
+// PUT /attendance { "date": "2026-11-08", "records": [ { "labour_id": "01a1…", "present": true } ] }
+// present → row saved (an existing row is kept); false → row removed. The app sends one switch at a time.
 ```
 
 ### 5.7 Expenses
@@ -566,8 +516,7 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | `GET /reports/sales?from&to` | `{ count, amount, by_product: [{ product_id, product_name, quantity, amount }], daily: [{ date, amount }] }` |
 | `GET /reports/dues?page&limit` | Paginated `{ customer_id, name, phone, total_due, oldest_due_date }` + `grand_total` |
 | `GET /reports/expenses?from&to` | `{ total, by_category: [{ name, amount, percent }] }` |
-| `GET /reports/wages?month` | `{ earned, paid, balance, rows: WageRow[] }` |
-| `GET /reports/net-profit?from&to` | `{ sales, expenses, wages_paid, net_profit, monthly: [{ month, sales, expenses, wages_paid, net_profit }] }` (sales with tax; wages = wage payments by payment date) |
+| `GET /reports/net-profit?from&to` | `{ sales, expenses, net_profit, monthly: [{ month, sales, expenses, net_profit }] }` (sales with tax; instant sales on the sale date, bookings on each delivery's date) |
 | `GET /reports/collections?from&to` | `{ total, by_method: [{ method, amount }], daily: [{ date, amount }] }` |
 
 ### 5.10 Settings, app version

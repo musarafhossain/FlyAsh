@@ -28,27 +28,20 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   )).data;
 
   @override
-  Future<AttendanceDay> save(
-    String date,
-    Map<String, bool> present, {
-    Map<String, String> wages = const {},
-  }) async => (await _api.put(
-    '/attendance',
-    body: {
-      // Only the saved rows back (merged into the page shown).
-      'rows': 'saved',
-      'date': date,
-      'records': [
-        for (final e in present.entries)
-          {
-            'labour_id': e.key,
-            'present': e.value,
-            if (e.value && wages[e.key] != null) 'wage': wages[e.key],
-          },
-      ],
-    },
-    parse: _day,
-  )).data;
+  Future<AttendanceDay> save(String date, Map<String, bool> present) async =>
+      (await _api.put(
+        '/attendance',
+        body: {
+          // Only the saved rows back (merged into the page shown).
+          'rows': 'saved',
+          'date': date,
+          'records': [
+            for (final e in present.entries)
+              {'labour_id': e.key, 'present': e.value},
+          ],
+        },
+        parse: _day,
+      )).data;
 }
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>(

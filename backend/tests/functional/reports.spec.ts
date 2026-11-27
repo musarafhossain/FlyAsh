@@ -11,7 +11,6 @@ import { API, createUser } from '#tests/helpers'
  *  - booking 12 Oct not delivered (100 × 6.50 = 650 due): excluded from
  *    sales, but its due counts in dues (owed on delivery)
  *  - expense 15 Oct: 850
- *  - daily labour ₹500 present 1 + 2 Oct: wages 1000
  */
 async function seedOctober(client: any) {
   const user = await createUser()

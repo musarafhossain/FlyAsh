@@ -114,12 +114,6 @@
     "saved": "Attendance saved for {date}",
     "not_employed": "Labour(s) {ids} were not employed on {date}"
   },
-  "wages": {
-    "sheet": "Wage sheet fetched successfully",
-    "detail": "Wage detail fetched successfully",
-    "payment_recorded": "Wage payment recorded",
-    "payment_deleted": "Wage payment deleted"
-  },
   "expenses": {
     "list": "Expenses fetched successfully",
     "created": "Expense added",
@@ -133,7 +127,6 @@
     "sales": "Sales report fetched successfully",
     "dues": "Dues report fetched successfully",
     "expenses": "Expense report fetched successfully",
-    "wages": "Wage report fetched successfully",
     "net_profit": "Net profit report fetched successfully",
     "collections": "Collection report fetched successfully",
     "bad_range": "From date must be on or before the to date"

@@ -17,7 +17,7 @@ void main() {
         DataTag.customers,
         DataTag.sales,
       });
-      expect(DataTag.of('/labours/1/wages'), {DataTag.labours, DataTag.wages});
+      expect(DataTag.of('/labours/1/attendance'), contains(DataTag.labours));
       expect(DataTag.of('/expense-categories'), {DataTag.expenses});
       expect(DataTag.of('/reports/sales'), {DataTag.reports, DataTag.sales});
       expect(DataTag.of('/auth/me'), isEmpty, reason: 'never cached');
@@ -37,14 +37,8 @@ void main() {
       );
       expect(
         DataTag.affectedBy('/attendance'),
-        containsAll([
-          DataTag.attendance,
-          DataTag.labours,
-          DataTag.wages,
-          DataTag.dashboard,
-        ]),
+        containsAll([DataTag.attendance, DataTag.labours, DataTag.dashboard]),
       );
-      expect(DataTag.affectedBy('/wage-payments/3'), contains(DataTag.wages));
       expect(
         DataTag.affectedBy('/expenses'),
         isNot(contains(DataTag.sales)),

@@ -130,10 +130,10 @@ void main() {
     expect(find.text('11 sales'), findsOneWidget);
     expect(find.textContaining('profit'), findsNothing);
     expect(find.text('₹8,28,316'), findsOneWidget);
-    expect(find.text('Deliveries · 2 late'), findsOneWidget);
+    expect(find.text('Deliveries today'), findsOneWidget);
+    expect(find.text('3'), findsWidgets);
     expect(find.text('14/17'), findsOneWidget);
     expect(find.text('₹12,900'), findsOneWidget);
-    expect(find.text('2'), findsWidgets); // bell badge
     await tester.ensureVisible(find.byType(SaleTile).last);
     expect(find.byType(SaleTile), findsNWidgets(2));
   });
@@ -181,7 +181,9 @@ void main() {
     });
   }
 
-  testWidgets('recent sale and View all open their sales pages', (tester) async {
+  testWidgets('recent sale and View all open their sales pages', (
+    tester,
+  ) async {
     await openHome(tester);
     await tapVisible(tester, find.text('Rahim Biswas Traders'));
     expect(currentLocation(), '/sales/104');
@@ -190,7 +192,6 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text('View all'));
     expect(currentLocation(), '/sales');
-
   });
 
   testWidgets('coming back to Home: cached numbers at once; after a change '

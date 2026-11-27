@@ -17,8 +17,7 @@ import '../../domain/labour.dart';
 import '../../../../core/widgets/skeletons.dart';
 
 /// Add or edit a labour (03-AppFlow §7.1): name, phone (optional),
-/// address, wage type Daily / Monthly + wage amount (both required),
-/// joining date. Pops with the saved [Labour].
+/// address, joining date. Pops with the saved [Labour].
 class LabourFormPage extends ConsumerStatefulWidget {
   const LabourFormPage({super.key, this.labourId});
 

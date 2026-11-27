@@ -68,15 +68,6 @@ export interface ApiDefinition {
     save: typeof routes['attendance.save']
     labourMonth: typeof routes['attendance.labour_month']
   }
-  wages: {
-    sheet: typeof routes['wages.sheet']
-    labour: typeof routes['wages.labour']
-    advances: typeof routes['wages.advances']
-    storeAdvance: typeof routes['wages.store_advance']
-    destroyAdvance: typeof routes['wages.destroy_advance']
-    storePayment: typeof routes['wages.store_payment']
-    destroyPayment: typeof routes['wages.destroy_payment']
-  }
   expenses: {
     index: typeof routes['expenses.index']
     store: typeof routes['expenses.store']
@@ -92,7 +83,6 @@ export interface ApiDefinition {
     sales: typeof routes['reports.sales']
     dues: typeof routes['reports.dues']
     expenses: typeof routes['reports.expenses']
-    wages: typeof routes['reports.wages']
     netProfit: typeof routes['reports.net_profit']
     collections: typeof routes['reports.collections']
   }

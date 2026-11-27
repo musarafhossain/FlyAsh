@@ -12,22 +12,19 @@ abstract final class DataTag {
   static const sales = 'sales';
   static const labours = 'labours';
   static const attendance = 'attendance';
-  static const wages = 'wages';
   static const expenses = 'expenses';
   static const users = 'users';
   static const settings = 'settings';
   static const dashboard = 'dashboard';
   static const reports = 'reports';
 
-  /// Path segment → tag (`/labours/1/wage-payments` touches labours + wages).
+  /// Path segment → tag (`/labours/1/attendance` touches labours + attendance).
   static const _segments = {
     'products': products,
     'customers': customers,
     'sales': sales,
     'labours': labours,
     'attendance': attendance,
-    'wages': wages,
-    'wage-payments': wages,
     'expenses': expenses,
     'expense-categories': expenses,
     'users': users,
@@ -41,9 +38,8 @@ abstract final class DataTag {
     products: {products},
     customers: {customers, sales, dashboard, reports},
     sales: {sales, customers, dashboard, reports},
-    labours: {labours, attendance, wages, dashboard, reports},
-    attendance: {attendance, labours, wages, dashboard, reports},
-    wages: {wages, labours, dashboard, reports},
+    labours: {labours, attendance, dashboard, reports},
+    attendance: {attendance, labours, dashboard, reports},
     expenses: {expenses, dashboard, reports},
     users: {users},
     settings: {settings},

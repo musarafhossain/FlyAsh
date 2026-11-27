@@ -35,23 +35,23 @@ AdonisJS 7 + MariaDB REST API for the FlyAsh app. See `../docs` for the full doc
 
 ## Commands
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Dev server with hot reload |
-| `node ace test` | Run all tests (uses the `flyash_test` database) |
-| `npx tsc --noEmit` | Type check |
-| `node ace migration:run` | Apply new migrations (also regenerates `database/schema.ts`) |
-| `node ace migration:fresh --seed` | Drop everything and rebuild with sample data (dev only) |
-| `node ace user:create` | Create a user (the app has no sign-up screen) |
-| `node ace user:reset-password <phone or email>` | Reset a password and log the user out everywhere |
-| `node ace app:release --platform=android --version=1.2.0 --build=12 --min-build=10 --url=... --notes="..."` | Publish an app update |
+| Command                                                                                                     | Purpose                                                      |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                                                                                               | Dev server with hot reload                                   |
+| `node ace test`                                                                                             | Run all tests (uses the `flyash_test` database)              |
+| `npx tsc --noEmit`                                                                                          | Type check                                                   |
+| `node ace migration:run`                                                                                    | Apply new migrations (also regenerates `database/schema.ts`) |
+| `node ace migration:fresh --seed`                                                                           | Drop everything and rebuild with sample data (dev only)      |
+| `node ace user:create`                                                                                      | Create a user (the app has no sign-up screen)                |
+| `node ace user:reset-password <phone or email>`                                                             | Reset a password and log the user out everywhere             |
+| `node ace app:release --platform=android --version=1.2.0 --build=12 --min-build=10 --url=... --notes="..."` | Publish an app update                                        |
 
 ## Project layout
 
 ```
 app/
   controllers/   thin HTTP layer: validate → model/service → standard response
-  services/      business logic: sales, wages, reports, dashboard, mail
+  services/      business logic: sales, reports, dashboard, mail
   models/        Lucid models (columns come from database/schema.ts)
   validators/    VineJS schemas (rules.ts holds the shared rules)
   helpers/       api_response (envelope), money (paise maths), dates (IST)

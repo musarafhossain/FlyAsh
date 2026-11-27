@@ -146,12 +146,6 @@ abstract class AppLocalizations {
   /// **'Labours'**
   String get navLabours;
 
-  /// No description provided for @navWages.
-  ///
-  /// In en, this message translates to:
-  /// **'Wages'**
-  String get navWages;
-
   /// No description provided for @navReports.
   ///
   /// In en, this message translates to:
@@ -1901,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @laboursEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Add the people who work at the factory with their daily or monthly wage.'**
+  /// **'Add the people who work at the factory.'**
   String get laboursEmptyMessage;
 
   /// No description provided for @labourCreated.
@@ -1915,66 +1909,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Labour updated'**
   String get labourUpdated;
-
-  /// No description provided for @wage.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage'**
-  String get wage;
-
-  /// No description provided for @wageDaily.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily'**
-  String get wageDaily;
-
-  /// No description provided for @wageMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly'**
-  String get wageMonthly;
-
-  /// No description provided for @wagePerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage per day'**
-  String get wagePerDay;
-
-  /// No description provided for @wagePerMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage per month'**
-  String get wagePerMonth;
-
-  /// No description provided for @dailyWageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid for each day present; half for a half day.'**
-  String get dailyWageHint;
-
-  /// No description provided for @monthlyWageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Divided by the days in the month, then counted per day present.'**
-  String get monthlyWageHint;
-
-  /// No description provided for @wageChangeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The new wage applies to attendance saved from now on. Past days keep their wage.'**
-  String get wageChangeHint;
-
-  /// No description provided for @perDay.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} / day'**
-  String perDay(String amount);
-
-  /// No description provided for @perMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} / month'**
-  String perMonth(String amount);
 
   /// No description provided for @joiningDate.
   ///
@@ -2021,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @deactivateLabourMessage.
   ///
   /// In en, this message translates to:
-  /// **'Choose the last working day. After it they are not on the attendance sheet. Their wages stay.'**
+  /// **'Choose the last working day. After it they are not on the attendance sheet. Their attendance stays.'**
   String get deactivateLabourMessage;
 
   /// No description provided for @wkMon.
@@ -2120,12 +2054,6 @@ abstract class AppLocalizations {
   /// **'Balance'**
   String get balance;
 
-  /// No description provided for @daysWorked.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} days'**
-  String daysWorked(String count);
-
   /// No description provided for @earnedAmount.
   ///
   /// In en, this message translates to:
@@ -2138,83 +2066,11 @@ abstract class AppLocalizations {
   /// **'Earned in {month}'**
   String earnedInMonth(String month);
 
-  /// No description provided for @balanceAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance {amount}'**
-  String balanceAmount(String amount);
-
   /// No description provided for @searchLabour.
   ///
   /// In en, this message translates to:
   /// **'Search labour'**
   String get searchLabour;
-
-  /// No description provided for @noWagesThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'No wages this month'**
-  String get noWagesThisMonth;
-
-  /// No description provided for @noWagesThisMonthMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Labours employed in this month and their attendance make the wage sheet.'**
-  String get noWagesThisMonthMessage;
-
-  /// No description provided for @wageDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage'**
-  String get wageDetails;
-
-  /// No description provided for @wageBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage for the month'**
-  String get wageBreakdown;
-
-  /// No description provided for @workedDaysLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Present {present} · Absent {absent}'**
-  String workedDaysLine(String present, String absent);
-
-  /// No description provided for @payWage.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay wage'**
-  String get payWage;
-
-  /// No description provided for @payWageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay {name} for {month}'**
-  String payWageTitle(String name, String month);
-
-  /// No description provided for @noWagePayments.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing paid for this month yet'**
-  String get noWagePayments;
-
-  /// No description provided for @balanceRecalculated.
-  ///
-  /// In en, this message translates to:
-  /// **'The balance is worked out again.'**
-  String get balanceRecalculated;
-
-  /// No description provided for @dayByDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Day by day'**
-  String get dayByDay;
-
-  /// No description provided for @wageThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'Wage this month'**
-  String get wageThisMonth;
 
   /// No description provided for @note.
   ///
@@ -2312,12 +2168,6 @@ abstract class AppLocalizations {
   /// **'Deliveries today'**
   String get deliveriesToday;
 
-  /// No description provided for @deliveriesTodayOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'Deliveries · {count} late'**
-  String deliveriesTodayOverdue(String count);
-
   /// No description provided for @presentToday.
   ///
   /// In en, this message translates to:
@@ -2414,42 +2264,6 @@ abstract class AppLocalizations {
   /// **'Product details'**
   String get productDetails;
 
-  /// No description provided for @dayWage.
-  ///
-  /// In en, this message translates to:
-  /// **'Day wage'**
-  String get dayWage;
-
-  /// No description provided for @editDayWage.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit day wage'**
-  String get editDayWage;
-
-  /// No description provided for @editDayWageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Day wage for {name}'**
-  String editDayWageTitle(String name);
-
-  /// No description provided for @editDayWageMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Used when you mark {name} present for {date}.'**
-  String editDayWageMessage(String name, String date);
-
-  /// No description provided for @dayWageLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Already present: mark absent to change the wage'**
-  String get dayWageLocked;
-
-  /// No description provided for @wageEdited.
-  ///
-  /// In en, this message translates to:
-  /// **'edited'**
-  String get wageEdited;
-
   /// No description provided for @keepThis.
   ///
   /// In en, this message translates to:
@@ -2462,41 +2276,11 @@ abstract class AppLocalizations {
   /// **'Yes, delete'**
   String get yesDelete;
 
-  /// No description provided for @resetDayWage.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the usual wage'**
-  String get resetDayWage;
-
   /// No description provided for @salesCountLabel.
   ///
   /// In en, this message translates to:
   /// **'Sales'**
   String get salesCountLabel;
-
-  /// No description provided for @totalWageAllTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Total wage (all time)'**
-  String get totalWageAllTime;
-
-  /// No description provided for @daysPresent.
-  ///
-  /// In en, this message translates to:
-  /// **'Days present'**
-  String get daysPresent;
-
-  /// No description provided for @paidShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid {amount}'**
-  String paidShort(String amount);
-
-  /// No description provided for @balanceShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Bal {amount}'**
-  String balanceShort(String amount);
 
   /// No description provided for @removeTax.
   ///
@@ -2540,18 +2324,6 @@ abstract class AppLocalizations {
   /// **'Spending by category'**
   String get reportExpensesHint;
 
-  /// No description provided for @reportWages.
-  ///
-  /// In en, this message translates to:
-  /// **'Wages'**
-  String get reportWages;
-
-  /// No description provided for @reportWagesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Earned, paid and balance per labour'**
-  String get reportWagesHint;
-
   /// No description provided for @reportNetProfit.
   ///
   /// In en, this message translates to:
@@ -2561,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportNetProfitHint.
   ///
   /// In en, this message translates to:
-  /// **'Sales − expenses − wages'**
+  /// **'Sales − expenses'**
   String get reportNetProfitHint;
 
   /// No description provided for @reportCollections.
@@ -2780,12 +2552,6 @@ abstract class AppLocalizations {
   /// **'Bill to'**
   String get billTo;
 
-  /// No description provided for @deliverTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Deliver to'**
-  String get deliverTo;
-
   /// No description provided for @deliveredOnLabel.
   ///
   /// In en, this message translates to:
@@ -2982,12 +2748,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sales (with tax)'**
   String get salesWithTax;
-
-  /// No description provided for @wagesPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Wages paid'**
-  String get wagesPaid;
 
   /// No description provided for @presetLast7Days.
   ///

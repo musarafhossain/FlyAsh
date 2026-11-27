@@ -40,7 +40,7 @@ The reference set has 8 screens: splash, dashboard, employee list, attendance, l
 | Search bar with filter button, summary chips, list of avatar rows with a **status pill** and overflow menu | Same | Workers, Customers, Orders, Suppliers lists |
 | **Circular progress ring** with a time in the center, Present/Late/Absent tiles, primary action button | Same | Attendance (labour) screen, and the daily production target ring |
 | **Segmented tabs** ("My Requests / Team Requests") | Same | "Pending / Completed", "Sales / Purchases" |
-| Month selector (‹ October 2025 ›) and summary card with line items | Same | Payroll / wages, monthly reports, ledger |
+| Month selector (‹ October 2025 ›) and summary card with line items | Same | Monthly reports, ledger |
 | Status pills (Approved green, Pending amber, Rejected red) | Same semantic colors | Paid / Partial / Due, Delivered / In-transit / Cancelled |
 | Bottom navigation (4–5 icons with labels, active tab tinted) | Same | Home · Production · Sales · Stock · More |
 | Side drawer with an accent header (avatar, name, role), menu list, help card and red Log Out | Same | Full module menu |
@@ -64,7 +64,7 @@ The reference set has 8 screens: splash, dashboard, employee list, attendance, l
 | **Owner** | Phone, sometimes tablet or desktop | Dashboard, sales, dues, reports | Clear KPIs and charts, read-mostly |
 | **Factory Manager** | Phone | Production plan, stock, dispatch, approvals | Quick actions and approval flows |
 | **Supervisor / Munshi** | Low to mid-range Android phone, outdoors | Daily production entry, labour attendance, raw material intake | Big touch targets, high contrast, works in sunlight, few steps, offline tolerant |
-| **Accountant** | Desktop or tablet, sometimes phone | Sales, payments, expenses, wages, ledger | Dense tables on wide screens, filters, export |
+| **Accountant** | Desktop or tablet, sometimes phone | Sales, payments, expenses, ledger | Dense tables on wide screens, filters, export |
 
 **Environment constraints:** bright sunlight, dust, wet or gloved hands, intermittent network, budget phones (360×640 dp minimum), and users who prefer Bengali.
 
@@ -297,7 +297,7 @@ Each component lists its anatomy, its variants and the reference screen it comes
 
 - `radius.lg`, padding 20, background `primaryContainer` with a thin `primary` (18% alpha) border, text in `onPrimaryContainer`, in both modes.
 - Label (`caption`), value (`display`, counts up) and caption on the left. The 40 dp `primary` icon square sits **top right**; when tappable an arrow → sits **bottom right**. No icon on the left.
-- One hero card per screen at most. Used on Home (Today's Sales), Expenses (Spent) and Wages (Earned).
+- One hero card per screen at most. Used on Home (Today's Sales) and Expenses (Spent).
 - While loading it shows a skeleton of the same size.
 
 ### 9.3 KPI chip
@@ -340,7 +340,7 @@ The row under the search bar on list screens (for example "Total 48 · Active 45
 
 ### 9.9 Segmented tabs
 
-A full-width track (`surfaceVariant`, `radius.full`, height 44) with 2–3 segments. The selected segment is a `surface` pill with level 1 elevation and `primary` text; the others use `textSecondary`. On a tap **one pill slides** to the new segment (220 ms, ease-in-out) while the label colours cross-fade; it stays `surface` the whole way (never fades through a dark colour). Each whole segment is tappable. With "Reduce motion" it moves at once. Used by Sales (All / Instant / Booking), Labours (Labours / Wages, under the app bar), the sale form (Instant / Booking) and the labour form (Daily / Monthly). The app has no Material tab bars.
+A full-width track (`surfaceVariant`, `radius.full`, height 44) with 2–3 segments. The selected segment is a `surface` pill with level 1 elevation and `primary` text; the others use `textSecondary`. On a tap **one pill slides** to the new segment (220 ms, ease-in-out) while the label colours cross-fade; it stays `surface` the whole way (never fades through a dark colour). Each whole segment is tappable. With "Reduce motion" it moves at once. Used by Sales (All / Instant / Booking) and the sale form (Instant / Booking). The app has no Material tab bars.
 Alternative: an underline tab style for 3 or more tabs (as in the reference's "My Overtime / Team Overtime").
 
 ### 9.10 Period selector
@@ -355,7 +355,7 @@ FlyAsh uses: **production vs. daily target** ("9,300 / 12,000 bricks · 78%"), a
 ### 9.12 Line-item summary card
 
 As in the reference Payroll card: rows of icon + label + right-aligned amount (`bodyStrong`, tabular), a divider, then a total row (`title`, bold). Deductions are shown in `error` with "−".
-Used for wages, invoice totals, daily cash summary and production cost breakdown.
+Used for invoice totals, daily cash summary and production cost breakdown.
 
 ### 9.13 Buttons
 
@@ -436,11 +436,10 @@ Drawer (☰):
 | **Receipt PDF** | A4, always light, owner's accent colour: **centred header** — logo beside the factory name, then address, phone · email and "GSTIN: …" (when set), each centred · accent rule · "Receipt" (left) with invoice no. and sale type (right) · thin rule · Bill to (customer, phone, address) and Deliver to · sale / delivered date and status (due or cancelled in red) · items table (#, product, quantity, rate, amount) · payments (left) and totals (right: subtotal, transport, discount, tax, **total**, paid, **due** boxed, red when > 0) · note · thank-you line · "Generated on …" footer, page numbers when 2+ pages. Money with 2 decimals. In the app language |
 | **Customers** | Search (with ✕), "Has due" chip. Row: initials avatar, name, phone ("-" when none), due ₹ on the right (`error` when > 0); no address. Detail: contact card, stat cards 2 × 2 (Purchases · Paid · Due · Sales), "Sales" title with a divider, sales list. ⋮ is the standard action menu |
 | **Products** | List rows: tinted brick icon, name, price. Inactive products are dimmed with an "Inactive" pill. Detail (read only): icon, name, price, status pill, notes; ✏ Edit · ⋮ → Deactivate / Activate · Delete. Form: name, price, notes (no unit, no cost) |
-| **Labours** | Search. Row: avatar, name, wage ("₹500 / day" or "₹15,000 / month") and on the right the all-time earned (bold), "Paid ₹…" (`success`) and "Bal ₹…" (`error` when > 0); no present / absent. Detail: stat cards 2 × 2 + "Total wage (all time)" card. Form: name, phone, address, wage type toggle, amount, joining date |
-| **Attendance** | Adapted from the reference: date selector (‹ Today, 08 Nov ›, future dates disabled) → count line ("12 present · 5 absent") → search → flat list: name, day wage ("₹450 / day"; edited wages in `primary` with "· edited"), a ✏ icon button (`primary`, disabled and faded while present) that opens a small dialog with a money field, and a **switch per labour** (on = Present, off = Absent). Each switch saves at once: no half day, no "Mark all present", no Save button |
-| **Wages** (tab inside Labours) | Month selector → hero card (total earned this month) → summary strip (Paid · Balance) → list per labour: days present, earned, balance, pill (*Paid / Partial / Due*). Detail: calculation breakdown card (present days × rate, − paid = balance), payments list; ⋮ → Pay wage. No advances |
+| **Labours** | Search. Row: avatar, name, phone and on the right a *Present / Absent* pill for today; no money (wages are paid outside the app). Detail: contact info and the attendance month (calendar with present days). Form: name, phone, address, joining date |
+| **Attendance** | Adapted from the reference: date selector (‹ Today, 08 Nov ›, future dates disabled) → count line ("12 present · 5 absent") → search → flat list: name and a **switch per labour** (on = Present, off = Absent). Each switch saves at once: no half day, no "Mark all present", no Save button |
 | **Expenses** | "Spent" hero (total for the filter) → search + filter button (sheet: period, category) → expense rows (category icon, note, date, ₹) → FAB "Add expense". Form: date, category as free text with suggestion chips (one compact row, height 32, scrolls sideways; mouse drag on desktop), amount, note |
-| **Reports** | One screen: **Net profit** (app bar title "Reports", like the sidebar). Period chips (Today · Last 7 days · This month · Last month · This year · Custom) → the dates with an **Export** text button (PDF / Excel) → 4 KPI cards 2 × 2 (Sales (with tax) · Expenses · Wages paid · Net profit, rose tint when a loss) → "By month": one bar chart card (accent bars, losses in the error colour under a zero line, tooltip on tap) and a card per month (month + net profit in success / error, then Sales · Expenses · Wages paid in three columns). Loading uses the same chips and cards with placeholders exactly one text line high (`SkeletonLine`), so nothing moves |
+| **Reports** | One screen: **Net profit** (app bar title "Reports", like the sidebar). Period chips (Today · Last 7 days · This month · Last month · This year · Custom) → the dates with an **Export** text button (PDF / Excel) → 3 KPI cards (Sales (with tax) · Expenses · Net profit, rose tint when a loss) → "By month": one bar chart card (accent bars, losses in the error colour under a zero line, tooltip on tap) and a card per month (month + net profit in success / error, then Sales · Expenses in two columns). Loading uses the same chips and cards with placeholders exactly one text line high (`SkeletonLine`), so nothing moves |
 | **Users** | Search (with ✕). Row like a customer row: avatar, name, phone ("-" when none), "Inactive" pill only when deactivated; no last login (also not in the desktop table). Detail: ✏ and ⋮ (Reset password · Deactivate) in the app bar |
 | **My Profile** | Avatar with initials, name, phone, email, last login → "Edit profile" (name, phone, email) and "Change password" (old + new + confirm) |
 | **Settings** | Groups: My profile · Factory profile · Appearance (§8.1) · Language · Change password · About & Updates (version, "Check for updates") · Logout |
@@ -542,7 +541,7 @@ Where each term is handled in the app. "Platform" = Flutter does it by itself; "
 | 7 | Arcs | The shared-element avatar moves on an arc (`MaterialRectArcTween`, platform) |
 | 8 | Secondary action | A light haptic tick with the attendance switch; a strong one when an optimistic delete is undone; snackbar with the result |
 | 9 | Snappy timing | 120 ms press, 220 ms enter, 35 ms stagger step (`Motion`) |
-| 10 | Exaggerated feedback | A refused change snaps back (switch, deleted row) with a strong haptic and a message; destructive buttons in red; "edited" wage in accent. (The OTP shake from §10 is not built yet) |
+| 10 | Exaggerated feedback | A refused change snaps back (switch, deleted row) with a strong haptic and a message; destructive buttons in red. (The OTP shake from §10 is not built yet) |
 | 11 | Solid drawing | Consistent elevation levels and borders (§7.3); n/a for 3D |
 | 12 | Appeal | Theme accents, coloured avatars, tinted KPI icons |
 | 13 | Fitts's law | FAB and primary buttons are large and near the thumb; a whole attendance row flips its switch |
@@ -575,7 +574,7 @@ Where each term is handled in the app. "Platform" = Flutter does it by itself; "
 
 - [ ] Token file: 10 theme combinations (JSON / Dart / CSS) generated from §5
 - [ ] Component gallery covering every §9 component in all 10 combinations
-- [ ] Hi-fi mockups: Splash, Login, Dashboard, Sales list, New Sale, Sale detail, Customers, Attendance, Wages, Expenses, Reports, Settings → Appearance, Update dialog (light and dark, Royal Blue + one other accent)
+- [ ] Hi-fi mockups: Splash, Login, Dashboard, Sales list, New Sale, Sale detail, Customers, Labours, Attendance, Expenses, Reports, Settings → Appearance, Update dialog (light and dark, Royal Blue + one other accent)
 - [ ] Icon set (outline + filled active), including the domain icons in §7.4
 - [ ] Illustrations: splash, 3 onboarding pages, 6 empty states
 - [ ] App icon and logo in each accent color

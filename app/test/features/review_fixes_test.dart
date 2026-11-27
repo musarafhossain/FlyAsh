@@ -15,7 +15,6 @@ import '../helpers.dart';
 import 'customers_test.dart' as customers;
 import 'sale_form_test.dart' as sale;
 import 'shell_swipe_test.dart' show openApp, pager, swipe;
-import 'wages_test.dart' as wages;
 
 String path() =>
     testContainer.read(routerProvider).routeInformationProvider.value.uri.path;
@@ -271,23 +270,5 @@ void main() {
     final third = tester.getTopLeft(find.byWidget(chips[2]));
     expect(third.dy, greaterThan(first.dy), reason: 'second row');
     expect(find.byTooltip('More actions'), findsOneWidget);
-  });
-
-  testWidgets('wage detail: Day by day title in the text colour, arrow turns, '
-      'list slides open; no labour item in ⋮; all-time total', (tester) async {
-    await wages.openAt(tester, '/labours/9/wages?month=2026-11');
-    final title = tester.widget<Text>(find.text('Day by day'));
-    expect(title.style!.color, isNot(const Color(0xFF000000)));
-    final arrow = find.byType(AnimatedRotation);
-    expect(tester.widget<AnimatedRotation>(arrow).turns, 0);
-    await tester.ensureVisible(find.byKey(const Key('dayByDayHeader')));
-    await tester.tap(find.byKey(const Key('dayByDayHeader')));
-    await tester.pump(const Duration(milliseconds: 60));
-    expect(find.byType(AnimatedSize), findsWidgets);
-    await tester.pumpAndSettle();
-    expect(tester.widget<AnimatedRotation>(arrow).turns, 0.5);
-    await tester.tap(find.byTooltip('More actions'));
-    await tester.pumpAndSettle();
-    expect(find.text('Labour details'), findsNothing);
   });
 }

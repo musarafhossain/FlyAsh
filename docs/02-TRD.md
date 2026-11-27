@@ -47,7 +47,7 @@ Exact versions are pinned in `pubspec.yaml` / `package.json` when the projects a
        AdonisJS API (PM2)
 ```
 
-- All business calculations (totals, tax, dues, wages, net profit) run **on the server**. The app only displays them.
+- All business calculations (totals, tax, dues, net profit) run **on the server**. The app only displays them.
 - The app is **online only** in v1 (offline entry is Phase 2).
 
 ## 3. Repository Structure
@@ -141,10 +141,10 @@ There are two kinds of time values, and they follow different rules:
 | Kind | Examples | Format | Stored | In the app |
 |---|---|---|---|---|
 | **Timestamp** (when something happened) | `created_at`, `updated_at`, `last_login_at`, `cancelled_at` | ISO-8601 UTC: `2026-11-08T14:22:18.000Z` | `DATETIME` in UTC | `DateTime.parse(v).toLocal()` → shown in the **device** timezone |
-| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date` (attendance), `expense_date`, `joining_date`, `left_date`, `wage_month` | `YYYY-MM-DD` (months: `YYYY-MM`) | `DATE`, no timezone | Shown **as is**. Never call `toLocal()` / `toUtc()` on it |
+| **Business date** (which day it counts for) | `sale_date`, `delivered_date`, `payment_date`, `date` (attendance), `expense_date`, `joining_date`, `left_date` | `YYYY-MM-DD` | `DATE`, no timezone | Shown **as is**. Never call `toLocal()` / `toUtc()` on it |
 
 - **"Today" is the factory's day** (`APP_TIMEZONE`, default `Asia/Kolkata`), not the server's UTC day and not the viewer's device day. It changes at midnight IST.
-- **Reports, dashboard and wages use business dates only**, so every viewer sees the same numbers wherever they are, and a sale at 11:59 PM never moves to the next day.
+- **Reports and dashboard use business dates only**, so every viewer sees the same numbers wherever they are, and a sale at 11:59 PM never moves to the next day.
 - Every response carries `X-Business-Date: 2026-11-08` and `X-Business-Timezone: Asia/Kolkata` (also exposed to the web app through CORS). The app stores the latest value and uses it, **not the device clock**, as the default date for forms, filters and "today" presets. A device in another timezone then never picks a date the server treats as the future.
 - "Not in the future" checks (sale, payment, attendance, expense dates) compare against the factory's today.
 
@@ -197,19 +197,15 @@ All endpoints require auth except the ones marked 🌐.
 | | `POST /labours` · `GET/PUT /labours/:id` | Create / view / update |
 | | `PATCH /labours/:id/status` | Deactivate (with `left_date`) / activate |
 | **Attendance** | `GET /attendance?date=2026-11-08` | Active labours on that date, each with `present` (true / false) |
-| | `PUT /attendance` | `{ date, records: [{ labour_id, present, wage? }] }`: present saves a row (with `wage` as that day's daily wage when given), false removes it. The app sends one switch at a time. `GET` returns `day_wage` per labour |
+| | `PUT /attendance` | `{ date, records: [{ labour_id, present }] }`: present saves a row, false removes it. The app sends one switch at a time |
 | | `GET /labours/:id/attendance?month=2026-11` | Monthly calendar for one labour |
-| **Wages** | `GET /wages?month=2026-11` | Wage sheet for all labours, paginated |
-| | `GET /labours/:id/wages?month=2026-11` | Detailed breakdown for one labour |
-| | `POST /labours/:id/wage-payments` · `DELETE /wage-payments/:id` | Wage payments (no separate advances) |
 | **Expenses** | `GET /expenses` | List (from, to, category text, search), paginated, plus `period_total` |
 | | `POST /expenses` · `GET/PUT/DELETE /expenses/:id` | CRUD |
 | | `GET /expense-categories` | Category names used before + defaults (suggestions only; categories are free text) |
 | **Reports** | `GET /reports/sales?from&to` | Totals, by product, daily series |
 | | `GET /reports/dues` | Customers with dues, paginated |
 | | `GET /reports/expenses?from&to` | Totals by category |
-| | `GET /reports/wages?month` | Wage summary |
-| | `GET /reports/net-profit?from&to` | Sales (with tax) − expenses − wages paid, monthly series (the only report the app shows) |
+| | `GET /reports/net-profit?from&to` | Sales (with tax) − expenses, monthly series (the only report the app shows) |
 | | `GET /reports/collections?from&to` | Payments by date and method |
 | **Settings** | `GET/PUT /settings/factory` | Factory profile |
 
@@ -227,7 +223,7 @@ backend/
 │   ├── controllers/     → one per module, thin (validate → call model/service → respond)
 │   ├── models/          → Lucid models
 │   ├── validators/      → VineJS schemas
-│   ├── services/        → calculation logic only: SaleService, WageService, ReportService, DashboardService
+│   ├── services/        → calculation logic only: SaleService, ReportService, DashboardService
 │   ├── helpers/         → api_response.ts (the response format), money.ts
 │   ├── middleware/      → auth, force_json
 │   └── exceptions/      → handler.ts (maps every error to the response format)
@@ -287,7 +283,6 @@ The **exception handler** turns VineJS errors into 422 `{ errors: [...] }`, `E_R
 | Service | Responsibility |
 |---|---|
 | `SaleService` | Create and update a sale in **one DB transaction**: snapshot line prices, compute subtotal / tax / total, record the initial payment, recompute `paid_amount`, `due_amount` and `payment_status`. Generate the invoice number. Enforce the rules in PRD §6.1–6.2 |
-| `WageService` | Monthly wage sheet from attendance snapshots and wage payments (PRD §6.3) |
 | `ReportService` | Aggregate SQL queries for each report |
 | `DashboardService` | One method returning every dashboard number |
 
@@ -323,7 +318,7 @@ Stored totals (`tax_amount`, `total`, `paid_amount`, `due_amount`) are kept on t
 - Passwords hashed with **scrypt** (the Adonis default).
 - **Users:** there are no roles, and every authenticated user can call every endpoint. There is no sign-up endpoint. The first user is created with `node ace user:create`, and a forgotten password can be reset on the server with `node ace user:reset-password <phone>`.
 - Deactivating a user or resetting their password **deletes all of their access tokens**, so they are logged out everywhere. The auth middleware also rejects tokens of inactive users.
-- `created_by` is set explicitly from `auth.user` in controllers and services on sales, payments, expenses, wage payments and attendance.
+- `created_by` is set explicitly from `auth.user` in controllers and services on sales, payments, expenses and attendance.
 - `@adonisjs/limiter`: 5 login attempts per 15 minutes per IP + phone.
 - CORS limited to the web app's domain (plus localhost in dev).
 - **No file uploads:** the app stores no images on the server. The factory logo is a static asset in the Flutter app.
@@ -373,7 +368,7 @@ Full tables, columns and indexes are in **05-Backend-Schema**. Conventions:
 | Audit | `created_by` (FK → `users.id`) on business records |
 | Migrations | Every schema change is a Lucid migration. Never edit the DB by hand |
 
-Main tables: `users`, `auth_access_tokens`, `password_reset_otps`, `factory_settings`, `products`, `customers`, `sales`, `sale_items`, `sale_payments`, `labours`, `attendances`, `wage_payments`, `expenses`, `app_versions`. All ids are UUID v7 (see 05-Backend-Schema).
+Main tables: `users`, `auth_access_tokens`, `password_reset_otps`, `factory_settings`, `products`, `customers`, `sales`, `sale_items`, `sale_payments`, `labours`, `attendances`, `expenses`, `app_versions`. All ids are UUID v7 (see 05-Backend-Schema).
 
 ## 7. Frontend (Flutter)
 
@@ -400,7 +395,6 @@ app/lib/
     ├── sales/
     ├── labours/
     ├── attendance/
-    ├── wages/
     ├── expenses/
     ├── reports/
     ├── settings/
@@ -492,7 +486,7 @@ One reusable `PagedList<T>` widget (`core/widgets/paged_list.dart`) with a `Page
 
 All server data goes through `ApiClient`, so caching is done there once for every section (`core/network/query_cache.dart`, `data_changed.dart`, `optimistic.dart`).
 
-**Data tags.** Every endpoint belongs to one or more tags, taken from its path: `products`, `customers`, `sales`, `labours`, `attendance`, `wages`, `expenses`, `users`, `settings`, `dashboard`, `reports` (`/customers/7/sales` → customers + sales; `/wage-payments/3` → wages). `/auth/*`, `/health` and `/app/version` have no tag and are never cached.
+**Data tags.** Every endpoint belongs to one or more tags, taken from its path: `products`, `customers`, `sales`, `labours`, `attendance`, `expenses`, `users`, `settings`, `dashboard`, `reports` (`/customers/7/sales` → customers + sales). `/auth/*`, `/health` and `/app/version` have no tag and are never cached.
 
 **Query cache.** Each successful GET answer is kept in memory for **60 seconds**, keyed by user + language + path + query. Opening a screen again in that time (switching tabs, going back, the same filter again) shows the data at once with no request. The cache lives only while the app runs; it is never written to disk.
 
@@ -505,9 +499,8 @@ All server data goes through `ApiClient`, so caching is done there once for ever
 | products | products |
 | customers | customers, sales, dashboard, reports |
 | sales (incl. payments, deliveries, close, cancel) | sales, customers, dashboard, reports |
-| labours | labours, attendance, wages, dashboard, reports |
-| attendance | attendance, labours, wages, dashboard, reports |
-| wage payments | wages, labours, dashboard, reports |
+| labours | labours, attendance, dashboard, reports |
+| attendance | attendance, labours, dashboard, reports |
 | expenses | expenses, dashboard, reports |
 | users | users |
 | factory settings | settings |
@@ -522,7 +515,7 @@ Screens listen only to their own tags: `ref.onDataChanged({DataTag.sales}, list.
 |---|---|---|
 | Deactivate / activate (products, customers, labours, users), from the list or the detail page | Status pill and menu label change | Back to the old state + the server's message |
 | ~~Delete (products, customers, sales, expenses)~~ (not optimistic any more, see below) | — | The row comes back + the message (e.g. "Product is used in sales. Deactivate it instead") |
-| ~~Delete a sale payment or a wage payment~~ | — | — |
+| ~~Delete a sale payment~~ | — | — |
 
 **Deletes are not optimistic** (changed after review): `confirmDelete` (`core/widgets/form_submit.dart`) keeps the dialog open while the request runs (`showConfirmDialog(onConfirm:)`: buttons disabled, spinner); success closes it and the list reloads; failure shows the server message in the dialog and as a toast, and the dialog stays open.
 | Attendance switch | The switch moves and the count updates | The switch goes back + the message |
@@ -540,7 +533,7 @@ Motion and the design principles of 04-UI-UX §14 live in shared code, so every 
 - Typography tracking and leading are set per style in `AppTypography._style`; dialogs use `DialogThemeData.alignment (0, −0.12)`.
 - Phone fields use `PhoneInputFormatter` (`normalizePhone`); the API does the same in `phoneRule` (`.parse(normalizePhone)`), so both sides are liberal in what they accept.
 - **Back button (`core/router/back_guard.dart`):** `AppShell` tracks the drawer (`onDrawerChanged`); its `PopScope` closes the drawer before going Home. `BackGuardObserver` (one per navigator: root + each branch) reports popup routes (dialogs, sheets, popup menus) to `BackGuard`. On web, `BackGuard` is a `WidgetsBindingObserver` attached in `FlyAshApp.initState`, before the router listens, so it sees the browser's back (`didPushRouteInformation`) first: if something is open it closes it, returns `true` (the router does not navigate) and re-reports the current URL with `SystemNavigator.routeInformationUpdated(replace: false)`.
-- **Labours section:** `/labours` is the labour list only (no tabs since 2026-11-16). A labour's wage detail is the child route `/labours/:id/wages?month=`; `GET /wages` (the wage sheet) is no longer used by the app.
+- **Labours section:** `/labours` is the labour list only (no tabs since 2026-11-16). A labour's page (`/labours/:id`) shows their attendance month. There are no wage screens or endpoints since 2026-11-27 (wages are paid outside the app).
 - **Browser history after app pops (web, `core/router/web_history_sync.dart`):** Flutter's router adds a new history entry when the app pops a page (Save, ←), so history read list → edit → list and browser back reopened the form. `WebHistorySync` records which page each entry shows (Flutter web tags entries with `history.state.serialCount`). When a page route is popped by the app (`BackGuardObserver.didPop`, not during a browser move), it checks the entry two steps back; if it shows the same page as now, it calls `history.go(-2)`. One close can be reported by two navigators, so only one check runs at a time. Pages opened from a link (no entry behind) are left alone.
 - **Fixed app bar in the pager:** the root pages of the four bottom-bar sections use `SectionAppBar` (`core/router/section_app_bar.dart`). Outside the pager it is a normal `AppBar`; inside, the page keeps an empty space of the bar's height and registers its leading / title / actions in `SectionBars`; `ShellPager` draws a fixed background bar (`kBarShadow`) and every section's bar on top, faded by the page distance. (Drawing them inside the pages does not work: each branch navigator's overlay clips them.) Since 2026-11-16 the background bar is always drawn (a detail page covers it with its own, identical bar) and the titles / buttons fade out (`AnimatedOpacity` + `IgnorePointer`, never removed, so the pager keeps its place in the tree) when the section is not on its first screen, in step with the page fade. `PagerSectionBar` keeps the last measured page when the pager is briefly unmeasured (otherwise it fell back to page 0 = Home for one frame).
 - **Page transitions (2026-11-16):** one transition on every platform, `AppPageTransitionsBuilder` (`core/theme/page_transitions.dart`, set as `pageTransitionsTheme`): the new page fades in (≈210 ms of the route's 300 ms, ease-out) over the old page, which is never faded, scaled or moved. Every app bar has the same background, so the bar appears to stay and only its title and buttons change (the existing bar is "updated" instead of a new one sliding in). This removed the white flash on going back (Android's default transition faded the list page in from transparent over the plain background).
@@ -665,7 +658,7 @@ Only what protects the money logic:
 
 | Where | What |
 |---|---|
-| Backend (Japa) | Functional tests for `SaleService` (totals, tax, payments, status, edit/cancel rules), `WageService` (daily/monthly, present days, payments), the net profit report, and the response format + pagination |
+| Backend (Japa) | Functional tests for `SaleService` (totals, tax, payments, status, edit/cancel rules), the net profit report, and the response format + pagination |
 | Flutter | Unit tests for money formatting, JSON parsing of `ApiResponse` / `Paginated`, and the sale form calculations shown live |
 | Manual | A smoke test checklist per release on Android, Web and Windows |
 
