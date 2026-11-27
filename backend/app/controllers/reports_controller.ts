@@ -3,9 +3,9 @@ import ReportService from '#services/report_service'
 import DashboardService from '#services/dashboard_service'
 import AppError from '#exceptions/app_error'
 import { ok } from '#helpers/api_response'
-import { currentMonth, startOfMonth, today } from '#helpers/dates'
+import { startOfMonth, today } from '#helpers/dates'
 import { DEFAULT_LIMIT } from '#validators/rules'
-import { duesReportValidator, rangeValidator, reportMonthValidator } from '#validators/report'
+import { duesReportValidator, rangeValidator } from '#validators/report'
 
 export default class ReportsController {
   async dashboard({ response }: HttpContext) {
@@ -25,11 +25,6 @@ export default class ReportsController {
   async expenses({ request, response }: HttpContext) {
     const { from, to } = await this.range(request)
     return ok(response, await ReportService.expenses(from, to), 'reports.expenses')
-  }
-
-  async wages({ request, response }: HttpContext) {
-    const { month = currentMonth() } = await request.validateUsing(reportMonthValidator)
-    return ok(response, await ReportService.wages(month), 'reports.wages')
   }
 
   async netProfit({ request, response }: HttpContext) {

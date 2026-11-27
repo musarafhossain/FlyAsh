@@ -44,12 +44,11 @@ erDiagram
     sale_items ||--o{ sale_delivery_items : "delivered as"
     products ||--o{ sale_items : "sold as"
     labours ||--o{ attendances : has
-    labours ||--o{ wage_payments : receives
     users ||--o{ sales : "created_by"
     users ||--o{ expenses : "created_by"
 ```
 
-All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `sale_deliveries` · `sale_delivery_items` · `labours` · `attendances` · `wage_payments` · `expenses` · `app_versions`
+All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `sale_deliveries` · `sale_delivery_items` · `labours` · `attendances` · `expenses` · `app_versions`
 
 ---
 
@@ -234,8 +233,6 @@ Backfill in 0029: instant sales get `delivered_quantity = quantity`; each alread
 | name | VARCHAR(100) | no | | index |
 | phone | VARCHAR(15) | yes | NULL | |
 | address | VARCHAR(500) | yes | NULL | |
-| wage_type | VARCHAR(20) | no | | `daily` · `monthly` |
-| wage_amount | DECIMAL(12,2) | no | | ₹ per day or per month |
 | joining_date | DATE | no | | |
 | left_date | DATE | yes | NULL | Set on deactivate |
 | is_active | TINYINT(1) | no | 1 | index |
@@ -251,14 +248,12 @@ A row means the labour was **present** that day. No row means absent (there is n
 | id | CHAR(36) PK (UUID v7) | | app | |
 | labour_id | CHAR(36) FK → labours.id | no | | |
 | date | DATE | no | | ≤ today |
-| wage_type | VARCHAR(20) | no | | Snapshot from the labour on save |
-| wage_amount | DECIMAL(12,2) | no | | Snapshot from the labour on save |
 | created_by | CHAR(36) FK → users.id | yes | NULL | Last user who saved this day |
 | created_at / updated_at | DATETIME | no | | |
 
 **Unique:** `(labour_id, date)`. **Index:** `(date)`. "Not marked" = no row.
 
-Products have no unit (migration 0024) and no cost (migration 0025): a product is a name and a price. Sales keep no cost or per-sale profit; net profit = sales with tax − expenses − wages paid (since 2026-11-16, §4.3).
+Products have no unit (migration 0024) and no cost (migration 0025): a product is a name and a price. Sales keep no cost or per-sale profit; net profit = sales with tax − expenses (§4.3).
 
 ### 3.12 (removed) `labour_advances`
 
@@ -357,9 +352,7 @@ sales        = Σ sales.total (with tax)   WHERE type='instant' AND status='deli
              + Σ sale_deliveries.amount   (bookings, sale not deleted or cancelled) WHERE delivered_date BETWEEN from AND to
              -- each partial delivery counts on its own date (since 2026-11-27)
 expenses     = Σ expenses.amount WHERE expense_date BETWEEN from AND to
-wages_paid   = Σ wage_payments.amount WHERE payment_date BETWEEN from AND to
-net_profit   = sales − expenses − wages_paid
-(since 2026-11-16; before: sales without tax − wages earned)
+net_profit   = sales − expenses
 ```
 
 ### 4.4 Customer due
@@ -506,16 +499,12 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
 | Endpoint | Request body | `data` |
 |---|---|---|
 | `GET /labours?page&limit&search&active` | — | Paginated `Labour` |
-| `POST /labours` · `PUT /labours/:id` | `{ name, phone?, address?, wage_type, wage_amount, joining_date }` | `Labour` |
+| `POST /labours` · `PUT /labours/:id` | `{ name, phone?, address?, joining_date }` | `Labour` |
 | `GET /labours/:id` | — | `Labour` |
 | `PATCH /labours/:id/status` | `{ is_active, left_date? }` | `Labour` |
 | `GET /attendance?date` | — | `AttendanceDay` |
-| `PUT /attendance` | `{ date, records: [{ labour_id, present, wage? }] }` | `AttendanceDay` |
+| `PUT /attendance` | `{ date, records: [{ labour_id, present }] }` | `AttendanceDay` |
 | `GET /labours/:id/attendance?month=2026-11` | — | `{ month, days: [{ date, status }] , summary }` |
-| `GET /wages?month&page&limit` | — | Paginated `WageRow` + `totals` |
-| `GET /labours/:id/wages?month` | — | `WageRow` + `days[]`, `payments[]` |
-| `POST /labours/:id/wage-payments` | `{ wage_month: "2026-11", amount, payment_date, method, note? }` | `WagePayment` |
-| `DELETE /wage-payments/:id` | — | `null` |
 
 ```jsonc
 // Labour

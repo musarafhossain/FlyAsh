@@ -4,7 +4,6 @@
 @TestOn('vm')
 library;
 
-import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +30,6 @@ import 'package:flyash/features/products/domain/product.dart';
 import 'package:flyash/features/sales/data/sales_repository_impl.dart';
 import 'package:flyash/features/sales/domain/sale.dart';
 import 'package:flyash/features/settings/data/settings_repository_impl.dart';
-import 'package:flyash/features/wages/data/wages_repository_impl.dart';
 import 'package:flyash/features/users/data/users_repository_impl.dart';
 
 const live = bool.fromEnvironment('LIVE_API');
@@ -507,24 +505,19 @@ void main() {
     final created = await labours.create(
       LabourInput(
         name: 'Live test labour $stamp',
-        wageType: 'daily',
-        wageAmount: '450',
         joiningDate: Ymd.addDays(today, -5),
       ),
     );
-    expect(created.wageAmount, '450.00');
     expect(created.presentToday, isFalse);
 
     final edited = await labours.update(
       created.id,
       LabourInput(
         name: created.name,
-        wageType: 'monthly',
-        wageAmount: '15000',
         joiningDate: created.joiningDate,
       ),
     );
-    expect(edited.isMonthly, isTrue);
+    expect(edited.name, created.name);
 
     final day = await attendance.day(today);
     expect(day.entries.map((e) => e.labourId), contains(created.id));
@@ -565,71 +558,6 @@ void main() {
     expect(left.leftDate, today);
     final (back, _) = await labours.setActive(created.id, true);
     expect(back.leftDate, isNull);
-
-    await api.post('/auth/logout', parse: (d) => d);
-  }, skip: !live);
-
-  // F13: a test labour present 1–2 days (₹400/day); two wage payments
-  // (one early, like an advance) change the balance. No advances API.
-  test('F13: wage sheet, detail, payments', () async {
-    final api = c.read(apiClientProvider);
-    final res = await api.post(
-      '/auth/login',
-      body: {'login': login, 'password': password},
-      parse: (d) => d as Json,
-    );
-    await c.read(tokenStoreProvider).save(res.data['token'] as String);
-    final labours = c.read(laboursRepositoryProvider);
-    final attendance = c.read(attendanceRepositoryProvider);
-    final wages = c.read(wagesRepositoryProvider);
-    final today = c.read(businessDateProvider);
-    final month = today.substring(0, 7);
-    final stamp = DateTime.now().millisecondsSinceEpoch;
-
-    final lb = await labours.create(
-      LabourInput(
-        name: 'Live wage labour $stamp',
-        wageType: 'daily',
-        wageAmount: '400',
-        joiningDate: Ymd.monthStart(today),
-      ),
-    );
-    await attendance.save(today, {lb.id: true});
-    if (today != Ymd.monthStart(today)) {
-      await attendance.save(Ymd.addDays(today, -1), {lb.id: true});
-    }
-    final expected = today == Ymd.monthStart(today) ? '400.00' : '800.00';
-
-    final sheet = await wages.sheet(month: month, search: lb.name);
-    final row = sheet.items.singleWhere((r) => r.labourId == lb.id);
-    expect(row.earned, expected);
-    expect(row.status, 'due');
-    expect((sheet.extra['totals'] as Json)['earned'], isNotNull);
-
-    expect(
-      await wages.pay(lb.id, month: month, amount: '100', date: today),
-      isNotEmpty,
-    );
-    expect(
-      await wages.pay(lb.id, month: month, amount: '200', date: today),
-      isNotEmpty,
-    );
-    final detail = await wages.detail(lb.id, month);
-    expect(detail.row.paid, '300.00');
-    expect(detail.payments, hasLength(2));
-    final balance = Decimal.parse(expected) - Decimal.parse('300');
-    expect(detail.row.balance, balance.toStringAsFixed(2));
-    expect(detail.row.status, 'partial');
-    expect(detail.days.firstWhere((d) => d.date == today).earned, '400.00');
-
-    for (final p in detail.payments) {
-      await wages.deletePayment(p.id);
-    }
-    final after = await wages.detail(lb.id, month);
-    expect(after.row.balance, expected);
-
-    // Clear the attendance again (the labour is removed in the database).
-    await attendance.save(today, {lb.id: false});
 
     await api.post('/auth/logout', parse: (d) => d);
   }, skip: !live);

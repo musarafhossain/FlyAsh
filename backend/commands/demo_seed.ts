@@ -4,7 +4,7 @@ import type { CommandOptions } from '@adonisjs/core/types/ace'
 /**
  * Fills a TEST database with realistic fake data for the last N months
  * (products, customers, sales with payments / bookings / tax, labours with
- * daily attendance and monthly wage payments, expenses). Sales go through
+ * daily attendance and expenses). Sales go through
  * SaleService, so totals, dues and invoice numbers are exactly as in real use.
  *
  *   DB_DATABASE=flyash_test node ace demo:seed --months=6
@@ -50,11 +50,9 @@ export default class DemoSeed extends BaseCommand {
     const { default: Customer } = await import('#models/customer')
     const { default: Labour } = await import('#models/labour')
     const { default: Attendance } = await import('#models/attendance')
-    const { default: WagePayment } = await import('#models/wage_payment')
     const { default: Expense } = await import('#models/expense')
     const { default: Sale } = await import('#models/sale')
     const { default: SaleService } = await import('#services/sale_service')
-    const { default: WageService } = await import('#services/wage_service')
     const { today } = await import('#helpers/dates')
 
     if (await Product.first()) {
@@ -241,17 +239,12 @@ export default class DemoSeed extends BaseCommand {
     const leftOn = iso(end.minus({ days: 40 }))
     const labours = []
     for (const [index, name] of names.entries()) {
-      const monthly = index < 2
       const joinedLate = index >= 14 // two joined two months ago
       labours.push(
         await Labour.create({
           name,
           phone: index % 6 === 5 ? null : `7${String(600000000 + index * 104729).padStart(9, '0')}`,
           address: `${this.pick(places)}`,
-          wageType: monthly ? 'monthly' : 'daily',
-          wageAmount: monthly
-            ? this.pick(['14000.00', '16000.00'])
-            : this.pick(['450.00', '500.00', '550.00', '600.00']),
           joiningDate: iso(
             joinedLate ? end.minus({ months: 2 }).startOf('month') : start.minus({ days: 20 })
           ),
@@ -275,55 +268,12 @@ export default class DemoSeed extends BaseCommand {
         rows.push({
           labourId: labour.id,
           date,
-          wageType: labour.wageType,
-          wageAmount: labour.wageAmount,
           createdBy: by(),
         })
       }
       if (rows.length) {
         await Attendance.createMany(rows)
         attendanceCount += rows.length
-      }
-    }
-
-    // Wage payments: past months mostly paid in the first week of the next
-    // month (some partly); this month a few early payments.
-    let wageCount = 0
-    for (let m = start.startOf('month'); m <= end; m = m.plus({ months: 1 })) {
-      const month = m.toFormat('yyyy-MM')
-      const current = month === end.toFormat('yyyy-MM')
-      const rows = await WageService.sheet(month)
-      for (const row of rows) {
-        const earned = Number(row.earned)
-        if (earned <= 0) continue
-        if (current) {
-          if (!this.chance(0.35)) continue
-          const amount = Math.round(earned * this.pick([0.2, 0.3, 0.5]))
-          if (amount <= 0) continue
-          await WagePayment.create({
-            labourId: row.labour_id,
-            wageMonth: `${month}-01`, // stored as the month's first day
-            amount: amount.toFixed(2),
-            paymentDate: iso(end.minus({ days: this.int(0, Math.max(0, end.day - 1)) })),
-            method: this.pick(['cash', 'cash', 'upi']),
-            note: 'Advance for the month',
-            createdBy: by(),
-          })
-          wageCount++
-          continue
-        }
-        const share = this.chance(0.8) ? 1 : this.pick([0.5, 0.7, 0.9])
-        const payOn = m.plus({ months: 1 }).set({ day: this.int(1, 7) })
-        await WagePayment.create({
-          labourId: row.labour_id,
-          wageMonth: `${month}-01`, // stored as the month's first day
-          amount: (Math.round(earned * share * 100) / 100).toFixed(2),
-          paymentDate: iso(payOn > end ? end : payOn),
-          method: this.pick(['cash', 'cash', 'upi', 'bank']),
-          note: share < 1 ? 'Part payment' : null,
-          createdBy: by(),
-        })
-        wageCount++
       }
     }
 
@@ -376,7 +326,7 @@ export default class DemoSeed extends BaseCommand {
     const due = await db.from('sales').whereNull('deleted_at').sum('due_amount as due').first()
     this.logger.success(
       `Created ${products.length} products, ${customers.length} customers, ${saleCount} sales, ` +
-        `${labours.length} labours, ${attendanceCount} attendance rows, ${wageCount} wage payments, ` +
+        `${labours.length} labours, ${attendanceCount} attendance rows, ` +
         `${expenseCount} expenses (open dues ₹${Number(due?.due ?? 0).toFixed(2)})`
     )
   }

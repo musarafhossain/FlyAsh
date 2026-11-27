@@ -17,7 +17,7 @@ FlyAsh is a simple app that lets the owner of a fly ash brick factory run the da
 
 - **Selling** bricks (on-the-spot sales and advance bookings), including payments, tax and dues
 - Managing **customers** and **products**
-- Managing **labours**: daily attendance (present / absent), wage calculation and wage payments
+- Managing **labours**: daily attendance (present / absent)
 - Recording **extra expenses** (tiffin, machine repair, diesel and so on)
 - Seeing **reports** and the real **net profit**
 
@@ -37,11 +37,11 @@ The app supports **multiple users with equal access** (no roles). There is no si
 | # | Goal | Measure of success |
 |---|---|---|
 | G1 | Record a sale in under 1 minute | New sale with an existing customer in ≤ 6 taps + typing quantity |
-| G2 | Know profit instantly | Net profit per month (sales − expenses − wages) is visible without manual calculation |
+| G2 | Know profit instantly | Net profit per month (sales − expenses) is visible without manual calculation |
 | G3 | Never lose track of dues | A dues list per customer, always correct to the rupee |
 | G4 | Attendance in under 1 minute per day | One switch per labour (Present / Absent), saved at once |
-| G5 | Wages calculated automatically | The monthly wage sheet needs no manual maths |
-| G6 | Real net profit | Net profit = sales (with tax) − expenses − wages paid, for any period |
+| G5 | Attendance in under 1 minute per day | One switch per labour, with no financial input |
+| G6 | Real net profit | Net profit = sales (with tax) − expenses, for any period |
 
 ## 3. Users
 
@@ -70,11 +70,10 @@ The app supports **multiple users with equal access** (no roles). There is no si
 | Products | List and manage products with a selling price |
 | Customers | Name, phone, address, purchase history and dues |
 | Sales | Instant sales and bookings, multiple items, transport, discount, payments, receipt PDF |
-| Labours | Name, phone, address, wage type (daily/monthly) and amount |
+| Labours | Name, phone, address and joining date |
 | Attendance | Toggle-based attendance for any date (defaults to today) |
-| Wages | Automatic monthly wage calculation and wage payments (no separate advances) |
 | Expenses | Extra expenses with a free-text category |
-| Reports | Net profit (sales with tax, expenses, wages paid), with PDF/Excel export |
+| Reports | Net profit (sales with tax, expenses), with PDF/Excel export |
 | Settings | Factory profile, appearance (theme), language, password |
 | App Update | In-app update check and install for Android, Windows and Web |
 
@@ -179,11 +178,11 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 
 | ID | Requirement | Priority |
 |---|---|---|
-| LAB-1 | Labour fields: **name** (required), **phone** (optional), **address** (optional), **wage type** (Daily / Monthly, required), **wage amount** ₹ (required), **joining date** (default today) | P0 |
-| LAB-2 | Labour list with search: wage type and amount, and on the right the **all-time** wage earned, paid and balance (no present / absent) | P0 |
+| LAB-1 | Labour fields: **name** (required), **phone** (optional), **address** (optional), **joining date** (default today) | P0 |
+| LAB-2 | Labour list with search and today's attendance state | P0 |
 | LAB-3 | Add, edit and view labours | P0 |
 | LAB-4 | **Deactivate** a labour who has left (with a leaving date). Inactive labours are hidden from attendance after that date, and their history stays | P0 |
-| LAB-5 | Labour detail: info, this month as stat cards in a 2 × 2 grid (Earned · Paid · Balance · Days present), a **Total wage (all time)** card (earned · paid · balance), attendance calendar; ⋮ → Pay wage · Wage details · Deactivate | P0 |
+| LAB-5 | Labour detail: contact information, attendance calendar and deactivate / activate actions | P0 |
 
 ### 5.7 Attendance (ATT)
 
@@ -194,19 +193,7 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 | ATT-3 | ~~"Mark all present"~~ removed | — |
 | ATT-4 | A line at the top: "12 present · 5 absent" | P0 |
 | ATT-5 | **Each switch saves at once** (no Save button). Present saves a row; absent removes it. A failed save puts the switch back | P0 |
-| ATT-6 | Each row shows the **day wage** with ✏ right next to it (and ↺ when the wage is not the usual one). ✏ and ↺ work only while the labour is **absent**; ✏ opens a small dialog to set that day's wage, ↺ goes back to the usual wage. The wage set with ✏ is saved when the switch goes on and is **kept while the list is open**, also after switching back to absent. Only the switch marks attendance (tapping the row does nothing) | P0 |
 | ATT-7 | Monthly attendance view per labour (calendar with colored days) | P1 |
-
-### 5.8 Wages (WAGE)
-
-| ID | Requirement | Priority |
-|---|---|---|
-| WAGE-1 | **Monthly wage sheet:** pick a month and see every labour's present days, absent days, **earned wage**, paid and **balance** — *removed from the app on 2026-11-16* (the Labours Wages tab and Reports → Wages are gone; each labour's month is on their wage page; `GET /wages` stays in the API) | P0 |
-| WAGE-2 | ~~Advances~~ removed: money given before the month ends is simply a wage payment | — |
-| WAGE-3 | **Wage payments:** record a payment to a labour for a month (date, amount, method, note). Partial payments are allowed | P0 |
-| WAGE-4 | Status per labour per month: **Paid / Partial / Due** | P0 |
-| WAGE-5 | Labour wage detail per month: calculation breakdown, payments, "Day by day" (slides open, the arrow turns) and the all-time total; ⋮ → Pay wage | P1 |
-| WAGE-6 | Delete a wrong payment (long press → Delete, with confirmation) | P0 |
 
 ### 5.9 Expenses (EXP)
 
@@ -228,7 +215,7 @@ Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: 
 | REP-2 | **Dues report** | Every customer with dues: name, phone, total due, oldest due date. Sorted by due — *removed from the app on 2026-11-16 (the API endpoint stays)* | P0 |
 | REP-3 | **Expense report** | Total, and a breakdown by category (chart and table) — *removed from the app on 2026-11-16 (the API endpoint stays)* | P0 |
 | REP-4 | **Wage report** | Per month: total earned, paid, balance, per labour — *removed from the app on 2026-11-16 (the API endpoint stays)* | P1 |
-| REP-5 | **Net profit report** (the Reports screen) | Sales (with tax) − expenses − wages paid = **net profit** for the period, with a monthly chart and a card per month | P0 |
+| REP-5 | **Net profit report** (the Reports screen) | Sales (with tax) − expenses = **net profit** for the period, with a monthly chart and a card per month | P0 |
 | REP-6 | **Collection report** | Money received (all payments) by date and method — *removed from the app on 2026-11-16 (the API endpoint stays)* | P1 |
 | REP-7 | **Export** any report as PDF or Excel | P1 |
 
@@ -317,17 +304,12 @@ All calculations are done **on the server**. The app only displays the results. 
 | Pending bookings | Booked but not (fully) delivered: the undelivered part is not counted in sales yet; their advances appear in collections |
 | Dues | Due amounts count for `delivered` sales only. For `booked` sales the remaining amount is shown as "balance to collect on delivery" |
 
-### 6.3 Attendance and Wages
+### 6.3 Attendance
 
 | Rule | Definition |
 |---|---|
 | Attendance | A row = **Present** for that day; no row = **Absent**. No half day |
 | Present / absent days (month) | present = rows in the month · absent = employed days so far − present |
-| **Daily wage labour** | `earned = present_days × daily_wage` |
-| **Monthly wage labour** | **Present at least one day in a month → the full monthly wage for that month** (not divided by the days; no present day → nothing that month). If the wage changed during the month, the latest saved amount counts. Changed on 2026-11-16 at the owner's request (before: `monthly_wage ÷ days_in_month × present_days`). A monthly labour has no per-day wage to edit; everywhere the app shows the monthly amount (`₹16,000 / month`) |
-| Wage rate snapshot | Each attendance record stores the wage type and rate on that day, so a later wage change does not change past months |
-| Balance | `earned − payments_for_month` (an advance is just an early payment). A negative balance means paid extra (no automatic carry-forward in v1) |
-| Wage status | `payments = 0` and earned > 0 → **Due** · balance > 0 → **Partial** · balance ≤ 0 → **Paid** |
 | Who appears | Labours active on the date (joining date ≤ date, and no leaving date or leaving date ≥ date) |
 
 ### 6.4 Expenses and Net Profit
@@ -335,8 +317,7 @@ All calculations are done **on the server**. The app only displays the results. 
 | Rule | Definition |
 |---|---|
 | Expense date | Counted in the period of its `expense_date` |
-| **Wages in a period** | Earned wages from attendance in that period (not the payments) |
-| **Net profit** | `sales with tax (delivered in period) − expenses (in period) − wages paid (wage payments in period)` (changed on 2026-11-16; was sales without tax − wages earned) |
+| **Net profit** | `sales with tax (delivered in period) − expenses (in period)` |
 | Collections | Money actually received, counted by payment date (separate from profit) |
 
 ### 6.5 Dashboard definitions

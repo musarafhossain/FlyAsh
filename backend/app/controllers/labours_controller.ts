@@ -4,7 +4,6 @@ import db from '@adonisjs/lucid/services/db'
 import Labour from '#models/labour'
 import AppError from '#exceptions/app_error'
 import { created, ok, paginated } from '#helpers/api_response'
-import { money } from '#helpers/money'
 import { today } from '#helpers/dates'
 import { DEFAULT_LIMIT } from '#validators/rules'
 import { labourStatusValidator, labourValidator, listLaboursValidator } from '#validators/labour'
@@ -41,8 +40,6 @@ export default class LaboursController {
       name: data.name,
       phone: data.phone ?? null,
       address: data.address ?? null,
-      wageType: data.wage_type,
-      wageAmount: money(data.wage_amount),
       joiningDate: data.joining_date ?? today(),
       leftDate: null,
       isActive: true,
@@ -55,10 +52,6 @@ export default class LaboursController {
     return ok(response, await this.find(params.id), 'labours.fetched')
   }
 
-  /**
-   * A wage change applies to attendance saved from now on; past days keep
-   * the wage stored on their attendance rows.
-   */
   async update({ params, request, response }: HttpContext) {
     const labour = await Labour.findOrFail(params.id)
     const data = await request.validateUsing(labourValidator)
@@ -72,8 +65,6 @@ export default class LaboursController {
       name: data.name,
       phone: data.phone ?? null,
       address: data.address ?? null,
-      wageType: data.wage_type,
-      wageAmount: money(data.wage_amount),
       joiningDate,
     })
     await labour.save()
@@ -106,13 +97,8 @@ export default class LaboursController {
     )
   }
 
-  /**
-   * Adds present_today and the lifetime totals: earned_paise (every present
-   * day at its saved wage; monthly ÷ days in that month) and paid_total
-   * (all wage payments).
-   */
   private withTodayStatus(query: ModelQueryBuilderContract<typeof Labour>) {
-    return Labour.withLifetime(query)
+    return query
       .select('labours.*')
       .select(
         db.raw(

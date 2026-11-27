@@ -237,7 +237,7 @@ test.group('Sales: calculations', (group) => {
 test.group('Sales: bookings', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('booking needs a delivery date', async ({ client }) => {
+  test('booking can be created without a delivery date', async ({ client }) => {
     const { user, brick, customer } = await setup()
     const response = await client
       .post(`${API}/sales`)
@@ -247,7 +247,7 @@ test.group('Sales: bookings', (group) => {
         customer_id: customer.id,
         items: [{ product_id: brick.id, quantity: 10 }],
       })
-    response.assertStatus(422)
+    response.assertStatus(201)
   })
 
   test('booked is not in delivered dues; delivered → counts in dues', async ({

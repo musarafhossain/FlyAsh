@@ -8,7 +8,6 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/list_items.dart';
 import '../../../../core/widgets/paged_list.dart';
@@ -26,7 +25,7 @@ import '../../../../core/widgets/skeletons.dart';
 enum _LabourFilter { active, inactive, all }
 
 /// The "Labours" tab: search, Active / Inactive / All, each labour with
-/// their wage and today's attendance. Cards on phones and tablets, a table
+/// their attendance status. Cards on phones and tablets, a table
 /// on desktop. "Add labour" opens the form, then the new labour.
 class LaboursTab extends ConsumerStatefulWidget {
   const LaboursTab({super.key});
@@ -181,7 +180,7 @@ class TodayPill extends StatelessWidget {
   );
 }
 
-/// Phone/tablet row: avatar · name · wage | today's status.
+/// Phone/tablet row: avatar · name · today's status.
 class LabourTile extends StatelessWidget {
   const LabourTile({
     super.key,
@@ -224,13 +223,6 @@ class LabourTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.title.copyWith(color: t.textPrimary),
                   ),
-                  Text(
-                    l.wageText(lb.wageType, lb.wageAmount),
-                    style: AppTypography.caption.copyWith(
-                      color: t.textSecondary,
-                      fontFeatures: AppTypography.tabular,
-                    ),
-                  ),
                   if (lb.phone != null && lb.phone!.isNotEmpty)
                     Text(
                       lb.phone!,
@@ -242,7 +234,6 @@ class LabourTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Space.s2),
-            // All-time wage: earned, received, balance (no present/absent).
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -250,29 +241,7 @@ class LabourTile extends StatelessWidget {
                   StatusPill(l.inactive),
                   const SizedBox(height: Space.s1),
                 ],
-                Text(
-                  Fmt.money(lb.totalEarned),
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: t.textPrimary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-                Text(
-                  l.paidShort(Fmt.money(lb.totalPaid)),
-                  style: AppTypography.caption.copyWith(
-                    color: t.success,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-                Text(
-                  l.balanceShort(Fmt.money(lb.totalBalance)),
-                  style: AppTypography.caption.copyWith(
-                    color: (double.tryParse(lb.totalBalance) ?? 0) > 0
-                        ? t.error
-                        : t.textSecondary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
+                TodayPill(lb.presentToday),
               ],
             ),
           ],
@@ -295,10 +264,7 @@ class _LaboursTable extends StatelessWidget {
       columns: [
         TableColumnDef(l.nameField, flex: 4),
         TableColumnDef(l.phoneField, flex: 2),
-        TableColumnDef(l.wage, flex: 2),
-        TableColumnDef(l.earned, flex: 2, alignEnd: true),
-        TableColumnDef(l.paid, flex: 2, alignEnd: true),
-        TableColumnDef(l.balance, flex: 2, alignEnd: true),
+        TableColumnDef(l.navAttendance, flex: 2),
       ],
       rows: [
         for (final lb in labours)
@@ -311,10 +277,7 @@ class _LaboursTable extends StatelessWidget {
               ],
             ),
             CellText(lb.phone ?? '—'),
-            CellText(l.wageText(lb.wageType, lb.wageAmount)),
-            CellText(Fmt.money(lb.totalEarned)),
-            CellText(Fmt.money(lb.totalPaid)),
-            CellText(Fmt.money(lb.totalBalance)),
+            CellText(l.attendanceText(lb.presentToday)),
           ],
       ],
       onTapRow: (i) => onOpen(labours[i]),

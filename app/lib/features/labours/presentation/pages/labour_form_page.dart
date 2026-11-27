@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,10 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/session.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/form_submit.dart';
@@ -38,10 +34,7 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _wage = TextEditingController();
-  String _wageType = 'daily';
   late String _joiningDate = ref.read(businessDateProvider);
-  String? _oldWage; // to explain that a change applies from now on
   bool _loaded = false;
   Object? _loadError;
 
@@ -59,7 +52,7 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _address, _wage]) {
+    for (final c in [_name, _phone, _address]) {
       c.dispose();
     }
     super.dispose();
@@ -76,10 +69,6 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
         _name.text = lb.name;
         _phone.text = lb.phone ?? '';
         _address.text = lb.address ?? '';
-        _wageType = lb.wageType;
-        _wage.text = (Decimal.tryParse(lb.wageAmount) ?? Decimal.zero)
-            .toString();
-        _oldWage = _wage.text;
         _joiningDate = lb.joiningDate;
         _loaded = true;
       });
@@ -94,8 +83,6 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
       name: _name.text,
       phone: textOrNull(_phone),
       address: textOrNull(_address),
-      wageType: _wageType,
-      wageAmount: _wage.text.trim(),
       joiningDate: _joiningDate,
     );
     late Labour saved;
@@ -113,10 +100,8 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = context.tokens;
     final v = Validators.of(context);
     final today = ref.read(businessDateProvider);
-    final wageChanged = _isEdit && _oldWage != null && _wage.text != _oldWage;
 
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? l.editLabour : l.addLabour)),
@@ -169,44 +154,6 @@ class _LabourFormPageState extends ConsumerState<LabourFormPage>
                       errorText: fieldErrors['address'],
                     ),
                   ),
-                  const SizedBox(height: Space.s5),
-                  Text(
-                    l.wage,
-                    style: AppTypography.label.copyWith(color: t.textSecondary),
-                  ),
-                  const SizedBox(height: Space.s2),
-                  SegmentedTabs<String>(
-                    segments: {'daily': l.wageDaily, 'monthly': l.wageMonthly},
-                    selected: _wageType,
-                    onChanged: (type) => setState(() => _wageType = type),
-                  ),
-                  const SizedBox(height: Space.s3),
-                  MoneyField(
-                    controller: _wage,
-                    label: _wageType == 'monthly'
-                        ? l.wagePerMonth
-                        : l.wagePerDay,
-                    helperText: _wageType == 'monthly'
-                        ? l.monthlyWageHint
-                        : l.dailyWageHint,
-                    validator: (x) {
-                      final e = v.money(x);
-                      if (e != null) return e;
-                      return Decimal.parse(x!.trim()) > Decimal.zero
-                          ? null
-                          : l.invalidAmount;
-                    },
-                    errorText:
-                        fieldErrors['wage_amount'] ?? fieldErrors['wage_type'],
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  if (wageChanged) ...[
-                    const SizedBox(height: Space.s2),
-                    Text(
-                      l.wageChangeHint,
-                      style: AppTypography.caption.copyWith(color: t.warning),
-                    ),
-                  ],
                   const SizedBox(height: Space.s4),
                   DateField(
                     label: l.joiningDate,

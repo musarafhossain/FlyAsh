@@ -35,8 +35,7 @@ The app is built **one small step at a time**. Each step ends with a working app
 | **F9** ✅ | **Customers** | List with dues, add/edit (phone optional), detail with stat cards and sales | F6 |
 | **F10** ✅ | **Sales: list & detail** | Sales list with filters and sale detail | F8, F9 |
 | **F11** ✅ | **Sales: form & payments** | New/edit sale and booking, inline customer, tax %, live totals, add/remove payment, deliver, cancel (actions in the ⋮ menu) | F10 |
-| **F12** ✅ | **Labours & attendance** | Labours tab: list, form (wage type Daily/Monthly + wage amount required on create), detail; attendance screen with one Present switch per labour (saves at once; no half day) | F6 |
-| **F13** ✅ | **Wages** | Labour wage detail (`/labours/:id/wages`), pay wages (no advances). The Wages tab / wage sheet was removed on 2026-11-16 (Reports → Wages was removed too, so no all-labours month view remains) | F12 |
+| **F12** ✅ | **Labours & attendance** | Labour list, form (name, phone, address, joining date), detail and attendance calendar; attendance has one Present switch per labour (saves at once; no half day) | F6 |
 | **F14** ✅ | **Expenses** | Expense list with the total, search and a filter sheet; form with a free-text category | F6 |
 | **F15** ✅ | **Dashboard** | Home screen with all cards and quick actions (no greeting header) | F11, F13, F14 |
 | **F16** ✅ | **Reports & export** | Reports with charts and tables, PDF/Excel export (since 2026-11-16: the net profit report only) | F15 |

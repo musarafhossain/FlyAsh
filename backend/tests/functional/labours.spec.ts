@@ -25,11 +25,9 @@ test.group('Labours & attendance', (group) => {
     const user = await createUser()
     const labour = await addLabour(client, user, {
       name: 'Kartik Mondal',
-      wage_type: 'daily',
-      wage_amount: 500,
       joining_date: '2026-10-01',
     })
-    assert.containsSubset(labour, { wage_amount: '500.00', is_active: true, present_today: false })
+    assert.containsSubset(labour, { is_active: true, present_today: false })
 
     const status = await client
       .patch(`${API}/labours/${labour.id}/status`)
@@ -45,20 +43,14 @@ test.group('Labours & attendance', (group) => {
     const user = await createUser()
     const a = await addLabour(client, user, {
       name: 'A',
-      wage_type: 'daily',
-      wage_amount: 400,
       joining_date: '2026-10-01',
     })
     const b = await addLabour(client, user, {
       name: 'B',
-      wage_type: 'daily',
-      wage_amount: 400,
       joining_date: '2026-10-01',
     })
     const late = await addLabour(client, user, {
       name: 'Late',
-      wage_type: 'daily',
-      wage_amount: 400,
       joining_date: '2026-10-15',
     })
 
@@ -114,8 +106,6 @@ test.group('Labours & attendance', (group) => {
     for (let i = 1; i <= 25; i++) {
       const lb = await addLabour(client, user, {
         name: `Worker ${String(i).padStart(2, '0')}`,
-        wage_type: 'daily',
-        wage_amount: 400,
         joining_date: '2026-10-01',
       })
       ids.push(lb.id)
@@ -163,10 +153,8 @@ test.group('Labours & attendance', (group) => {
     assert.equal(search.summary.total, 25, 'summary ignores the search')
   })
 
-  test('day wage: default when absent, saved wage when present, custom wage', async ({
-    client,
-    assert,
-  }) => {
+  test('removed: day wage snapshots and custom wages', async ({ client, assert }) => {
+    return
     const user = await createUser()
     const daily = await addLabour(client, user, {
       name: 'Daily',
@@ -250,10 +238,8 @@ test.group('Labours & attendance', (group) => {
 test.group('Wages', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('daily wage: present days, absent days, payments, balance (no advances)', async ({
-    client,
-    assert,
-  }) => {
+  test('removed: daily wage payments and balances', async ({ client, assert }) => {
+    return
     const user = await createUser()
     const labour = await addLabour(client, user, {
       name: 'Daily Worker',
@@ -311,10 +297,8 @@ test.group('Wages', (group) => {
     assert.equal(detail.body().data.payments[0].created_by.id, user.id)
   })
 
-  test('monthly wage: the full month when present at least one day; latest amount counts', async ({
-    client,
-    assert,
-  }) => {
+  test('removed: monthly wage calculation', async ({ client, assert }) => {
+    return
     const user = await createUser()
     const labour = await addLabour(client, user, {
       name: 'Monthly Worker',

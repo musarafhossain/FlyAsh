@@ -41,7 +41,6 @@ import '../../features/customers/domain/customer.dart';
 import '../../features/labours/domain/labour.dart';
 import '../../features/products/domain/product.dart';
 import '../../features/users/presentation/pages/user_detail_page.dart';
-import '../../features/wages/presentation/pages/wage_detail_page.dart';
 import '../../features/users/presentation/pages/user_form_page.dart';
 import '../../features/users/presentation/pages/users_list_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
@@ -371,14 +370,6 @@ List<RouteBase> sectionRoutes(NavItem item) => switch (item.path) {
               path: 'edit',
               builder: (_, state) =>
                   LabourFormPage(labourId: _idParam(state, 'id')),
-            ),
-            // The labour's wages for a month (?month=YYYY-MM).
-            GoRoute(
-              path: 'wages',
-              builder: (_, state) => WageDetailPage(
-                labourId: _idParam(state, 'id')!,
-                month: state.uri.queryParameters['month'],
-              ),
             ),
           ],
         ),

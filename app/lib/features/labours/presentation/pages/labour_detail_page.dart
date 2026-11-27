@@ -23,15 +23,11 @@ import '../../../../core/widgets/list_items.dart';
 import '../../../../core/widgets/page_layout.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/status_pill.dart';
-import '../../../wages/data/wages_repository_impl.dart';
-import '../../../wages/domain/wages.dart';
 import '../../data/labours_repository_impl.dart';
 import '../../domain/labour.dart';
 import '../labour_labels.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/action_menu.dart';
-import '../../../wages/presentation/widgets/wage_sheets.dart';
-import '../../../wages/presentation/widgets/lifetime_wage_card.dart';
 import '../widgets/labours_tab.dart' show TodayPill;
 
 /// Labour detail (03-AppFlow §7.1): info, Call / WhatsApp, the month's
@@ -67,7 +63,6 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
   late String _month = ref.read(businessDateProvider).substring(0, 7);
   LabourMonth? _calendar;
   Object? _calendarError;
-  WageRow? _wage; // this month (null while loading or on error)
 
   String get _today => ref.read(businessDateProvider);
 
@@ -76,59 +71,10 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
     super.initState();
     _load();
     _loadMonth();
-    _loadWage();
-  }
-
-  Future<void> _loadWage() async {
-    try {
-      final d = await ref
-          .read(wagesRepositoryProvider)
-          .detail(widget.labourId, _today.substring(0, 7));
-      if (mounted) setState(() => _wage = d.row);
-    } on Failure {
-      // The card is just left out; the wage detail page shows errors.
-    }
   }
 
   /// Pull to refresh: the labour, this month's wage and the calendar.
-  Future<void> _refresh() => Future.wait([_load(), _loadWage(), _loadMonth()]);
-
-  /// ⋮ → Pay wage for this month (prefilled with the balance).
-  Future<void> _payWage() async {
-    final lb = _labour!;
-    final month = _today.substring(0, 7);
-    final entry = await showPayWageSheet(
-      context,
-      labourName: lb.name,
-      month: month,
-      balance: _wage?.balance ?? '0',
-      today: _today,
-    );
-    if (entry == null || !mounted) return;
-    try {
-      final message = await ref
-          .read(wagesRepositoryProvider)
-          .pay(
-            lb.id,
-            month: month,
-            amount: entry.amount,
-            date: entry.date,
-            method: entry.method,
-            note: entry.note,
-          );
-      if (mounted) showMessage(context, message);
-      await _loadWage();
-    } on Failure catch (f) {
-      if (mounted) showMessage(context, failureText(context, f));
-    }
-  }
-
-  Future<void> _openWages() async {
-    await context.push(
-      '/labours/${widget.labourId}/wages?month=${_today.substring(0, 7)}',
-    );
-    if (mounted) unawaited(_loadWage());
-  }
+  Future<void> _refresh() => Future.wait([_load(), _loadMonth()]);
 
   Future<void> _load() async {
     setState(() => _error = null);
@@ -214,7 +160,6 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
     ref.onDataChanged({
       DataTag.labours,
       DataTag.attendance,
-      DataTag.wages,
     }, () => unawaited(_refresh()));
     final l = context.l10n;
     final lb = ref.patched(_labour, (x) => x.id, _loadedAt);
@@ -231,19 +176,6 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
             ActionMenuButton(
               tooltip: l.moreActions,
               groups: [
-                [
-                  if (lb.isActive)
-                    ActionMenuItem(
-                      icon: Icons.payments_outlined,
-                      label: l.payWage,
-                      onSelected: _payWage,
-                    ),
-                  ActionMenuItem(
-                    icon: Icons.receipt_long_outlined,
-                    label: l.wageDetails,
-                    onSelected: _openWages,
-                  ),
-                ],
                 [
                   ActionMenuItem(
                     icon: lb.isActive
@@ -282,14 +214,6 @@ class _LabourDetailPageState extends ConsumerState<LabourDetailPage> {
                   onCall: () => _contact(ContactLauncher.call),
                   onWhatsApp: () => _contact(ContactLauncher.whatsApp),
                 ),
-                if (_wage != null) _WageStats(row: _wage!, onOpen: _openWages),
-                const SizedBox(height: Space.s3),
-                LifetimeWageCard(
-                  earned: lb.totalEarned,
-                  paid: lb.totalPaid,
-                  balance: lb.totalBalance,
-                ),
-                const SizedBox(height: Space.s4),
                 SectionHeader(l.attendanceThisMonth),
                 PeriodSelector(
                   label: Fmt.month(_month),
@@ -352,14 +276,6 @@ class _InfoCard extends StatelessWidget {
                       lb.name,
                       style: AppTypography.h3.copyWith(color: t.textPrimary),
                     ),
-                    Text(
-                      l.wageText(lb.wageType, lb.wageAmount),
-                      style: AppTypography.bodyStrong.copyWith(
-                        color: t.textSecondary,
-                        fontFeatures: AppTypography.tabular,
-                      ),
-                    ),
-                    const SizedBox(height: Space.s1),
                     lb.isActive
                         ? TodayPill(lb.presentToday)
                         : StatusPill(l.inactive),
@@ -633,61 +549,6 @@ class _LeavingDateDialogState extends State<LeavingDateDialog> {
           ),
           onPressed: () => Navigator.of(context).pop(_date),
           child: Text(l.deactivate),
-        ),
-      ],
-    );
-  }
-}
-
-/// This month's wage as stat cards like Home: Earned · Paid · Balance,
-/// with the status and a link to the wage detail.
-class _WageStats extends StatelessWidget {
-  const _WageStats({required this.row, required this.onOpen});
-
-  final WageRow row;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader(
-          l.wageThisMonth,
-          actionLabel: l.viewAll,
-          onAction: onOpen,
-        ),
-        KpiRow(
-          children: [
-            KpiChip(
-              icon: Icons.payments_outlined,
-              label: l.earned,
-              value: Fmt.money(row.earned),
-              onTap: onOpen,
-            ),
-            KpiChip(
-              icon: Icons.check_circle_outline,
-              label: l.paid,
-              value: Fmt.money(row.paid),
-              tint: KpiTint.green,
-              onTap: onOpen,
-            ),
-            KpiChip(
-              icon: Icons.account_balance_wallet_outlined,
-              label: l.balance,
-              value: Fmt.money(row.balance),
-              tint: row.hasBalance ? KpiTint.rose : KpiTint.green,
-              onTap: onOpen,
-            ),
-            KpiChip(
-              icon: Icons.event_available_outlined,
-              label: l.daysPresent,
-              value: '${row.presentDays}',
-              tint: KpiTint.amber,
-              onTap: onOpen,
-            ),
-          ],
         ),
       ],
     );

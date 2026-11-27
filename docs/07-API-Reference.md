@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Complete REST API reference (every endpoint, payload and response case) |
-| **Version** | 1.7 (customer totals include open bookings + `sales_count`; labour all-time totals; wage `lifetime`; attendance `default_day_wage`; attendance `day_wage` / `wage`; forgiving phone input; UUID ids; products without unit / cost; sales tax; optional customer phone; attendance present / absent; no advances; free-text expense category) |
+| **Version** | 1.8 (labours and attendance are non-financial; no wage fields, wage endpoints or wage payments; UUID ids; products without unit / cost; sales tax; optional customer phone; free-text expense category) |
 | **Date** | 2026-11-15 |
 | **Source** | Every response below was captured from the running API (`backend/`); long lists are shortened to 2 items |
 | **Related docs** | 02-TRD §4 (API standards) · 05-Backend-Schema (tables, calculations) |
@@ -293,10 +293,6 @@ X-Business-Timezone: Asia/Kolkata
 | 46 | `GET` | [`/attendance`](#get-attendance) | 🔒 | Attendance for a day |
 | 47 | `PUT` | [`/attendance`](#put-attendance) | 🔒 | Save attendance |
 | 48 | `GET` | [`/labours/:id/attendance`](#get-laboursidattendance) | 🔒 | A labour's month calendar |
-| 49 | `GET` | [`/wages`](#get-wages) | 🔒 | Monthly wage sheet |
-| 50 | `GET` | [`/labours/:id/wages`](#get-laboursidwages) | 🔒 | A labour's wage detail |
-| 51 | `POST` | [`/labours/:id/wage-payments`](#post-laboursidwage-payments) | 🔒 | Pay wages |
-| 52 | `DELETE` | [`/wage-payments/:id`](#delete-wage-paymentsid) | 🔒 | Delete a wage payment |
 | 53 | `GET` | [`/expenses`](#get-expenses) | 🔒 | List expenses |
 | 54 | `POST` | [`/expenses`](#post-expenses) | 🔒 | Add an expense |
 | 55 | `GET` | [`/expenses/:id`](#get-expensesid) | 🔒 | Get an expense |
@@ -307,7 +303,6 @@ X-Business-Timezone: Asia/Kolkata
 | 60 | `GET` | [`/reports/sales`](#get-reportssales) | 🔒 | Sales report |
 | 61 | `GET` | [`/reports/dues`](#get-reportsdues) | 🔒 | Dues report |
 | 62 | `GET` | [`/reports/expenses`](#get-reportsexpenses) | 🔒 | Expense report |
-| 63 | `GET` | [`/reports/wages`](#get-reportswages) | 🔒 | Wage report |
 | 64 | `GET` | [`/reports/net-profit`](#get-reportsnet-profit) | 🔒 | Net profit report |
 | 65 | `GET` | [`/reports/collections`](#get-reportscollections) | 🔒 | Collection report |
 | 66 | `GET` | [`/settings/factory`](#get-settingsfactory) | 🔒 | Factory profile |
@@ -4405,7 +4400,9 @@ GET /api/v1/labours/01a1df19-ad26-700b-92f1-69fa1e6fdcaf/attendance?month=2026-1
 
 ---
 
-## 12. Wages
+## 12. Removed wage API
+
+> Wage calculation, wage payments and all wage endpoints were removed in API v1.8. Historical material below is retained temporarily only for migration reference; clients must not call these endpoints.
 
 Daily wage: `earned = present_days × daily wage`. Monthly wage (since 2026-11-16): **present at least one day in the month → `earned` = the full monthly wage** (the latest saved amount that month); no present day → 0. Not divided by the days. `balance = earned − paid (for the month)`. Status: `due` · `partial` · `paid`. There are **no advances**: money given early is a wage payment.
 

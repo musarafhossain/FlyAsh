@@ -68,24 +68,6 @@ async function seedOctober(client: any) {
     amount: 850,
   })
 
-  const labour = await client.post(`${API}/labours`).loginAs(user).json({
-    name: 'Report Labour',
-    wage_type: 'daily',
-    wage_amount: 500,
-    joining_date: '2026-10-01',
-  })
-  for (const date of ['2026-10-01', '2026-10-02']) {
-    await client
-      .put(`${API}/attendance`)
-      .loginAs(user)
-      .json({ date, records: [{ labour_id: labour.body().data.id, present: true }] })
-  }
-  // Wages paid in October (net profit counts payments, not wages earned).
-  await client
-    .post(`${API}/labours/${labour.body().data.id}/wage-payments`)
-    .loginAs(user)
-    .json({ wage_month: '2026-10', amount: 600, payment_date: '2026-10-05' })
-
   return { user, customer }
 }
 
@@ -136,24 +118,20 @@ test.group('Reports', (group) => {
     const net = (
       await client.get(`${API}/reports/net-profit?from=2026-09-01&to=2026-10-31`).loginAs(user)
     ).body().data
-    // sales (with tax) 19500 − expenses 850 − wages paid 600
+    // sales (with tax) 19500 − expenses 850
     assert.containsSubset(net, {
       sales: '19500.00',
       expenses: '850.00',
-      wages_paid: '600.00',
-      net_profit: '18050.00',
+      net_profit: '18650.00',
     })
     assert.notProperty(net, 'wages')
     assert.deepEqual(
       net.monthly.map((m: any) => [m.month, m.net_profit]),
       [
         ['2026-09', '0.00'],
-        ['2026-10', '18050.00'],
+        ['2026-10', '18650.00'],
       ]
     )
-
-    const wages = (await client.get(`${API}/reports/wages?month=2026-10`).loginAs(user)).body().data
-    assert.equal(wages.earned, '1000.00')
   })
 
   test('net profit counts sales with tax', async ({ client, assert }) => {

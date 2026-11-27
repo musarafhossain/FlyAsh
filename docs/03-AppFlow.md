@@ -128,7 +128,6 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
 | `/customers` · `/customers/new` · `/customers/:id` · `/customers/:id/edit` | Customers | |
 | `/products` · `/products/new` · `/products/:id` · `/products/:id/edit` | Products | `:id` is a read-only detail page |
 | `/labours` · `/labours/new` · `/labours/:id` · `/labours/:id/edit` | Labours (tab 1) | |
-| `/labours/:id/wages?month=` | Labour wage detail | From the labour's page (⋮ → Wage). There is no screen with every labour's month (wage sheet) any more. An old `/labours/wages` link opens `/labours` |
 | `/reports` | Reports = net profit | Old `/reports/:type` links redirect to `/reports` |
 | `:id` in every route | | A UUID (v7), not a number |
 | `/users` · `/users/new` · `/users/:id` · `/users/:id/edit` | Users | |
@@ -237,20 +236,18 @@ Product form  ─ only the fields and Save (no Deactivate / Delete here)
 
 A product has a **price only**: no unit and no cost.
 
-## 7. Labours, Attendance & Wages
+## 7. Labours & Attendance
 
 ### 7.1 Labours
 
 ```
-Labours section = the labour list only (/labours), no tabs (the Wages tab was removed on 2026-11-16)
+Labours section = the labour list only (`/labours`), with no financial records.
 
-Labours list ─ search ─ FAB → Labour form: name, phone, address,
-                               wage type Daily/Monthly + wage amount (both required), joining date
-Labour row   ─ name · wage | all-time earned · "Paid ₹…" · "Bal ₹…" (no present / absent)
+Labours list ─ search ─ FAB → Labour form: name, phone, address, joining date
+Labour row   ─ name · today's Present / Absent state
              ─ tap → detail · long press → View · Edit | Call | Deactivate/Activate
-Labour detail ─ Info · Stat cards 2 × 2 for this month (Earned · Paid · Balance · Days present)
-             · Total wage (all time): earned · paid · balance · attendance (mini calendar)
-             ─ ✏ Edit · ⋮ → Pay wage · Wage details · Deactivate (asks for the leaving date)
+Labour detail ─ Info · attendance mini calendar
+             ─ ✏ Edit · ⋮ → Deactivate (asks for the leaving date)
 ```
 
 ### 7.2 Attendance
@@ -321,7 +318,7 @@ Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
  └─ Pull to refresh; any data change (sale, payment, expense, wage payment …) reloads it
 ```
 
-Net profit = sales with tax (delivered in the period) − expenses − wages paid (wage payments in the period).
+Net profit = sales with tax (delivered in the period) − expenses.
 
 ## 10. Users & Profile
 

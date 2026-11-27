@@ -30,7 +30,6 @@
 | 7 | Sales (core) | 5, 6 | L |
 | 8 | Sales extras: payments, bookings, receipt PDF | 7 | M |
 | 9 | Labours & attendance | 3 | M |
-| 10 | Wages | 9 | M |
 | 11 | Expenses | 3 | M |
 | 12 | Dashboard | 7, 9, 11 | S |
 | 13 | Reports & export | 8, 10, 11 | M |
@@ -125,13 +124,8 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [x] Booking sale detail: every non-cancelled item shows delivered / remaining quantities and its delivery progress bar; delivery history retains the date and note per delivery (2026-11-27)
 
 ### Step 9 · Labours & attendance
-- [ ] API: labours CRUD + status (left date), `GET/PUT /attendance` with wage snapshot, labour monthly calendar
+- [ ] API: labours CRUD + status (left date), `GET/PUT /attendance`, labour monthly calendar
 - [ ] App: labours list, form, detail. Attendance screen (date picker, one Present switch per labour that saves at once, count line; no half day, no Save button)
-
-### Step 10 · Wages
-- [ ] API: `WageService` (05 §4.2), `/wages`, `/labours/:id/wages`, wage payments (no advances)
-- [ ] App: wage sheet, labour wage detail, pay wage, delete a payment
-- [ ] Tests: daily vs monthly, a mid-month wage change (snapshot), balance status
 
 ### Step 11 · Expenses
 - [ ] API: expenses CRUD + `period_total` (category is free text), `GET /expense-categories` (name suggestions)
@@ -144,7 +138,7 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 ### Step 13 · Reports & export
 - [x] API: the 6 report endpoints (05 §5.9) using `ReportService`
 - [x] App: reports grid, report screen (period presets, summary, `fl_chart` chart, table), PDF + Excel export (F16, 2026-11-16). Later the same day: Reports = the net profit report only
-- [x] Test: net profit = sales with tax − expenses − wages paid on sample data (`reports.spec.ts`)
+- [x] Test: net profit = sales with tax − expenses on sample data (`reports.spec.ts`)
 
 ### Step 14 · Settings, factory profile, localization
 - [ ] API: `GET/PUT /settings/factory`

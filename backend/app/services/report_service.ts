@@ -1,6 +1,5 @@
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
-import WageService from '#services/wage_service'
 import { fromPaise, money, toPaise } from '#helpers/money'
 
 /** Instant (not deleted) sales made in [from, to]: they are delivered at once. */
@@ -183,20 +182,7 @@ export default class ReportService {
     }
   }
 
-  static async wages(month: string) {
-    const rows = await WageService.sheet(month)
-    const sum = (key: 'earned' | 'paid' | 'balance') =>
-      fromPaise(rows.reduce((total, row) => total + toPaise(row[key]), 0))
-    return {
-      month,
-      earned: sum('earned'),
-      paid: sum('paid'),
-      balance: sum('balance'),
-      rows,
-    }
-  }
-
-  /** Net profit = sales (without tax) − expenses − wages earned, with a monthly series. */
+  /** Net profit = sales − expenses, with a monthly series. */
   static async netProfit(from: string, to: string) {
     const total = await this.netProfitFor(from, to)
 
@@ -244,9 +230,7 @@ export default class ReportService {
 
   /**
    * Net profit = sales (with tax; instant sales on the sale date, bookings
-   * on each delivery's date) − expenses −
-   * wages paid (wage payments by payment date). Changed on 2026-11-16 from
-   * "sales without tax − wages earned" at the owner's request.
+   * on each delivery's date) − expenses.
    */
   private static async netProfitFor(from: string, to: string) {
     const sales = await salesRevenue(from, to)
@@ -255,20 +239,12 @@ export default class ReportService {
       .whereBetween('expense_date', [from, to])
       .sum('amount as total')
       .first()
-    const wagesPaid = await db
-      .from('wage_payments')
-      .whereBetween('payment_date', [from, to])
-      .sum('amount as total')
-      .first()
-
     const salesTotal = sales.paise
     const expenseTotal = toPaise(expenses?.total)
-    const paidTotal = toPaise(wagesPaid?.total)
     return {
       sales: fromPaise(salesTotal),
       expenses: fromPaise(expenseTotal),
-      wages_paid: fromPaise(paidTotal),
-      net_profit: fromPaise(salesTotal - expenseTotal - paidTotal),
+      net_profit: fromPaise(salesTotal - expenseTotal),
     }
   }
 }

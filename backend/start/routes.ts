@@ -18,7 +18,6 @@ const CustomersController = () => import('#controllers/customers_controller')
 const SalesController = () => import('#controllers/sales_controller')
 const LaboursController = () => import('#controllers/labours_controller')
 const AttendanceController = () => import('#controllers/attendance_controller')
-const WagesController = () => import('#controllers/wages_controller')
 const ExpensesController = () => import('#controllers/expenses_controller')
 const ReportsController = () => import('#controllers/reports_controller')
 const SettingsController = () => import('#controllers/settings_controller')
@@ -121,12 +120,6 @@ router
         router.put('attendance', [AttendanceController, 'save'])
         router.get('labours/:id/attendance', [AttendanceController, 'labourMonth'])
 
-        // Wages (a payment covers advances too)
-        router.get('wages', [WagesController, 'sheet'])
-        router.get('labours/:id/wages', [WagesController, 'labour'])
-        router.post('labours/:id/wage-payments', [WagesController, 'storePayment'])
-        router.delete('wage-payments/:id', [WagesController, 'destroyPayment'])
-
         // Expenses
         router.get('expenses', [ExpensesController, 'index'])
         router.post('expenses', [ExpensesController, 'store'])
@@ -140,7 +133,6 @@ router
         router.get('reports/sales', [ReportsController, 'sales'])
         router.get('reports/dues', [ReportsController, 'dues'])
         router.get('reports/expenses', [ReportsController, 'expenses'])
-        router.get('reports/wages', [ReportsController, 'wages'])
         router.get('reports/net-profit', [ReportsController, 'netProfit'])
         router.get('reports/collections', [ReportsController, 'collections'])
 

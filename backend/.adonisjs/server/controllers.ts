@@ -15,5 +15,4 @@ export const controllers = {
   Sales: () => import('#controllers/sales_controller'),
   Settings: () => import('#controllers/settings_controller'),
   Users: () => import('#controllers/users_controller'),
-  Wages: () => import('#controllers/wages_controller'),
 }
