@@ -250,7 +250,10 @@ test.group('Sales: bookings', (group) => {
     response.assertStatus(422)
   })
 
-  test('booked is not in delivered dues; delivered → counts in dues', async ({ client, assert }) => {
+  test('booked is not in delivered dues; delivered → counts in dues', async ({
+    client,
+    assert,
+  }) => {
     const { user, brick, customer } = await setup()
     const created = await client
       .post(`${API}/sales`)

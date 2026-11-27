@@ -566,5 +566,4 @@ export default class SaleService {
     )
     return customer.id
   }
-
 }

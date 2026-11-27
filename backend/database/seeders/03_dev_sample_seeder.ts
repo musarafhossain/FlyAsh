@@ -144,7 +144,9 @@ export default class extends BaseSeeder {
 
       // Most past bookings have been delivered
       await sale.refresh()
-      const deliveredDate = DateTime.fromISO(saleDate).plus({ days: this.int(2, 10) }).toISODate()!
+      const deliveredDate = DateTime.fromISO(saleDate)
+        .plus({ days: this.int(2, 10) })
+        .toISODate()!
       if (isBooking && deliveredDate <= today() && this.random() < 0.8) {
         await SaleService.deliver(sale, deliveredDate)
       }
