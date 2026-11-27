@@ -13,6 +13,9 @@ abstract final class DataTag {
   static const labours = 'labours';
   static const attendance = 'attendance';
   static const expenses = 'expenses';
+  static const suppliers = 'suppliers';
+  static const rawMaterials = 'raw-materials';
+  static const purchases = 'purchases';
   static const users = 'users';
   static const settings = 'settings';
   static const dashboard = 'dashboard';
@@ -27,6 +30,9 @@ abstract final class DataTag {
     'attendance': attendance,
     'expenses': expenses,
     'expense-categories': expenses,
+    'suppliers': suppliers,
+    'raw-materials': rawMaterials,
+    'purchases': purchases,
     'users': users,
     'settings': settings,
     'dashboard': dashboard,
@@ -41,6 +47,9 @@ abstract final class DataTag {
     labours: {labours, attendance, dashboard, reports},
     attendance: {attendance, labours, dashboard, reports},
     expenses: {expenses, dashboard, reports},
+    suppliers: {suppliers, purchases, dashboard, reports},
+    rawMaterials: {rawMaterials},
+    purchases: {purchases, suppliers, dashboard, reports},
     users: {users},
     settings: {settings},
     dashboard: {dashboard},

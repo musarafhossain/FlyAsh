@@ -15,6 +15,8 @@ class DashboardData {
     required this.presentToday,
     required this.laboursTotal,
     required this.monthExpenses,
+    this.monthPurchases = '0.00',
+    this.supplierDue = '0.00',
     this.recentSales = const [],
   });
 
@@ -27,6 +29,12 @@ class DashboardData {
   final int presentToday;
   final int laboursTotal;
   final String monthExpenses;
+
+  /// Raw material bought this month (purchase totals, by purchase date).
+  final String monthPurchases;
+
+  /// What the factory still owes its suppliers (all purchases).
+  final String supplierDue;
 
   /// The last 5 sales.
   final List<SaleSummary> recentSales;
@@ -44,6 +52,8 @@ class DashboardData {
       presentToday: n(json['present_today']),
       laboursTotal: n(json['labours_total']),
       monthExpenses: m(json['month_expenses']),
+      monthPurchases: m(json['month_purchases']),
+      supplierDue: m(json['supplier_due']),
       recentSales: [
         for (final s in (json['recent_sales'] as List<Object?>? ?? const []))
           SaleSummary.fromJson(s! as Json),

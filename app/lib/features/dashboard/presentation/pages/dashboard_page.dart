@@ -26,7 +26,8 @@ import '../../../../core/widgets/app_refresh_indicator.dart';
 
 /// Home (03-AppFlow §4, 04-UI-UX "Dashboard"): greeting, Today's sales
 /// (count), Total due · Deliveries today · Present today · Month
-/// expenses, quick actions, recent sales. Every card opens its screen.
+/// expenses · Month purchases · Supplier due, quick actions, recent sales.
+/// Every card opens its screen.
 /// Pull to refresh; it also refreshes whenever Home is shown again.
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
@@ -161,6 +162,22 @@ class _Body extends ConsumerWidget {
           loading: loading,
           tint: KpiTint.amber,
           onTap: () => context.go('/expenses'),
+        ),
+        KpiChip(
+          icon: Icons.shopping_cart_outlined,
+          label: l.monthPurchases,
+          value: Fmt.money(d?.monthPurchases),
+          loading: loading,
+          tint: KpiTint.sky,
+          onTap: () => context.go('/purchases'),
+        ),
+        KpiChip(
+          icon: Icons.local_shipping_outlined,
+          label: l.supplierDue,
+          value: Fmt.money(d?.supplierDue),
+          loading: loading,
+          tint: KpiTint.rose,
+          onTap: () => context.go('/purchases?status=unpaid'),
         ),
       ],
     );

@@ -35,6 +35,8 @@ class FakeHome {
     'present_today': 14,
     'labours_total': 17,
     'month_expenses': '12900.00',
+    'month_purchases': '245000.00',
+    'supplier_due': '61500.00',
     'recent_sales': [
       saleJson(
         105,
@@ -61,6 +63,18 @@ class FakeHome {
         'total': 0,
         'last_page': 1,
         'period_total': '0.00',
+      }),
+      {},
+    ),
+    'GET /purchases': (_) => (
+      200,
+      envelope(200, 'ok', {
+        'items': const [],
+        'page': 1,
+        'limit': 20,
+        'total': 0,
+        'last_page': 1,
+        'summary': {'total': '0.00', 'paid': '0.00', 'due': '0.00'},
       }),
       {},
     ),
@@ -134,6 +148,10 @@ void main() {
     expect(find.text('3'), findsWidgets);
     expect(find.text('14/17'), findsOneWidget);
     expect(find.text('₹12,900'), findsOneWidget);
+    expect(find.text('Month purchases'), findsOneWidget);
+    expect(find.text('₹2,45,000'), findsOneWidget);
+    expect(find.text('Supplier due'), findsOneWidget);
+    expect(find.text('₹61,500'), findsOneWidget);
     await tester.ensureVisible(find.byType(SaleTile).last);
     expect(find.byType(SaleTile), findsNWidgets(2));
   });
@@ -161,11 +179,19 @@ void main() {
   for (final (label, location) in [
     ('Present today', '/attendance'),
     ('Month expenses', '/expenses'),
+    ('Month purchases', '/purchases'),
+    ('Supplier due', '/purchases?status=unpaid'),
   ]) {
     testWidgets('"$label" opens $location', (tester) async {
       await openHome(tester);
       await tapVisible(tester, find.text(label));
       expect(currentLocation(), location);
+      if (label == 'Supplier due') {
+        final q = api.requests
+            .lastWhere((r) => r.path == '/purchases')
+            .queryParameters;
+        expect(q['payment_status'], 'unpaid');
+      }
     });
   }
 

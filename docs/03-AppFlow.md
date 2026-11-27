@@ -107,6 +107,8 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
   - Web, after the app closes a page itself (Save on a form, the ← arrow): the browser history steps back too, so the closed page is not "behind" you. Example: list → edit → Save → list; browser back now goes to the page before the list, not to the edit form again. (Browser **forward** can still reopen the closed page.)
   - Web: the browser's back button follows the same rule. With the drawer, a dialog, a sheet or a menu open it closes it, keeps the page and puts the current URL back in the address bar; with nothing open it goes to the previous page.
 
+> Drawer items Purchases · Suppliers · Raw materials come after Expenses ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §7).
+
 ### 3.2 Route table (go_router)
 
 | Route | Screen | Notes |
@@ -304,6 +306,8 @@ Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
 ```
 
 Net profit = sales with tax (delivered in the period) − expenses.
+
+> Net profit also subtracts purchases: a 4th stat card and a Purchases line per month ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.1). Routes `/purchases…`, `/suppliers…`, `/raw-materials…` are listed there too.
 
 ## 10. Users & Profile
 

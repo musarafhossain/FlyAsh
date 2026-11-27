@@ -53,6 +53,16 @@
     "deleted": "Product deleted successfully",
     "used_in_sales": "Product is used in sales. Deactivate it instead"
   },
+  "raw_materials": {
+    "list": "Raw materials fetched successfully",
+    "created": "Raw material created successfully",
+    "fetched": "Raw material fetched successfully",
+    "updated": "Raw material updated successfully",
+    "activated": "Raw material activated",
+    "deactivated": "Raw material deactivated",
+    "deleted": "Raw material deleted successfully",
+    "used_in_purchases": "Raw material is used in purchases. Deactivate it instead"
+  },
   "customers": {
     "list": "Customers fetched successfully",
     "created": "Customer created successfully",
@@ -64,6 +74,18 @@
     "has_sales": "Customer has sales. Deactivate them instead",
     "phone_taken": "This phone belongs to {name}",
     "sales_list": "Customer sales fetched successfully"
+  },
+  "suppliers": {
+    "list": "Suppliers fetched successfully",
+    "created": "Supplier created successfully",
+    "fetched": "Supplier fetched successfully",
+    "updated": "Supplier updated successfully",
+    "activated": "Supplier activated",
+    "deactivated": "Supplier deactivated",
+    "deleted": "Supplier deleted successfully",
+    "has_purchases": "Supplier has purchases. Deactivate them instead",
+    "phone_taken": "This phone belongs to {name}",
+    "purchases_list": "Supplier purchases fetched successfully"
   },
   "sales": {
     "list": "Sales fetched successfully",
@@ -99,6 +121,21 @@
     "close_nothing_delivered": "Nothing is delivered yet. Cancel the booking instead",
     "cancel_has_deliveries": "This booking has deliveries. Remove them first, or close the booking"
   },
+  "purchases": {
+    "list": "Purchases fetched successfully",
+    "saved": "Purchase saved successfully",
+    "fetched": "Purchase fetched successfully",
+    "updated": "Purchase updated successfully",
+    "deleted": "Purchase deleted successfully",
+    "payment_added": "Payment added",
+    "payment_removed": "Payment removed",
+    "payment_over_due": "Payment cannot be more than the due amount (₹{due})",
+    "payment_before_purchase": "Payment date cannot be before the purchase date",
+    "date_after_payment": "Purchase date cannot be after the first payment",
+    "discount_too_big": "Discount cannot be more than subtotal + transport charge",
+    "payments_over_total": "Payments (₹{paid}) cannot be more than the total (₹{total})",
+    "select_supplier": "Select a supplier or add a new one"
+  },
   "labours": {
     "list": "Labours fetched successfully",
     "created": "Labour added successfully",
@@ -126,6 +163,7 @@
     "dashboard": "Dashboard fetched successfully",
     "sales": "Sales report fetched successfully",
     "dues": "Dues report fetched successfully",
+    "supplier_dues": "Supplier dues report fetched successfully",
     "expenses": "Expense report fetched successfully",
     "net_profit": "Net profit report fetched successfully",
     "collections": "Collection report fetched successfully",

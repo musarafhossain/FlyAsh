@@ -7,7 +7,10 @@ import 'package:flyash/core/l10n/locale_controller.dart';
 import 'package:flyash/core/router/app_router.dart';
 import 'package:flyash/core/widgets/cards.dart';
 import 'package:flyash/core/widgets/state_views.dart';
+import 'package:flyash/core/l10n/l10n.dart';
+import 'package:flyash/features/reports/domain/reports.dart';
 import 'package:flyash/features/reports/presentation/report_export.dart';
+import 'package:flyash/features/reports/presentation/report_views.dart';
 import 'package:flyash/features/reports/presentation/widgets/report_view.dart';
 
 import '../fake_api.dart';
@@ -15,7 +18,8 @@ import '../helpers.dart';
 
 Reply _ok(Object? data) => (200, envelope(200, 'ok', data), {});
 
-/// `GET /reports/net-profit` (07-API §14): sales with tax − expenses,
+/// `GET /reports/net-profit` (07-API §14): sales with tax − purchases −
+/// expenses,
 /// with a row per month.
 class FakeReports {
   final requests = <RequestOptions>[];
@@ -25,20 +29,23 @@ class FakeReports {
       'from': o.queryParameters['from'],
       'to': o.queryParameters['to'],
       'sales': '19500.00',
+      'purchases': '5000.00',
       'expenses': '1350.00',
-      'net_profit': '18150.00',
+      'net_profit': '13150.00',
       'monthly': [
         {
           'month': '2026-10',
           'sales': '9000.00',
+          'purchases': '2000.00',
           'expenses': '350.00',
-          'net_profit': '8650.00',
+          'net_profit': '6650.00',
         },
         {
           'month': '2026-11',
           'sales': '10500.00',
+          'purchases': '3000.00',
           'expenses': '1000.00',
-          'net_profit': '9500.00',
+          'net_profit': '6500.00',
         },
       ],
     }),
@@ -90,7 +97,13 @@ void main() {
       find.descendant(of: find.byType(AppBar), matching: find.text('Reports')),
       findsOneWidget,
     );
-    expect(find.text('Net profit'), findsOneWidget); // the card
+    expect(
+      find.descendant(
+        of: find.byType(KpiChip),
+        matching: find.text('Net profit'),
+      ),
+      findsOneWidget,
+    ); // the card
     expect(find.byKey(const Key('reportTile-sales')), findsNothing);
     expect(api.requests.where((r) => r.path.startsWith('/reports')), [
       isA<RequestOptions>().having(
@@ -101,7 +114,7 @@ void main() {
     ]);
   });
 
-  testWidgets('3 cards: Sales (with tax), Expenses, Net profit', (
+  testWidgets('4 cards: Sales (with tax), Purchases, Expenses, Net profit', (
     tester,
   ) async {
     await openAt(tester, '/reports');
@@ -109,8 +122,13 @@ void main() {
       'from': '2026-11-01',
       'to': '2026-11-16',
     });
-    expect(find.byType(KpiChip), findsNWidgets(3));
-    for (final label in ['Sales (with tax)', 'Expenses', 'Net profit']) {
+    expect(find.byType(KpiChip), findsNWidgets(4));
+    for (final label in [
+      'Sales (with tax)',
+      'Purchases',
+      'Expenses',
+      'Net profit',
+    ]) {
       expect(
         find.descendant(of: find.byType(KpiChip), matching: find.text(label)),
         findsOneWidget,
@@ -118,8 +136,9 @@ void main() {
       );
     }
     expect(find.text('₹19,500'), findsOneWidget);
+    expect(find.text('₹5,000'), findsOneWidget);
     expect(find.text('₹1,350'), findsOneWidget);
-    expect(find.text('₹18,150'), findsOneWidget);
+    expect(find.text('₹13,150'), findsOneWidget);
     expect(find.text('Sales (without tax)'), findsNothing);
   });
 
@@ -138,13 +157,35 @@ void main() {
       reason: 'newest first',
     );
     expect(
-      find.descendant(of: nov, matching: find.text('₹9,500')),
+      find.descendant(of: nov, matching: find.text('₹6,500')),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: nov, matching: find.text('₹3,000')),
+      findsOneWidget,
+      reason: 'purchases of the month',
     );
     expect(
       find.descendant(of: nov, matching: find.text('₹1,000')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('chart switches between net profit and purchases', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports');
+    ReportChart chart() =>
+        tester.widget<ReportBarChart>(find.byType(ReportBarChart)).chart;
+    expect(chart().title, 'Net profit');
+    expect(chart().points.map((p) => p.$2), [6650, 6500]);
+    await tester.tap(find.byKey(const Key('chartSeries-purchases')));
+    await tester.pumpAndSettle();
+    expect(chart().title, 'Purchases');
+    expect(chart().points.map((p) => p.$2), [2000, 3000]);
+    await tester.tap(find.byKey(const Key('chartSeries-net')));
+    await tester.pumpAndSettle();
+    expect(chart().title, 'Net profit');
   });
 
   testWidgets('"Last 7 days" asks for today and the 6 days before', (
@@ -179,7 +220,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Real cards and labels, values pulsing.
-    expect(find.byType(KpiChip), findsNWidgets(3));
+    expect(find.byType(KpiChip), findsNWidgets(4));
     expect(find.text('Net profit'), findsWidgets);
     expect(find.byType(SkeletonBox), findsWidgets);
     expect(find.byKey(const Key('reportChart')), findsOneWidget);
@@ -262,6 +303,44 @@ void main() {
         generatedOn: 'Generated on 16 Nov 2026',
       );
       expect(String.fromCharCodes(bytes.take(2)), 'PK');
+    });
+
+    testWidgets('net profit export carries purchases (figure + column)', (
+      tester,
+    ) async {
+      await openAt(tester, '/reports');
+      final l = AppLocalizations.of(
+        tester.element(find.byType(ReportBarChart)),
+      );
+      final v = netProfitView(
+        l,
+        NetProfitReport.fromJson({
+          'from': '2026-11-01',
+          'to': '2026-11-16',
+          'sales': '19500.00',
+          'purchases': '5000.00',
+          'expenses': '1350.00',
+          'net_profit': '13150.00',
+          'monthly': [
+            {
+              'month': '2026-11',
+              'sales': '19500.00',
+              'purchases': '5000.00',
+              'expenses': '1350.00',
+              'net_profit': '13150.00',
+            },
+          ],
+        }),
+      );
+      expect(v.summary.map((f) => f.label), contains('Purchases'));
+      expect(
+        v.summary.firstWhere((f) => f.label == 'Purchases').value,
+        '₹5,000',
+      );
+      final table = v.tables.single;
+      final col = table.columns.indexWhere((c) => c.label == 'Purchases');
+      expect(col, greaterThan(0));
+      expect(table.rows.single[col], '₹5,000');
     });
 
     test('file names carry the report and the period', () {

@@ -25,6 +25,12 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
       KpiTint.sky,
     ),
     ReportFigure(
+      l.purchases,
+      Fmt.money(r.purchases),
+      Icons.shopping_cart_outlined,
+      KpiTint.rose,
+    ),
+    ReportFigure(
       l.reportExpenses,
       Fmt.money(r.expenses),
       Icons.receipt_long_outlined,
@@ -43,6 +49,7 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
       columns: [
         ReportColumn(l.monthColumn, flex: 3),
         ReportColumn(l.salesWithTax, numeric: true, flex: 3),
+        ReportColumn(l.purchases, numeric: true, flex: 3),
         ReportColumn(l.reportExpenses, numeric: true, flex: 3),
         ReportColumn(l.netProfit, numeric: true, flex: 3),
       ],
@@ -51,6 +58,7 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
           [
             Fmt.month(m.month),
             Fmt.money(m.sales),
+            Fmt.money(m.purchases),
             Fmt.money(m.expenses),
             Fmt.money(m.netProfit),
           ],

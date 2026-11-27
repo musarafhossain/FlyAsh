@@ -1217,7 +1217,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportNetProfit => 'নিট লাভ';
 
   @override
-  String get reportNetProfitHint => 'বিক্রি − খরচ';
+  String get reportNetProfitHint => 'বিক্রি − কেনা − খরচ';
 
   @override
   String get reportCollections => 'আদায়';
@@ -1516,4 +1516,246 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get saveDelivery => 'ডেলিভারি সেভ করুন';
+
+  @override
+  String get navPurchases => 'কেনা';
+
+  @override
+  String get navSuppliers => 'সাপ্লায়ার';
+
+  @override
+  String get navRawMaterials => 'কাঁচামাল';
+
+  @override
+  String get supplier => 'সাপ্লায়ার';
+
+  @override
+  String get addSupplier => 'সাপ্লায়ার যোগ করুন';
+
+  @override
+  String get editSupplier => 'সাপ্লায়ার এডিট';
+
+  @override
+  String get supplierCreated => 'সাপ্লায়ার যোগ হয়েছে';
+
+  @override
+  String get supplierUpdated => 'সাপ্লায়ার আপডেট হয়েছে';
+
+  @override
+  String get supplierDetails => 'সাপ্লায়ারের তথ্য';
+
+  @override
+  String get supplierNameHint => 'যেমন বড়ুয়া ফ্লাই অ্যাশ সাপ্লায়ার্স';
+
+  @override
+  String get supplierPhoneHint =>
+      'একটি ফোন নম্বর শুধু একজন সাপ্লায়ারের হতে পারে।';
+
+  @override
+  String get openExistingSupplier => 'সেই সাপ্লায়ার খুলুন';
+
+  @override
+  String get suppliersEmptyTitle => 'এখনও কোনো সাপ্লায়ার নেই';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'যাদের কাছ থেকে কাঁচামাল কেনেন তাদের যোগ করুন।';
+
+  @override
+  String activateSupplierTitle(String name) {
+    return '$name চালু করবেন?';
+  }
+
+  @override
+  String deactivateSupplierTitle(String name) {
+    return '$name বন্ধ করবেন?';
+  }
+
+  @override
+  String deleteSupplierTitle(String name) {
+    return '$name ডিলিট করবেন?';
+  }
+
+  @override
+  String get activateSupplierMessage => 'কেনার ফর্মে আবার দেখা যাবে।';
+
+  @override
+  String get deactivateSupplierMessage =>
+      'কেনার ফর্মে দেখা যাবে না। পুরনো কেনায় থেকে যাবে।';
+
+  @override
+  String get deleteSupplierMessage => 'কোনো কেনা না থাকলেই সম্ভব।';
+
+  @override
+  String get addRawMaterial => 'কাঁচামাল যোগ করুন';
+
+  @override
+  String get editRawMaterial => 'কাঁচামাল এডিট';
+
+  @override
+  String get rawMaterialCreated => 'কাঁচামাল যোগ হয়েছে';
+
+  @override
+  String get rawMaterialUpdated => 'কাঁচামাল আপডেট হয়েছে';
+
+  @override
+  String get rawMaterialDetails => 'কাঁচামালের তথ্য';
+
+  @override
+  String get rawMaterialName => 'কাঁচামালের নাম';
+
+  @override
+  String get rawMaterialNameHint => 'যেমন ফ্লাই অ্যাশ';
+
+  @override
+  String get rawMaterialsEmptyTitle => 'এখনও কোনো কাঁচামাল নেই';
+
+  @override
+  String get rawMaterialsEmptyMessage =>
+      'যা কেনেন তা যোগ করুন, যেমন ফ্লাই অ্যাশ, সিমেন্ট বা স্টোন ডাস্ট।';
+
+  @override
+  String get inactiveRawMaterialHint =>
+      'কেনার ফর্মে দেখা যাবে না। পুরনো কেনায় থেকে যাবে।';
+
+  @override
+  String activateRawMaterialTitle(String name) {
+    return '$name চালু করবেন?';
+  }
+
+  @override
+  String deactivateRawMaterialTitle(String name) {
+    return '$name বন্ধ করবেন?';
+  }
+
+  @override
+  String deleteRawMaterialTitle(String name) {
+    return '$name ডিলিট করবেন?';
+  }
+
+  @override
+  String get activateRawMaterialMessage => 'কেনার ফর্মে আবার দেখা যাবে।';
+
+  @override
+  String get deactivateRawMaterialMessage =>
+      'কেনার ফর্মে দেখা যাবে না। পুরনো কেনায় থেকে যাবে।';
+
+  @override
+  String get deleteRawMaterialMessage =>
+      'কোনো কেনায় ব্যবহার না হয়ে থাকলেই সম্ভব।';
+
+  @override
+  String get searchRawMaterials => 'কাঁচামাল খুঁজুন';
+
+  @override
+  String get newPurchase => 'নতুন কেনা';
+
+  @override
+  String get editPurchase => 'কেনা এডিট';
+
+  @override
+  String get purchaseDetails => 'কেনার তথ্য';
+
+  @override
+  String get purchaseNo => 'কেনার নং';
+
+  @override
+  String get purchasesCountLabel => 'কেনা';
+
+  @override
+  String get noPurchasesYet => 'এখনও কোনো কেনা নেই';
+
+  @override
+  String get noPurchasesYetMessage =>
+      'কেনা কাঁচামাল আর সাপ্লায়ারের বাকি লিখে রাখুন।';
+
+  @override
+  String get searchPurchases => 'কেনার নং, সাপ্লায়ার বা ফোন';
+
+  @override
+  String get filterPurchases => 'কেনা ফিল্টার';
+
+  @override
+  String deletePurchaseTitle(String number) {
+    return '$number ডিলিট করবেন?';
+  }
+
+  @override
+  String get deletePurchaseMessage => 'সব তালিকা আর রিপোর্ট থেকে সরে যাবে।';
+
+  @override
+  String get paymentUnpaid => 'পুরো শোধ হয়নি';
+
+  @override
+  String get deletePurchase => 'কেনা ডিলিট';
+
+  @override
+  String get savePurchase => 'কেনা সেভ করুন';
+
+  @override
+  String get selectSupplier => 'সাপ্লায়ার বাছুন';
+
+  @override
+  String get selectSupplierError => 'একজন সাপ্লায়ার বাছুন বা নতুন যোগ করুন';
+
+  @override
+  String get newSupplier => 'নতুন সাপ্লায়ার';
+
+  @override
+  String get searchSuppliers => 'সাপ্লায়ার খুঁজুন';
+
+  @override
+  String get pickExistingSupplier => 'বরং পুরনো সাপ্লায়ার বাছুন';
+
+  @override
+  String get useThisSupplier => 'এই সাপ্লায়ার নিন';
+
+  @override
+  String get selectRawMaterial => 'কাঁচামাল বাছুন';
+
+  @override
+  String get selectRawMaterialError => 'একটি কাঁচামাল বাছুন';
+
+  @override
+  String get purchaseDate => 'কেনার তারিখ';
+
+  @override
+  String get paymentMade => 'এখন দেওয়া টাকা';
+
+  @override
+  String get purchaseNotesHint => 'যেমন বিল নং ২৪৫';
+
+  @override
+  String get discardPurchaseTitle => 'এই কেনা বাদ দেবেন?';
+
+  @override
+  String get noPurchasePaymentsYet => 'এখনও কোনো টাকা দেওয়া হয়নি';
+
+  @override
+  String get monthPurchases => 'মাসের কেনা';
+
+  @override
+  String get supplierDue => 'সাপ্লায়ারের বাকি';
+
+  @override
+  String get purchasesColumn => 'কেনা';
+
+  @override
+  String get supplierColumn => 'সাপ্লায়ার';
+
+  @override
+  String get reportSupplierDues => 'সাপ্লায়ারের বাকি';
+
+  @override
+  String get reportSupplierDuesHint => 'যে সাপ্লায়ারদের টাকা দেওয়া বাকি';
+
+  @override
+  String get suppliersWithDue => 'বাকি থাকা সাপ্লায়ার';
+
+  @override
+  String get purchasePrefix => 'কেনার প্রিফিক্স';
+
+  @override
+  String get purchasePrefixHint =>
+      'নতুন কেনার নম্বরে ব্যবহার হবে, যেমন PUR-0001';
 }

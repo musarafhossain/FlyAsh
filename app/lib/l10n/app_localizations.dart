@@ -2333,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportNetProfitHint.
   ///
   /// In en, this message translates to:
-  /// **'Sales − expenses'**
+  /// **'Sales − purchases − expenses'**
   String get reportNetProfitHint;
 
   /// No description provided for @reportCollections.
@@ -2874,6 +2874,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save delivery'**
   String get saveDelivery;
+
+  /// No description provided for @navPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get navPurchases;
+
+  /// No description provided for @navSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get navSuppliers;
+
+  /// No description provided for @navRawMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw materials'**
+  String get navRawMaterials;
+
+  /// No description provided for @supplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplier;
+
+  /// No description provided for @addSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplier'**
+  String get addSupplier;
+
+  /// No description provided for @editSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit supplier'**
+  String get editSupplier;
+
+  /// No description provided for @supplierCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier added'**
+  String get supplierCreated;
+
+  /// No description provided for @supplierUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier updated'**
+  String get supplierUpdated;
+
+  /// No description provided for @supplierDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier details'**
+  String get supplierDetails;
+
+  /// No description provided for @supplierNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Barua Fly Ash Suppliers'**
+  String get supplierNameHint;
+
+  /// No description provided for @supplierPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each phone number can belong to one supplier only.'**
+  String get supplierPhoneHint;
+
+  /// No description provided for @openExistingSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Open that supplier'**
+  String get openExistingSupplier;
+
+  /// No description provided for @suppliersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No suppliers yet'**
+  String get suppliersEmptyTitle;
+
+  /// No description provided for @suppliersEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the people you buy raw materials from.'**
+  String get suppliersEmptyMessage;
+
+  /// No description provided for @activateSupplierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate {name}?'**
+  String activateSupplierTitle(String name);
+
+  /// No description provided for @deactivateSupplierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate {name}?'**
+  String deactivateSupplierTitle(String name);
+
+  /// No description provided for @deleteSupplierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteSupplierTitle(String name);
+
+  /// No description provided for @activateSupplierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They will show in the purchase form again.'**
+  String get activateSupplierMessage;
+
+  /// No description provided for @deactivateSupplierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the purchase form. Old purchases keep them.'**
+  String get deactivateSupplierMessage;
+
+  /// No description provided for @deleteSupplierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only possible if they have no purchases.'**
+  String get deleteSupplierMessage;
+
+  /// No description provided for @addRawMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Add raw material'**
+  String get addRawMaterial;
+
+  /// No description provided for @editRawMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit raw material'**
+  String get editRawMaterial;
+
+  /// No description provided for @rawMaterialCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material added'**
+  String get rawMaterialCreated;
+
+  /// No description provided for @rawMaterialUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material updated'**
+  String get rawMaterialUpdated;
+
+  /// No description provided for @rawMaterialDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material details'**
+  String get rawMaterialDetails;
+
+  /// No description provided for @rawMaterialName.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw material name'**
+  String get rawMaterialName;
+
+  /// No description provided for @rawMaterialNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Fly Ash'**
+  String get rawMaterialNameHint;
+
+  /// No description provided for @rawMaterialsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No raw materials yet'**
+  String get rawMaterialsEmptyTitle;
+
+  /// No description provided for @rawMaterialsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you buy, such as fly ash, cement or stone dust.'**
+  String get rawMaterialsEmptyMessage;
+
+  /// No description provided for @inactiveRawMaterialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the purchase form. Old purchases keep it.'**
+  String get inactiveRawMaterialHint;
+
+  /// No description provided for @activateRawMaterialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate {name}?'**
+  String activateRawMaterialTitle(String name);
+
+  /// No description provided for @deactivateRawMaterialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate {name}?'**
+  String deactivateRawMaterialTitle(String name);
+
+  /// No description provided for @deleteRawMaterialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteRawMaterialTitle(String name);
+
+  /// No description provided for @activateRawMaterialMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It will show in the purchase form again.'**
+  String get activateRawMaterialMessage;
+
+  /// No description provided for @deactivateRawMaterialMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the purchase form. Old purchases keep it.'**
+  String get deactivateRawMaterialMessage;
+
+  /// No description provided for @deleteRawMaterialMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Only possible if it was never used in a purchase.'**
+  String get deleteRawMaterialMessage;
+
+  /// No description provided for @searchRawMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Search raw materials'**
+  String get searchRawMaterials;
+
+  /// No description provided for @newPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get newPurchase;
+
+  /// No description provided for @editPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit purchase'**
+  String get editPurchase;
+
+  /// No description provided for @purchaseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase details'**
+  String get purchaseDetails;
+
+  /// No description provided for @purchaseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase no.'**
+  String get purchaseNo;
+
+  /// No description provided for @purchasesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get purchasesCountLabel;
+
+  /// No description provided for @noPurchasesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases yet'**
+  String get noPurchasesYet;
+
+  /// No description provided for @noPurchasesYetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the raw materials you buy and what you owe suppliers.'**
+  String get noPurchasesYetMessage;
+
+  /// No description provided for @searchPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase no., supplier or phone'**
+  String get searchPurchases;
+
+  /// No description provided for @filterPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter purchases'**
+  String get filterPurchases;
+
+  /// No description provided for @deletePurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {number}?'**
+  String deletePurchaseTitle(String number);
+
+  /// No description provided for @deletePurchaseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from all lists and reports.'**
+  String get deletePurchaseMessage;
+
+  /// No description provided for @paymentUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not fully paid'**
+  String get paymentUnpaid;
+
+  /// No description provided for @deletePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete purchase'**
+  String get deletePurchase;
+
+  /// No description provided for @savePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Save purchase'**
+  String get savePurchase;
+
+  /// No description provided for @selectSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Select supplier'**
+  String get selectSupplier;
+
+  /// No description provided for @selectSupplierError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a supplier or add a new one'**
+  String get selectSupplierError;
+
+  /// No description provided for @newSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'New supplier'**
+  String get newSupplier;
+
+  /// No description provided for @searchSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suppliers'**
+  String get searchSuppliers;
+
+  /// No description provided for @pickExistingSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an existing supplier instead'**
+  String get pickExistingSupplier;
+
+  /// No description provided for @useThisSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this supplier'**
+  String get useThisSupplier;
+
+  /// No description provided for @selectRawMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Select raw material'**
+  String get selectRawMaterial;
+
+  /// No description provided for @selectRawMaterialError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a raw material'**
+  String get selectRawMaterialError;
+
+  /// No description provided for @purchaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date'**
+  String get purchaseDate;
+
+  /// No description provided for @paymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment made now'**
+  String get paymentMade;
+
+  /// No description provided for @purchaseNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bill no. 245'**
+  String get purchaseNotesHint;
+
+  /// No description provided for @discardPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this purchase?'**
+  String get discardPurchaseTitle;
+
+  /// No description provided for @noPurchasePaymentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment made yet'**
+  String get noPurchasePaymentsYet;
+
+  /// No description provided for @monthPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Month purchases'**
+  String get monthPurchases;
+
+  /// No description provided for @supplierDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier due'**
+  String get supplierDue;
+
+  /// No description provided for @purchasesColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get purchasesColumn;
+
+  /// No description provided for @supplierColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierColumn;
+
+  /// No description provided for @reportSupplierDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier dues'**
+  String get reportSupplierDues;
+
+  /// No description provided for @reportSupplierDuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers you still have to pay'**
+  String get reportSupplierDuesHint;
+
+  /// No description provided for @suppliersWithDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers with dues'**
+  String get suppliersWithDue;
+
+  /// No description provided for @purchasePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase prefix'**
+  String get purchasePrefix;
+
+  /// No description provided for @purchasePrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for new purchase numbers, e.g. PUR-0001'**
+  String get purchasePrefixHint;
 }
 
 class _AppLocalizationsDelegate

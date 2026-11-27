@@ -211,6 +211,8 @@ All endpoints require auth except the ones marked 🌐.
 
 Full request and response fields are defined in **05-Backend-Schema**.
 
+> **Purchases:** `/suppliers`, `/raw-materials`, `/purchases` (+ `/purchases/:id/payments`), `/suppliers/:id/purchases` and `/reports/supplier-dues`, see [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §5.
+
 ## 5. Backend (AdonisJS)
 
 ### 5.1 Folder structure
@@ -671,6 +673,8 @@ Only what protects the money logic:
 - **Secrets** are never committed (`.env` is git-ignored, `.env.example` is committed).
 
 ## 13. Future Technical Considerations (not in v1)
+
+- **Raw material purchases:** 5 tables (migration 0032), `PurchaseService.recalculate()` like sales, purchases subtracted in net profit. Details: [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md).
 
 - **Offline entry (Phase 2):** local SQLite (`drift`) + an outbox queue. Records get a client UUID so sync is safe to retry.
 - **iOS / macOS:** the same Flutter code. Needs a Mac and an Apple Developer account.

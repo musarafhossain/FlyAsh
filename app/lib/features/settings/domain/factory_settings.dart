@@ -13,6 +13,7 @@ class FactorySettings {
     this.address,
     this.gstNumber,
     this.invoicePrefix = 'INV-',
+    this.purchasePrefix = 'PUR-',
   });
 
   final String factoryName;
@@ -25,6 +26,9 @@ class FactorySettings {
   final String? gstNumber;
   final String invoicePrefix;
 
+  /// Starts new purchase numbers, e.g. PUR-000001.
+  final String purchasePrefix;
+
   factory FactorySettings.fromJson(Json json) => FactorySettings(
     factoryName: json['factory_name'] as String? ?? '',
     ownerName: json['owner_name'] as String?,
@@ -33,6 +37,7 @@ class FactorySettings {
     address: json['address'] as String?,
     gstNumber: json['gst_number'] as String?,
     invoicePrefix: json['invoice_prefix'] as String? ?? 'INV-',
+    purchasePrefix: json['purchase_prefix'] as String? ?? 'PUR-',
   );
 
   Json toJson() => {
@@ -43,6 +48,7 @@ class FactorySettings {
     'address': address,
     'gst_number': gstNumber,
     'invoice_prefix': invoicePrefix,
+    'purchase_prefix': purchasePrefix,
   };
 }
 

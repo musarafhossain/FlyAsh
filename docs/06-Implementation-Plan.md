@@ -37,6 +37,7 @@
 | 15 | App update system | 14 | M |
 | 16 | Testing, polish & QA | all | M |
 | 17 | VPS deployment & first release | 16 | M |
+| 18 | Raw material purchases ✅ | 13 | L |
 
 S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer).
 
@@ -170,6 +171,13 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [ ] Nightly backup cron (DB, 30 days) **and one test restore** — waiting for the owner's go-ahead (manual backups are taken before each deploy)
 - [x] Releases with `deploy/publish-app.sh`: APK (64-bit) + web, `node ace app:release`; latest 1.1.4+6 (2026-11-20). Windows installer: not now (APK only)
 - [x] Installed on the owner's phone; the real database `flyash` started clean on 2026-11-16 (users, tokens and factory profile kept)
+
+### Step 18 · Raw material purchases ✅
+- [x] API: migrations + models for suppliers, raw materials, purchases, items, payments; `PurchaseService.recalculate()`; endpoints ([10-Raw-Material-Purchases-Plan](10-Raw-Material-Purchases-Plan.md) §5)
+- [x] API: net profit = sales − purchases − expenses; dashboard `month_purchases`, `supplier_due`
+- [ ] Stop new expenses in the Fly Ash / Cement / Stone Dust categories (no double counting)
+- [x] App: Purchases, Suppliers, Raw materials screens; Reports 4th card; dashboard cards; Bengali strings
+- [x] Test: partial payments, overpay 422, net profit with purchases
 
 ---
 

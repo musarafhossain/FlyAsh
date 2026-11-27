@@ -1222,7 +1222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportNetProfit => 'Net profit';
 
   @override
-  String get reportNetProfitHint => 'Sales − expenses';
+  String get reportNetProfitHint => 'Sales − purchases − expenses';
 
   @override
   String get reportCollections => 'Collections';
@@ -1523,4 +1523,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveDelivery => 'Save delivery';
+
+  @override
+  String get navPurchases => 'Purchases';
+
+  @override
+  String get navSuppliers => 'Suppliers';
+
+  @override
+  String get navRawMaterials => 'Raw materials';
+
+  @override
+  String get supplier => 'Supplier';
+
+  @override
+  String get addSupplier => 'Add supplier';
+
+  @override
+  String get editSupplier => 'Edit supplier';
+
+  @override
+  String get supplierCreated => 'Supplier added';
+
+  @override
+  String get supplierUpdated => 'Supplier updated';
+
+  @override
+  String get supplierDetails => 'Supplier details';
+
+  @override
+  String get supplierNameHint => 'e.g. Barua Fly Ash Suppliers';
+
+  @override
+  String get supplierPhoneHint =>
+      'Each phone number can belong to one supplier only.';
+
+  @override
+  String get openExistingSupplier => 'Open that supplier';
+
+  @override
+  String get suppliersEmptyTitle => 'No suppliers yet';
+
+  @override
+  String get suppliersEmptyMessage =>
+      'Add the people you buy raw materials from.';
+
+  @override
+  String activateSupplierTitle(String name) {
+    return 'Activate $name?';
+  }
+
+  @override
+  String deactivateSupplierTitle(String name) {
+    return 'Deactivate $name?';
+  }
+
+  @override
+  String deleteSupplierTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get activateSupplierMessage =>
+      'They will show in the purchase form again.';
+
+  @override
+  String get deactivateSupplierMessage =>
+      'Hidden from the purchase form. Old purchases keep them.';
+
+  @override
+  String get deleteSupplierMessage =>
+      'Only possible if they have no purchases.';
+
+  @override
+  String get addRawMaterial => 'Add raw material';
+
+  @override
+  String get editRawMaterial => 'Edit raw material';
+
+  @override
+  String get rawMaterialCreated => 'Raw material added';
+
+  @override
+  String get rawMaterialUpdated => 'Raw material updated';
+
+  @override
+  String get rawMaterialDetails => 'Raw material details';
+
+  @override
+  String get rawMaterialName => 'Raw material name';
+
+  @override
+  String get rawMaterialNameHint => 'e.g. Fly Ash';
+
+  @override
+  String get rawMaterialsEmptyTitle => 'No raw materials yet';
+
+  @override
+  String get rawMaterialsEmptyMessage =>
+      'Add what you buy, such as fly ash, cement or stone dust.';
+
+  @override
+  String get inactiveRawMaterialHint =>
+      'Hidden from the purchase form. Old purchases keep it.';
+
+  @override
+  String activateRawMaterialTitle(String name) {
+    return 'Activate $name?';
+  }
+
+  @override
+  String deactivateRawMaterialTitle(String name) {
+    return 'Deactivate $name?';
+  }
+
+  @override
+  String deleteRawMaterialTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get activateRawMaterialMessage =>
+      'It will show in the purchase form again.';
+
+  @override
+  String get deactivateRawMaterialMessage =>
+      'Hidden from the purchase form. Old purchases keep it.';
+
+  @override
+  String get deleteRawMaterialMessage =>
+      'Only possible if it was never used in a purchase.';
+
+  @override
+  String get searchRawMaterials => 'Search raw materials';
+
+  @override
+  String get newPurchase => 'New purchase';
+
+  @override
+  String get editPurchase => 'Edit purchase';
+
+  @override
+  String get purchaseDetails => 'Purchase details';
+
+  @override
+  String get purchaseNo => 'Purchase no.';
+
+  @override
+  String get purchasesCountLabel => 'Purchases';
+
+  @override
+  String get noPurchasesYet => 'No purchases yet';
+
+  @override
+  String get noPurchasesYetMessage =>
+      'Record the raw materials you buy and what you owe suppliers.';
+
+  @override
+  String get searchPurchases => 'Purchase no., supplier or phone';
+
+  @override
+  String get filterPurchases => 'Filter purchases';
+
+  @override
+  String deletePurchaseTitle(String number) {
+    return 'Delete $number?';
+  }
+
+  @override
+  String get deletePurchaseMessage =>
+      'It will be removed from all lists and reports.';
+
+  @override
+  String get paymentUnpaid => 'Not fully paid';
+
+  @override
+  String get deletePurchase => 'Delete purchase';
+
+  @override
+  String get savePurchase => 'Save purchase';
+
+  @override
+  String get selectSupplier => 'Select supplier';
+
+  @override
+  String get selectSupplierError => 'Select a supplier or add a new one';
+
+  @override
+  String get newSupplier => 'New supplier';
+
+  @override
+  String get searchSuppliers => 'Search suppliers';
+
+  @override
+  String get pickExistingSupplier => 'Pick an existing supplier instead';
+
+  @override
+  String get useThisSupplier => 'Use this supplier';
+
+  @override
+  String get selectRawMaterial => 'Select raw material';
+
+  @override
+  String get selectRawMaterialError => 'Select a raw material';
+
+  @override
+  String get purchaseDate => 'Purchase date';
+
+  @override
+  String get paymentMade => 'Payment made now';
+
+  @override
+  String get purchaseNotesHint => 'e.g. Bill no. 245';
+
+  @override
+  String get discardPurchaseTitle => 'Discard this purchase?';
+
+  @override
+  String get noPurchasePaymentsYet => 'No payment made yet';
+
+  @override
+  String get monthPurchases => 'Month purchases';
+
+  @override
+  String get supplierDue => 'Supplier due';
+
+  @override
+  String get purchasesColumn => 'Purchases';
+
+  @override
+  String get supplierColumn => 'Supplier';
+
+  @override
+  String get reportSupplierDues => 'Supplier dues';
+
+  @override
+  String get reportSupplierDuesHint => 'Suppliers you still have to pay';
+
+  @override
+  String get suppliersWithDue => 'Suppliers with dues';
+
+  @override
+  String get purchasePrefix => 'Purchase prefix';
+
+  @override
+  String get purchasePrefixHint =>
+      'Used for new purchase numbers, e.g. PUR-0001';
 }

@@ -8,6 +8,10 @@ import Attendance from '#models/attendance'
 import Expense from '#models/expense'
 import Sale from '#models/sale'
 import SaleService from '#services/sale_service'
+import Supplier from '#models/supplier'
+import RawMaterial from '#models/raw_material'
+import Purchase from '#models/purchase'
+import PurchaseService from '#services/purchase_service'
 import { now, today } from '#helpers/dates'
 
 /**
@@ -191,16 +195,77 @@ export default class extends BaseSeeder {
       }
     }
 
+    // Suppliers, raw materials and purchases over the last 60 days
+    // The migration adds Fly Ash, Cement and Stone Dust; give them prices and add Sand
+    const prices: Record<string, string> = {
+      'Fly Ash': '900.00',
+      'Cement': '380.00',
+      'Stone Dust': '1100.00',
+    }
+    for (const material of await RawMaterial.all()) {
+      if (prices[material.name]) {
+        material.defaultPrice = prices[material.name]
+        await material.save()
+      }
+    }
+    await RawMaterial.create({ name: 'Sand', defaultPrice: '1500.00', isActive: true })
+    const materials = await RawMaterial.all()
+    const suppliers = await Supplier.createMany(
+      [
+        ['Bandel Power Ash Supply', 'Bandel'],
+        ['Maa Tara Cement Agency', 'Barasat'],
+        ['Ganga Stone Crusher', 'Habra'],
+        ['Roy Sand Supplier', 'Bongaon'],
+        ['Sheikh Building Materials', 'Basirhat'],
+      ].map(([name, place], index) => ({
+        name,
+        phone: `97${String(40000000 + index * 15485).padStart(8, '0')}`,
+        address: `${place}, West Bengal`,
+        isActive: true,
+        createdBy: userId,
+      }))
+    )
+    for (let i = 0; i < 25; i++) {
+      const purchaseDate = days(this.int(0, 60))
+      const material = this.pick(materials)
+      const id = await PurchaseService.create(
+        {
+          supplier_id: this.pick(suppliers).id,
+          purchase_date: purchaseDate,
+          items: [
+            {
+              raw_material_id: material.id,
+              quantity: material.name === 'Cement' ? this.int(5, 20) * 10 : this.int(2, 12),
+            },
+          ],
+          transport_charge: this.random() < 0.6 ? this.pick([1000, 1500, 2500]) : 0,
+        },
+        userId
+      )
+      const purchase = await Purchase.findOrFail(id)
+      const roll = this.random()
+      const amount =
+        roll < 0.5
+          ? Number(purchase.total)
+          : roll < 0.8
+            ? Math.floor(Number(purchase.total) * 0.5)
+            : 0
+      if (amount > 0) {
+        await PurchaseService.addPayment(
+          purchase,
+          { amount, payment_date: purchaseDate, method: this.pick(['cash', 'upi', 'bank']) },
+          userId
+        )
+      }
+    }
+
     // Expenses
     const notes: Record<string, string[]> = {
       'Labour Tiffin': ['Tiffin for labours', 'Tea and snacks'],
       'Machine Repair': ['Mixer belt changed', 'Press machine repair', 'Welding work'],
       'Diesel': ['Diesel for generator', 'Diesel for tractor'],
-      'Fly Ash': ['Fly ash from power plant'],
-      'Cement': ['Cement bags'],
-      'Stone Dust': ['Stone dust truck'],
       'Electricity Bill': ['Monthly electricity bill'],
-      'Transport': ['Truck hire for delivery', 'Fly ash transport'],
+      'Transport': ['Truck hire for delivery', 'Tractor hire'],
       'Others': ['Office supplies', 'Miscellaneous'],
     }
     for (let i = 0; i < 50; i++) {
@@ -214,6 +279,8 @@ export default class extends BaseSeeder {
       })
     }
 
-    console.log('Sample data created: 5 products, 30 customers, 80 sales, 12 labours, 50 expenses')
+    console.log(
+      'Sample data created: 5 products, 30 customers, 80 sales, 12 labours, 5 suppliers, 25 purchases, 50 expenses'
+    )
   }
 }

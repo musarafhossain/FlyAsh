@@ -407,6 +407,8 @@ States: default, pressed, focused (ring), disabled (38% opacity), loading (spinn
 ## 10. Information Architecture and Screens (v1)
 
 > Matches the v1 scope in **01-PRD**. Detailed screen-to-screen flows are in **03-AppFlow**.
+>
+**Purchases:** Purchases (list with Total · Paid · Due chips, form, detail with payments), Suppliers and Raw materials screens follow the Sales screen patterns ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §7).
 
 ### 10.1 Navigation map
 

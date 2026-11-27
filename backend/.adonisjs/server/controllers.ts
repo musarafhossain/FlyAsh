@@ -11,8 +11,11 @@ export const controllers = {
   Labours: () => import('#controllers/labours_controller'),
   PasswordReset: () => import('#controllers/password_reset_controller'),
   Products: () => import('#controllers/products_controller'),
+  Purchases: () => import('#controllers/purchases_controller'),
+  RawMaterials: () => import('#controllers/raw_materials_controller'),
   Reports: () => import('#controllers/reports_controller'),
   Sales: () => import('#controllers/sales_controller'),
   Settings: () => import('#controllers/settings_controller'),
+  Suppliers: () => import('#controllers/suppliers_controller'),
   Users: () => import('#controllers/users_controller'),
 }

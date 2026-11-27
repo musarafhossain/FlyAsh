@@ -295,6 +295,8 @@ Dropped by migration 0020. An expense's category is now plain text on the expens
 
 **Unique:** `(platform, build_number)`. The latest = highest active `build_number` for the platform.
 
+> **Purchases (migration 0032):** tables `suppliers`, `raw_materials`, `purchases`, `purchase_items`, `purchase_payments` and `factory_settings.purchase_prefix / last_purchase_no`, see [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §2.
+
 ---
 
 ## 4. Key Calculations (server)
@@ -319,6 +321,8 @@ sales        = Σ sales.total (with tax)   WHERE type='instant' AND status='deli
 expenses     = Σ expenses.amount WHERE expense_date BETWEEN from AND to
 net_profit   = sales − expenses
 ```
+
+> `net_profit = sales − purchases − expenses`; purchases count in full on the purchase date, deleted ones do not count ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §4.3).
 
 ### 4.3 Customer due
 
@@ -509,6 +513,8 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
   "recent_sales": [ /* 5 × SaleListItem */ ] }
 ```
 
+> Also `month_purchases` and `supplier_due` ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.2).
+
 ### 5.9 Reports
 
 | Endpoint | `data` |
@@ -518,6 +524,8 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | `GET /reports/expenses?from&to` | `{ total, by_category: [{ name, amount, percent }] }` |
 | `GET /reports/net-profit?from&to` | `{ sales, expenses, net_profit, monthly: [{ month, sales, expenses, net_profit }] }` (sales with tax; instant sales on the sale date, bookings on each delivery's date) |
 | `GET /reports/collections?from&to` | `{ total, by_method: [{ method, amount }], daily: [{ date, amount }] }` |
+
+> Net profit has `purchases` in the totals and monthly rows; `GET /reports/supplier-dues` lists suppliers with a due ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.1).
 
 ### 5.10 Settings, app version
 

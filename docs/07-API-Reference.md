@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | Complete REST API reference (every endpoint, payload and response case) |
-| **Version** | 1.8 (labours and attendance are non-financial; no wage fields, wage endpoints or wage payments; UUID ids; products without unit / cost; sales tax; optional customer phone; free-text expense category) |
+| **Version** | 1.9 (suppliers, raw materials and purchases with partial payments; purchases in net profit and dashboard; labours and attendance are non-financial; no wage fields, wage endpoints or wage payments; UUID ids; products without unit / cost; sales tax; optional customer phone; free-text expense category) |
 | **Date** | 2026-11-15 |
 | **Source** | Every response below was captured from the running API (`backend/`); long lists are shortened to 2 items |
 | **Related docs** | 02-TRD §4 (API standards) · 05-Backend-Schema (tables, calculations) |
@@ -309,6 +309,8 @@ X-Business-Timezone: Asia/Kolkata
 | 67 | `PUT` | [`/settings/factory`](#put-settingsfactory) | 🔒 | Edit factory profile |
 
 **67 endpoints.** 🔒 = needs a Bearer token · 🌐 = public
+
+> Supplier, raw material and purchase endpoints (`/suppliers`, `/raw-materials`, `/purchases`, `/purchases/:id/payments`, `/suppliers/:id/purchases`, `/reports/supplier-dues`) are documented in [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §5.
 
 ---
 
@@ -4640,6 +4642,8 @@ A plain list of names for the suggestion chips in the expense form: categories u
 ---
 
 ## 13. Dashboard & reports
+
+> Net profit subtracts purchases (`purchases` in totals and monthly rows); the dashboard has `month_purchases` and `supplier_due` ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6).
 
 Sales count on the **delivered date**; collections on the **payment date**. `from`/`to` default to the 1st of the current month → today. **Net profit** = sales with tax − expenses (no wages since API v1.8). The app shows only the net profit report; the other report endpoints stay for API use.
 

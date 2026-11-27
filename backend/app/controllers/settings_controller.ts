@@ -10,7 +10,8 @@ export default class SettingsController {
   }
 
   /**
-   * PUT /settings/factory: the invoice prefix applies to new sales only.
+   * PUT /settings/factory: the invoice and purchase prefixes apply to new
+   * sales and purchases only.
    */
   async updateFactory({ auth, request, response }: HttpContext) {
     const data = await request.validateUsing(factorySettingsValidator)
@@ -25,6 +26,7 @@ export default class SettingsController {
       // Optional; an empty value clears it.
       gstNumber: data.gst_number || null,
       invoicePrefix: data.invoice_prefix ?? settings.invoicePrefix,
+      purchasePrefix: data.purchase_prefix ?? settings.purchasePrefix,
       updatedBy: auth.getUserOrFail().id,
     })
     await settings.save()

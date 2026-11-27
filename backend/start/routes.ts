@@ -16,6 +16,9 @@ const UsersController = () => import('#controllers/users_controller')
 const ProductsController = () => import('#controllers/products_controller')
 const CustomersController = () => import('#controllers/customers_controller')
 const SalesController = () => import('#controllers/sales_controller')
+const SuppliersController = () => import('#controllers/suppliers_controller')
+const RawMaterialsController = () => import('#controllers/raw_materials_controller')
+const PurchasesController = () => import('#controllers/purchases_controller')
 const LaboursController = () => import('#controllers/labours_controller')
 const AttendanceController = () => import('#controllers/attendance_controller')
 const ExpensesController = () => import('#controllers/expenses_controller')
@@ -108,6 +111,34 @@ router
           .delete('sales/:id/payments/:paymentId', [SalesController, 'deletePayment'])
           .where('paymentId', router.matchers.uuid())
 
+        // Suppliers
+        router.get('suppliers', [SuppliersController, 'index'])
+        router.post('suppliers', [SuppliersController, 'store'])
+        router.get('suppliers/:id', [SuppliersController, 'show'])
+        router.put('suppliers/:id', [SuppliersController, 'update'])
+        router.patch('suppliers/:id/status', [SuppliersController, 'status'])
+        router.delete('suppliers/:id', [SuppliersController, 'destroy'])
+        router.get('suppliers/:id/purchases', [PurchasesController, 'bySupplier'])
+
+        // Raw materials
+        router.get('raw-materials', [RawMaterialsController, 'index'])
+        router.post('raw-materials', [RawMaterialsController, 'store'])
+        router.get('raw-materials/:id', [RawMaterialsController, 'show'])
+        router.put('raw-materials/:id', [RawMaterialsController, 'update'])
+        router.patch('raw-materials/:id/status', [RawMaterialsController, 'status'])
+        router.delete('raw-materials/:id', [RawMaterialsController, 'destroy'])
+
+        // Purchases (raw materials bought from suppliers)
+        router.get('purchases', [PurchasesController, 'index'])
+        router.post('purchases', [PurchasesController, 'store'])
+        router.get('purchases/:id', [PurchasesController, 'show'])
+        router.put('purchases/:id', [PurchasesController, 'update'])
+        router.delete('purchases/:id', [PurchasesController, 'destroy'])
+        router.post('purchases/:id/payments', [PurchasesController, 'addPayment'])
+        router
+          .delete('purchases/:id/payments/:paymentId', [PurchasesController, 'deletePayment'])
+          .where('paymentId', router.matchers.uuid())
+
         // Labours
         router.get('labours', [LaboursController, 'index'])
         router.post('labours', [LaboursController, 'store'])
@@ -132,6 +163,7 @@ router
         router.get('dashboard', [ReportsController, 'dashboard'])
         router.get('reports/sales', [ReportsController, 'sales'])
         router.get('reports/dues', [ReportsController, 'dues'])
+        router.get('reports/supplier-dues', [ReportsController, 'supplierDues'])
         router.get('reports/expenses', [ReportsController, 'expenses'])
         router.get('reports/net-profit', [ReportsController, 'netProfit'])
         router.get('reports/collections', [ReportsController, 'collections'])

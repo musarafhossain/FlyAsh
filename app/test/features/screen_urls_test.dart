@@ -128,7 +128,17 @@ void main() {
           of: find.byType(Drawer),
           matching: find.text(item.label),
         );
-        await tester.ensureVisible(entry);
+        // The drawer scrolls; items further down are built on demand.
+        await tester.scrollUntilVisible(
+          entry,
+          100,
+          scrollable: find
+              .descendant(
+                of: find.byType(Drawer),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(entry);
       }

@@ -43,6 +43,17 @@ export async function salesRevenue(from: string, to: string) {
   }
 }
 
+/** Raw material purchases (not deleted) in [from, to], in paise, by purchase date. */
+export async function purchasesTotal(from: string, to: string) {
+  const row = await db
+    .from('purchases')
+    .whereNull('deleted_at')
+    .whereBetween('purchase_date', [from, to])
+    .sum('total as total')
+    .first()
+  return toPaise(row?.total)
+}
+
 /** A DATE column as 'YYYY-MM-DD' (drivers may return a Date). */
 function dateKey(value: unknown) {
   if (value instanceof Date) return DateTime.fromJSDate(value).toISODate()!
@@ -182,7 +193,44 @@ export default class ReportService {
     }
   }
 
-  /** Net profit = sales − expenses, with a monthly series. */
+  /**
+   * Suppliers the factory still owes (purchase dues), highest first.
+   * Deleted purchases do not count.
+   */
+  static async supplierDues(page: number, limit: number) {
+    const rows = await db
+      .from('purchases')
+      .join('suppliers', 'suppliers.id', 'purchases.supplier_id')
+      .whereNull('purchases.deleted_at')
+      .where('purchases.due_amount', '>', 0)
+      .groupBy('suppliers.id', 'suppliers.name', 'suppliers.phone')
+      .select('suppliers.id as supplier_id', 'suppliers.name', 'suppliers.phone')
+      .sum('purchases.due_amount as total_due')
+      .min('purchases.purchase_date as oldest_due_date')
+      .count('purchases.id as purchases_count')
+      .orderBy('total_due', 'desc')
+
+    const grandTotal = rows.reduce((sum, row) => sum + toPaise(row.total_due), 0)
+    const items = rows.slice((page - 1) * limit, page * limit).map((row) => ({
+      supplier_id: row.supplier_id,
+      name: row.name,
+      phone: row.phone,
+      total_due: money(row.total_due),
+      oldest_due_date: dateKey(row.oldest_due_date),
+      purchases_count: Number(row.purchases_count),
+    }))
+
+    return {
+      items,
+      page,
+      limit,
+      total: rows.length,
+      last_page: Math.max(1, Math.ceil(rows.length / limit)),
+      grand_total: fromPaise(grandTotal),
+    }
+  }
+
+  /** Net profit = sales − purchases − expenses, with a monthly series. */
   static async netProfit(from: string, to: string) {
     const total = await this.netProfitFor(from, to)
 
@@ -230,10 +278,12 @@ export default class ReportService {
 
   /**
    * Net profit = sales (with tax; instant sales on the sale date, bookings
-   * on each delivery's date) − expenses.
+   * on each delivery's date) − purchases (full total on the purchase date,
+   * paid or not) − expenses.
    */
   private static async netProfitFor(from: string, to: string) {
     const sales = await salesRevenue(from, to)
+    const purchasesPaise = await purchasesTotal(from, to)
     const expenses = await db
       .from('expenses')
       .whereBetween('expense_date', [from, to])
@@ -243,8 +293,9 @@ export default class ReportService {
     const expenseTotal = toPaise(expenses?.total)
     return {
       sales: fromPaise(salesTotal),
+      purchases: fromPaise(purchasesPaise),
       expenses: fromPaise(expenseTotal),
-      net_profit: fromPaise(salesTotal - expenseTotal),
+      net_profit: fromPaise(salesTotal - purchasesPaise - expenseTotal),
     }
   }
 }

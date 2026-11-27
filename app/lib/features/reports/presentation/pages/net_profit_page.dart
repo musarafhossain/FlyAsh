@@ -31,8 +31,8 @@ import '../report_views.dart';
 import '../widgets/report_view.dart';
 
 /// Reports = net profit (03-AppFlow §9): period chips → Sales (with tax) ·
-/// Expenses · Net profit → net profit by month (chart and a
-/// card per month). Export (next to the dates) → PDF / Excel.
+/// Purchases · Expenses · Net profit → by month (a chart of net profit or
+/// purchases, and a card per month). Export (next to the dates) → PDF / Excel.
 ///
 /// While loading, the same cards show with pulsing placeholders instead of
 /// the numbers, so nothing moves when the data arrives.
@@ -46,6 +46,9 @@ class NetProfitPage extends ConsumerStatefulWidget {
 class _NetProfitPageState extends ConsumerState<NetProfitPage> {
   ReportPeriod _period = ReportPeriod.thisMonth;
   DateRange _custom = const DateRange();
+
+  /// The chart shows net profit, or purchases, by month.
+  bool _chartPurchases = false;
 
   NetProfitReport? _data;
   Object? _error;
@@ -131,7 +134,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
 
   @override
   Widget build(BuildContext context) {
-    // A new sale or expense anywhere reloads the report.
+    // A new sale, purchase or expense anywhere reloads the report.
     ref.onDataChanged({DataTag.reports}, () => unawaited(_load()));
     final l = context.l10n;
     final t = context.tokens;
@@ -225,6 +228,13 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                   loading: loading,
                 ),
                 KpiChip(
+                  icon: Icons.shopping_cart_outlined,
+                  label: l.purchases,
+                  value: Fmt.money(data?.purchases),
+                  tint: KpiTint.rose,
+                  loading: loading,
+                ),
+                KpiChip(
                   icon: Icons.receipt_long_outlined,
                   label: l.reportExpenses,
                   value: Fmt.money(data?.expenses),
@@ -242,6 +252,26 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
               ],
             ),
             SectionHeader(l.byMonth),
+            Wrap(
+              key: const Key('chartSeries'),
+              spacing: Space.s2,
+              children: [
+                for (final (purchases, label) in [
+                  (false, l.netProfit),
+                  (true, l.purchases),
+                ])
+                  CompactChoiceChip(
+                    key: Key(
+                      purchases ? 'chartSeries-purchases' : 'chartSeries-net',
+                    ),
+                    label: label,
+                    selected: _chartPurchases == purchases,
+                    onSelected: (_) =>
+                        setState(() => _chartPurchases = purchases),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Space.s2),
             AppCard(
               key: const Key('reportChart'),
               child: loading
@@ -250,13 +280,16 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                   ? _Empty(l.noReportData)
                   : ReportBarChart(
                       chart: ReportChart(
-                        title: l.byMonth,
+                        title: _chartPurchases ? l.purchases : l.netProfit,
                         kind: ReportChartKind.bars,
                         points: [
                           for (final m in data.monthly)
                             (
                               Fmt.month(m.month),
-                              double.tryParse(m.netProfit) ?? 0,
+                              double.tryParse(
+                                    _chartPurchases ? m.purchases : m.netProfit,
+                                  ) ??
+                                  0,
                             ),
                         ],
                         valueText: (v) => Fmt.money(v.toStringAsFixed(2)),
@@ -284,7 +317,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
   }
 }
 
-/// One month: name and net profit, then Sales · Expenses.
+/// One month: name and net profit, then Sales · Purchases · Expenses.
 /// [month] null = loading (same card, placeholders for the text).
 class _MonthCard extends StatelessWidget {
   const _MonthCard({required this.month});
@@ -370,6 +403,8 @@ class _MonthCard extends StatelessWidget {
           Row(
             children: [
               figure(l.salesWithTax, m?.sales),
+              const SizedBox(width: Space.s3),
+              figure(l.purchases, m?.purchases),
               const SizedBox(width: Space.s3),
               figure(l.reportExpenses, m?.expenses),
             ],

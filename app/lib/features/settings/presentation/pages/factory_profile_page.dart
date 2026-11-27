@@ -54,6 +54,9 @@ class _FactoryFormState extends ConsumerState<_FactoryForm> with FormSubmit {
   late final _prefix = TextEditingController(
     text: widget.initial.invoicePrefix,
   );
+  late final _purchasePrefix = TextEditingController(
+    text: widget.initial.purchasePrefix,
+  );
 
   static final _prefixPattern = RegExp(r'^[A-Z0-9-]{1,10}$');
 
@@ -64,7 +67,16 @@ class _FactoryFormState extends ConsumerState<_FactoryForm> with FormSubmit {
 
   @override
   void dispose() {
-    for (final c in [_name, _owner, _phone, _email, _address, _gst, _prefix]) {
+    for (final c in [
+      _name,
+      _owner,
+      _phone,
+      _email,
+      _address,
+      _gst,
+      _prefix,
+      _purchasePrefix,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -84,6 +96,7 @@ class _FactoryFormState extends ConsumerState<_FactoryForm> with FormSubmit {
               address: textOrNull(_address),
               gstNumber: textOrNull(_gst)?.toUpperCase(),
               invoicePrefix: _prefix.text.trim().toUpperCase(),
+              purchasePrefix: _purchasePrefix.text.trim().toUpperCase(),
             ),
           );
       message = msg;
@@ -186,6 +199,7 @@ class _FactoryFormState extends ConsumerState<_FactoryForm> with FormSubmit {
           ),
           const SizedBox(height: Space.s3),
           TextFormField(
+            key: const Key('invoicePrefix'),
             controller: _prefix,
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [
@@ -202,6 +216,26 @@ class _FactoryFormState extends ConsumerState<_FactoryForm> with FormSubmit {
               Icons.tag,
               'invoice_prefix',
             ).copyWith(helperText: l.invoicePrefixHint, helperMaxLines: 2),
+          ),
+          const SizedBox(height: Space.s3),
+          TextFormField(
+            key: const Key('purchasePrefix'),
+            controller: _purchasePrefix,
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(10),
+              _UpperCase(),
+            ],
+            validator: (value) =>
+                v.required(value) ??
+                (_prefixPattern.hasMatch(value!.trim())
+                    ? null
+                    : l.invoicePrefixRule),
+            decoration: deco(
+              l.purchasePrefix,
+              Icons.tag,
+              'purchase_prefix',
+            ).copyWith(helperText: l.purchasePrefixHint, helperMaxLines: 2),
           ),
           const SizedBox(height: Space.s5),
           if (error != null) ...[

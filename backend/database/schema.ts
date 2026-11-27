@@ -117,7 +117,7 @@ export class ExpenseSchema extends BaseModel {
 }
 
 export class FactorySettingSchema extends BaseModel {
-  static $columns = ['address', 'createdAt', 'email', 'factoryName', 'gstNumber', 'id', 'invoicePrefix', 'lastInvoiceNo', 'ownerName', 'phone', 'updatedAt', 'updatedBy'] as const
+  static $columns = ['address', 'createdAt', 'email', 'factoryName', 'gstNumber', 'id', 'invoicePrefix', 'lastInvoiceNo', 'lastPurchaseNo', 'ownerName', 'phone', 'purchasePrefix', 'updatedAt', 'updatedBy'] as const
   $columns = FactorySettingSchema.$columns
   @column()
   declare address: string | null
@@ -136,9 +136,13 @@ export class FactorySettingSchema extends BaseModel {
   @column()
   declare lastInvoiceNo: number
   @column()
+  declare lastPurchaseNo: number
+  @column()
   declare ownerName: string | null
   @column()
   declare phone: string | null
+  @column()
+  declare purchasePrefix: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
   @column()
@@ -208,6 +212,110 @@ export class ProductSchema extends BaseModel {
   declare name: string
   @column()
   declare notes: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class PurchaseSchema extends BaseModel {
+  static $columns = ['createdAt', 'createdBy', 'deletedAt', 'discount', 'dueAmount', 'id', 'notes', 'paidAmount', 'paymentStatus', 'purchaseDate', 'purchaseNo', 'subtotal', 'supplierId', 'taxAmount', 'taxPercent', 'total', 'transportCharge', 'updatedAt'] as const
+  $columns = PurchaseSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ serializeAs: null })
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare discount: string
+  @column()
+  declare dueAmount: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare paidAmount: string
+  @column()
+  declare paymentStatus: string
+  @column()
+  declare purchaseDate: string
+  @column()
+  declare purchaseNo: string
+  @column()
+  declare subtotal: string
+  @column()
+  declare supplierId: string
+  @column()
+  declare taxAmount: string
+  @column()
+  declare taxPercent: string
+  @column()
+  declare total: string
+  @column()
+  declare transportCharge: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class PurchaseItemSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'lineTotal', 'purchaseId', 'quantity', 'rawMaterialId', 'rawMaterialName', 'unitPrice', 'updatedAt'] as const
+  $columns = PurchaseItemSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare lineTotal: string
+  @column()
+  declare purchaseId: string
+  @column()
+  declare quantity: string
+  @column()
+  declare rawMaterialId: string
+  @column()
+  declare rawMaterialName: string
+  @column()
+  declare unitPrice: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class PurchasePaymentSchema extends BaseModel {
+  static $columns = ['amount', 'createdAt', 'createdBy', 'id', 'method', 'note', 'paymentDate', 'purchaseId', 'updatedAt'] as const
+  $columns = PurchasePaymentSchema.$columns
+  @column()
+  declare amount: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ serializeAs: null })
+  declare createdBy: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare method: string
+  @column()
+  declare note: string | null
+  @column()
+  declare paymentDate: string
+  @column()
+  declare purchaseId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class RawMaterialSchema extends BaseModel {
+  static $columns = ['createdAt', 'defaultPrice', 'id', 'isActive', 'name', 'updatedAt'] as const
+  $columns = RawMaterialSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare defaultPrice: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare isActive: boolean
+  @column()
+  declare name: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }
@@ -345,6 +453,29 @@ export class SalePaymentSchema extends BaseModel {
   declare paymentDate: string
   @column()
   declare saleId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class SupplierSchema extends BaseModel {
+  static $columns = ['address', 'createdAt', 'createdBy', 'id', 'isActive', 'name', 'notes', 'phone', 'updatedAt'] as const
+  $columns = SupplierSchema.$columns
+  @column()
+  declare address: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ serializeAs: null })
+  declare createdBy: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare isActive: boolean
+  @column()
+  declare name: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare phone: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 }

@@ -25,6 +25,13 @@ import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_form_page.dart';
 import '../../features/products/presentation/pages/products_list_page.dart';
 import '../../features/profile/presentation/pages/change_password_page.dart';
+import '../../features/purchases/presentation/pages/purchase_detail_page.dart';
+import '../../features/purchases/presentation/pages/purchase_form_page.dart';
+import '../../features/purchases/presentation/pages/purchases_list_page.dart';
+import '../../features/raw_materials/domain/raw_material.dart';
+import '../../features/raw_materials/presentation/pages/raw_material_detail_page.dart';
+import '../../features/raw_materials/presentation/pages/raw_material_form_page.dart';
+import '../../features/raw_materials/presentation/pages/raw_materials_list_page.dart';
 import '../../features/profile/presentation/pages/profile_edit_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/sales/presentation/pages/sale_detail_page.dart';
@@ -35,6 +42,10 @@ import '../../features/settings/presentation/pages/appearance_page.dart';
 import '../../features/settings/presentation/pages/factory_profile_page.dart';
 import '../../features/settings/presentation/pages/language_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/suppliers/domain/supplier.dart';
+import '../../features/suppliers/presentation/pages/supplier_detail_page.dart';
+import '../../features/suppliers/presentation/pages/supplier_form_page.dart';
+import '../../features/suppliers/presentation/pages/suppliers_list_page.dart';
 import '../../features/attendance/presentation/pages/attendance_page.dart';
 import '../../features/auth/domain/app_user.dart';
 import '../../features/customers/domain/customer.dart';
@@ -397,6 +408,87 @@ List<RouteBase> sectionRoutes(NavItem item) => switch (item.path) {
               path: 'edit',
               builder: (_, state) =>
                   ExpenseFormPage(expenseId: _idParam(state, 'id')),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+  '/purchases' => [
+    GoRoute(
+      path: '/purchases',
+      builder: (_, state) =>
+          PurchasesListPage(initialStatus: state.uri.queryParameters['status']),
+      routes: [
+        // Before ':id' so "new" is not read as a purchase id.
+        GoRoute(
+          path: 'new',
+          builder: (_, state) => PurchaseFormPage(
+            supplierId: _idOrNull(state.uri.queryParameters['supplier']),
+          ),
+        ),
+        GoRoute(
+          path: ':id',
+          redirect: (_, state) =>
+              _idParam(state, 'id') == null ? '/purchases' : null,
+          builder: (_, state) =>
+              PurchaseDetailPage(purchaseId: _idParam(state, 'id')!),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) =>
+                  PurchaseFormPage(purchaseId: _idParam(state, 'id')),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+  '/suppliers' => [
+    GoRoute(
+      path: '/suppliers',
+      builder: (_, state) =>
+          SuppliersListPage(initialFilter: state.uri.queryParameters['filter']),
+      routes: [
+        GoRoute(path: 'new', builder: (_, _) => const SupplierFormPage()),
+        GoRoute(
+          path: ':id',
+          redirect: (_, state) =>
+              _idParam(state, 'id') == null ? '/suppliers' : null,
+          builder: (_, state) => SupplierDetailPage(
+            supplierId: _idParam(state, 'id')!,
+            initial: _extra<Supplier>(state),
+          ),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) =>
+                  SupplierFormPage(supplierId: _idParam(state, 'id')),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+  '/raw-materials' => [
+    GoRoute(
+      path: '/raw-materials',
+      builder: (_, _) => const RawMaterialsListPage(),
+      routes: [
+        GoRoute(path: 'new', builder: (_, _) => const RawMaterialFormPage()),
+        GoRoute(
+          path: ':id',
+          redirect: (_, state) =>
+              _idParam(state, 'id') == null ? '/raw-materials' : null,
+          builder: (_, state) => RawMaterialDetailPage(
+            rawMaterialId: _idParam(state, 'id')!,
+            initial: _extra<RawMaterial>(state),
+          ),
+          routes: [
+            GoRoute(
+              path: 'edit',
+              builder: (_, state) =>
+                  RawMaterialFormPage(rawMaterialId: _idParam(state, 'id')),
             ),
           ],
         ),

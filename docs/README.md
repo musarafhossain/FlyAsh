@@ -14,8 +14,9 @@ It runs on **Android, Web and Windows**, built with **Flutter + AdonisJS + Maria
 | 07 | [API Reference](07-API-Reference.md) | Every endpoint with payloads and real responses for success and error cases |
 | 08 | [Flutter Plan](08-Flutter-Plan.md) | The app build steps F0–F19, one small step at a time |
 | 09 | [Deployment](09-Deployment.md) | How the VPS is set up and how to deploy an update |
+| 10 | [Raw Material Purchases](10-Raw-Material-Purchases-Plan.md) | Suppliers, raw materials, purchases with partial later payments, purchases in net profit |
 
-**Read order for a new developer:** 01 → 02 → 05 → 03 → 04 → 06. Keep 07 open while building the app.
+**Read order for a new developer:** 01 → 02 → 05 → 03 → 04 → 06. Keep 07 open while building the app. 10 is a plan for a later section (not built yet).
 
 **Key decisions**
 - Multiple users, all equal (no roles). No sign-up: the first user is created on the server.

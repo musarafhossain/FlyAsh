@@ -87,12 +87,34 @@ Future<PaymentInput?> showAddPaymentSheet(
   BuildContext context, {
   required Sale sale,
   required String today,
-}) => _sheet(context, _AddPaymentSheet(sale: sale, today: today));
+}) => showPaymentSheet(
+  context,
+  dueAmount: sale.summary.dueAmount,
+  minDate: sale.summary.saleDate,
+  today: today,
+);
+
+/// The same payment sheet for any record with a due (sales, purchases):
+/// [dueAmount] is prefilled and the most allowed, [minDate] the first date.
+Future<PaymentInput?> showPaymentSheet(
+  BuildContext context, {
+  required String dueAmount,
+  required String minDate,
+  required String today,
+}) => _sheet(
+  context,
+  _AddPaymentSheet(dueAmount: dueAmount, minDate: minDate, today: today),
+);
 
 class _AddPaymentSheet extends StatefulWidget {
-  const _AddPaymentSheet({required this.sale, required this.today});
+  const _AddPaymentSheet({
+    required this.dueAmount,
+    required this.minDate,
+    required this.today,
+  });
 
-  final Sale sale;
+  final String dueAmount;
+  final String minDate;
   final String today;
 
   @override
@@ -102,8 +124,7 @@ class _AddPaymentSheet extends StatefulWidget {
 class _AddPaymentSheetState extends State<_AddPaymentSheet> {
   final _form = GlobalKey<FormState>();
   late final _amount = TextEditingController(
-    text: (Decimal.tryParse(widget.sale.summary.dueAmount) ?? Decimal.zero)
-        .toString(),
+    text: (Decimal.tryParse(widget.dueAmount) ?? Decimal.zero).toString(),
   );
   final _note = TextEditingController();
   late String _date = widget.today;
@@ -121,8 +142,8 @@ class _AddPaymentSheetState extends State<_AddPaymentSheet> {
     final l = context.l10n;
     final t = context.tokens;
     final v = Validators.of(context);
-    final due = Decimal.tryParse(widget.sale.summary.dueAmount) ?? Decimal.zero;
-    final saleDate = widget.sale.summary.saleDate;
+    final due = Decimal.tryParse(widget.dueAmount) ?? Decimal.zero;
+    final saleDate = widget.minDate;
 
     return Form(
       key: _form,
@@ -134,7 +155,7 @@ class _AddPaymentSheetState extends State<_AddPaymentSheet> {
             style: AppTypography.h3.copyWith(color: t.textPrimary),
           ),
           Text(
-            l.dueAmount(Fmt.money(widget.sale.summary.dueAmount)),
+            l.dueAmount(Fmt.money(widget.dueAmount)),
             style: AppTypography.body.copyWith(color: t.error),
           ),
           const SizedBox(height: Space.s4),

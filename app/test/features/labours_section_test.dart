@@ -26,7 +26,7 @@ String currentPath() =>
 void main() {
   test('Wages is not a section', () {
     expect(kNavItems.map((i) => i.path), isNot(contains('/wages')));
-    expect(kNavItems.length, 10);
+    expect(kNavItems.length, 13);
   });
 
   testWidgets('Labours shows the labour list only, without tabs', (

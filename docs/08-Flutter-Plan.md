@@ -42,6 +42,7 @@ The app is built **one small step at a time**. Each step ends with a working app
 | **F17** ✅ | **Receipt PDF** | Sale receipt with the logo: share (WhatsApp), print, save | F11 |
 | **F18** ✅ | **App update** | Version check, optional/forced update for Android, Windows, Web | F6 |
 | **F19** ✅ | **Polish & release builds** | Accessibility pass, performance, APK (Windows installer dropped for now: APK only) | all |
+| **F20** ✅ | **Raw material purchases** | Purchases (list, form, detail + payments), Suppliers, Raw materials, Reports 4th card, dashboard cards ([10-Raw-Material-Purchases-Plan](10-Raw-Material-Purchases-Plan.md) §7) | 18 |
 
 ---
 

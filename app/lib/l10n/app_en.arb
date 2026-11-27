@@ -616,7 +616,7 @@
   "reportExpenses": "Expenses",
   "reportExpensesHint": "Spending by category",
   "reportNetProfit": "Net profit",
-  "reportNetProfitHint": "Sales − expenses",
+  "reportNetProfitHint": "Sales − purchases − expenses",
   "reportCollections": "Collections",
   "reportCollectionsHint": "Money received, by method and day",
   "presetThisYear": "This year",
@@ -794,5 +794,127 @@
   },
   "enterSomeQuantity": "Enter a quantity for at least one item",
   "deliverAllRemaining": "Deliver all remaining",
-  "saveDelivery": "Save delivery"
+  "saveDelivery": "Save delivery",
+  "navPurchases": "Purchases",
+  "navSuppliers": "Suppliers",
+  "navRawMaterials": "Raw materials",
+  "supplier": "Supplier",
+  "addSupplier": "Add supplier",
+  "editSupplier": "Edit supplier",
+  "supplierCreated": "Supplier added",
+  "supplierUpdated": "Supplier updated",
+  "supplierDetails": "Supplier details",
+  "supplierNameHint": "e.g. Barua Fly Ash Suppliers",
+  "supplierPhoneHint": "Each phone number can belong to one supplier only.",
+  "openExistingSupplier": "Open that supplier",
+  "suppliersEmptyTitle": "No suppliers yet",
+  "suppliersEmptyMessage": "Add the people you buy raw materials from.",
+  "activateSupplierTitle": "Activate {name}?",
+  "@activateSupplierTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateSupplierTitle": "Deactivate {name}?",
+  "@deactivateSupplierTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSupplierTitle": "Delete {name}?",
+  "@deleteSupplierTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateSupplierMessage": "They will show in the purchase form again.",
+  "deactivateSupplierMessage": "Hidden from the purchase form. Old purchases keep them.",
+  "deleteSupplierMessage": "Only possible if they have no purchases.",
+  "addRawMaterial": "Add raw material",
+  "editRawMaterial": "Edit raw material",
+  "rawMaterialCreated": "Raw material added",
+  "rawMaterialUpdated": "Raw material updated",
+  "rawMaterialDetails": "Raw material details",
+  "rawMaterialName": "Raw material name",
+  "rawMaterialNameHint": "e.g. Fly Ash",
+  "rawMaterialsEmptyTitle": "No raw materials yet",
+  "rawMaterialsEmptyMessage": "Add what you buy, such as fly ash, cement or stone dust.",
+  "inactiveRawMaterialHint": "Hidden from the purchase form. Old purchases keep it.",
+  "activateRawMaterialTitle": "Activate {name}?",
+  "@activateRawMaterialTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateRawMaterialTitle": "Deactivate {name}?",
+  "@deactivateRawMaterialTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteRawMaterialTitle": "Delete {name}?",
+  "@deleteRawMaterialTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateRawMaterialMessage": "It will show in the purchase form again.",
+  "deactivateRawMaterialMessage": "Hidden from the purchase form. Old purchases keep it.",
+  "deleteRawMaterialMessage": "Only possible if it was never used in a purchase.",
+  "searchRawMaterials": "Search raw materials",
+  "newPurchase": "New purchase",
+  "editPurchase": "Edit purchase",
+  "purchaseDetails": "Purchase details",
+  "purchaseNo": "Purchase no.",
+  "purchasesCountLabel": "Purchases",
+  "noPurchasesYet": "No purchases yet",
+  "noPurchasesYetMessage": "Record the raw materials you buy and what you owe suppliers.",
+  "searchPurchases": "Purchase no., supplier or phone",
+  "filterPurchases": "Filter purchases",
+  "deletePurchaseTitle": "Delete {number}?",
+  "@deletePurchaseTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePurchaseMessage": "It will be removed from all lists and reports.",
+  "paymentUnpaid": "Not fully paid",
+  "deletePurchase": "Delete purchase",
+  "savePurchase": "Save purchase",
+  "selectSupplier": "Select supplier",
+  "selectSupplierError": "Select a supplier or add a new one",
+  "newSupplier": "New supplier",
+  "searchSuppliers": "Search suppliers",
+  "pickExistingSupplier": "Pick an existing supplier instead",
+  "useThisSupplier": "Use this supplier",
+  "selectRawMaterial": "Select raw material",
+  "selectRawMaterialError": "Select a raw material",
+  "purchaseDate": "Purchase date",
+  "paymentMade": "Payment made now",
+  "purchaseNotesHint": "e.g. Bill no. 245",
+  "discardPurchaseTitle": "Discard this purchase?",
+  "noPurchasePaymentsYet": "No payment made yet",
+  "monthPurchases": "Month purchases",
+  "supplierDue": "Supplier due",
+  "purchasesColumn": "Purchases",
+  "supplierColumn": "Supplier",
+  "reportSupplierDues": "Supplier dues",
+  "reportSupplierDuesHint": "Suppliers you still have to pay",
+  "suppliersWithDue": "Suppliers with dues",
+  "purchasePrefix": "Purchase prefix",
+  "purchasePrefixHint": "Used for new purchase numbers, e.g. PUR-0001"
 }

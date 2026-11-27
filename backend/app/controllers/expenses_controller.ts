@@ -13,9 +13,6 @@ type Filters = { from?: string; to?: string; category?: string; search?: string 
 export const DEFAULT_CATEGORIES = [
   'Labour Tiffin',
   'Diesel',
-  'Fly Ash',
-  'Cement',
-  'Stone Dust',
   'Machine Repair',
   'Electricity Bill',
   'Transport',

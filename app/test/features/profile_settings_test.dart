@@ -27,6 +27,7 @@ final factoryJson = <String, Object?>{
   'email': null,
   'address': 'Barasat, WB',
   'invoice_prefix': 'INV-',
+  'purchase_prefix': 'PUR-',
 };
 
 FakeRoutes settingsRoutes() {
@@ -184,7 +185,8 @@ void main() {
     final requests = await open(tester, '/settings/factory');
     expect(find.text('Maa Tara Fly Ash Bricks'), findsOneWidget);
 
-    final prefix = find.byType(TextFormField).last;
+    final prefix = find.byKey(const Key('invoicePrefix'));
+    await tester.ensureVisible(prefix);
     await tester.enterText(prefix, 'mt/26');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
@@ -201,6 +203,38 @@ void main() {
     expect(body(put)['invoice_prefix'], 'MT-26');
     expect(body(put)['email'], isNull);
     expect(find.text('Factory profile updated'), findsOneWidget);
+  });
+
+  testWidgets('factory profile: purchase prefix is checked and saved', (
+    tester,
+  ) async {
+    final requests = await open(tester, '/settings/factory');
+    final prefix = find.byKey(const Key('purchasePrefix'));
+    final save = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(prefix);
+    expect(find.text('PUR-'), findsOneWidget);
+    expect(
+      find.text('Used for new purchase numbers, e.g. PUR-0001'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(prefix, '');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(
+      requests.where((r) => r.method == 'PUT' && r.path == '/settings/factory'),
+      isEmpty,
+    );
+
+    await tester.enterText(prefix, 'mp-26');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final put = requests.lastWhere(
+      (r) => r.method == 'PUT' && r.path == '/settings/factory',
+    );
+    expect(body(put)['purchase_prefix'], 'MP-26');
   });
 
   testWidgets('factory profile: GST number is optional, checked, upper case', (

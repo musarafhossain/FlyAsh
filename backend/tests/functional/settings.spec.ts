@@ -3,6 +3,8 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import AppVersion from '#models/app_version'
 import Product from '#models/product'
 import Customer from '#models/customer'
+import RawMaterial from '#models/raw_material'
+import Supplier from '#models/supplier'
 import { API, createUser } from '#tests/helpers'
 
 test.group('Settings', (group) => {
@@ -23,9 +25,14 @@ test.group('Settings', (group) => {
       phone: '9833333333',
       address: 'Barasat',
       invoice_prefix: 'mt-',
+      purchase_prefix: 'mp-',
     })
     updated.assertBodyContains({
-      data: { factory_name: 'Maa Tara Fly Ash Bricks', invoice_prefix: 'MT-' },
+      data: {
+        factory_name: 'Maa Tara Fly Ash Bricks',
+        invoice_prefix: 'MT-',
+        purchase_prefix: 'MP-',
+      },
     })
 
     const product = await Product.create({
@@ -43,6 +50,14 @@ test.group('Settings', (group) => {
         items: [{ product_id: product.id, quantity: 1 }],
       })
     assert.match(sale.body().data.invoice_no, /^MT-\d{6}$/)
+
+    const material = await RawMaterial.create({ name: 'M', defaultPrice: '5.00', isActive: true })
+    const supplier = await Supplier.create({ name: 'S', phone: '9855555555', isActive: true })
+    const purchase = await client
+      .post(`${API}/purchases`)
+      .loginAs(user)
+      .json({ supplier_id: supplier.id, items: [{ raw_material_id: material.id, quantity: 1 }] })
+    assert.match(purchase.body().data.purchase_no, /^MP-\d{6}$/)
   })
 
   test('factory profile: optional GST number (checked, upper case, clearable)', async ({

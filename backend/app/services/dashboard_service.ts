@@ -2,7 +2,7 @@ import db from '@adonisjs/lucid/services/db'
 import Sale from '#models/sale'
 import Labour from '#models/labour'
 import { fromPaise, money } from '#helpers/money'
-import { salesRevenue } from '#services/report_service'
+import { purchasesTotal, salesRevenue } from '#services/report_service'
 import { startOfMonth, today } from '#helpers/dates'
 
 /**
@@ -42,6 +42,14 @@ export default class DashboardService {
       .sum('amount as total')
       .first()
 
+    // Raw material purchases this month and what the factory still owes suppliers.
+    const monthPurchases = await purchasesTotal(startOfMonth(), date)
+    const supplierDue = await db
+      .from('purchases')
+      .whereNull('deleted_at')
+      .sum('due_amount as total')
+      .first()
+
     const recentSales = await Sale.query()
       .withScopes((scopes) => scopes.notDeleted())
       .preload('customer', (q) => q.select('id', 'name', 'phone'))
@@ -56,6 +64,8 @@ export default class DashboardService {
       present_today: Number(present?.count ?? 0),
       labours_total: Number(labours[0]?.$extras.total ?? 0),
       month_expenses: money(expenses?.total),
+      month_purchases: fromPaise(monthPurchases),
+      supplier_due: money(supplierDue?.total),
       recent_sales: recentSales,
     }
   }

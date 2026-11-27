@@ -21,6 +21,12 @@ export const factorySettingsValidator = vine.create({
     .toUpperCase()
     .regex(/^[A-Z0-9-]{1,10}$/)
     .optional(),
+  purchase_prefix: vine
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{1,10}$/)
+    .optional(),
 })
 
 export const appVersionValidator = vine.create({

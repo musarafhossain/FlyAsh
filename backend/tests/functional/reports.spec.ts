@@ -2,6 +2,8 @@ import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import Product from '#models/product'
 import Customer from '#models/customer'
+import RawMaterial from '#models/raw_material'
+import Supplier from '#models/supplier'
 import { API, createUser } from '#tests/helpers'
 
 /**
@@ -11,6 +13,7 @@ import { API, createUser } from '#tests/helpers'
  *  - booking 12 Oct not delivered (100 × 6.50 = 650 due): excluded from
  *    sales, but its due counts in dues (owed on delivery)
  *  - expense 15 Oct: 850
+ *  - purchase 18 Oct: 4 × 500 = 2000, paid 500 (1500 owed to the supplier)
  */
 async function seedOctober(client: any) {
   const user = await createUser()
@@ -67,7 +70,27 @@ async function seedOctober(client: any) {
     amount: 850,
   })
 
-  return { user, customer }
+  const material = await RawMaterial.create({
+    name: 'Report Ash',
+    defaultPrice: '500.00',
+    isActive: true,
+  })
+  const supplier = await Supplier.create({
+    name: 'Report Supplier',
+    phone: '9766666666',
+    isActive: true,
+  })
+  await client
+    .post(`${API}/purchases`)
+    .loginAs(user)
+    .json({
+      supplier_id: supplier.id,
+      purchase_date: '2026-10-18',
+      items: [{ raw_material_id: material.id, quantity: 4 }],
+      payment: { amount: 500, method: 'cash' },
+    })
+
+  return { user, customer, supplier }
 }
 
 test.group('Reports', (group) => {
@@ -117,20 +140,34 @@ test.group('Reports', (group) => {
     const net = (
       await client.get(`${API}/reports/net-profit?from=2026-09-01&to=2026-10-31`).loginAs(user)
     ).body().data
-    // sales (with tax) 19500 − expenses 850
+    // sales (with tax) 19500 − purchases 2000 − expenses 850
     assert.containsSubset(net, {
       sales: '19500.00',
+      purchases: '2000.00',
       expenses: '850.00',
-      net_profit: '18650.00',
+      net_profit: '16650.00',
     })
     assert.notProperty(net, 'wages')
     assert.deepEqual(
       net.monthly.map((m: any) => [m.month, m.net_profit]),
       [
         ['2026-09', '0.00'],
-        ['2026-10', '18650.00'],
+        ['2026-10', '16650.00'],
       ]
     )
+  })
+
+  test('supplier dues list what the factory still owes', async ({ client, assert }) => {
+    const { user, supplier } = await seedOctober(client)
+    const dues = (await client.get(`${API}/reports/supplier-dues`).loginAs(user)).body().data
+    const row = dues.items.find((d: any) => d.supplier_id === supplier.id)
+    assert.containsSubset(row, {
+      name: 'Report Supplier',
+      total_due: '1500.00',
+      oldest_due_date: '2026-10-18',
+      purchases_count: 1,
+    })
+    assert.properties(dues, ['page', 'limit', 'total', 'last_page', 'grand_total'])
   })
 
   test('net profit counts sales with tax', async ({ client, assert }) => {
@@ -220,6 +257,8 @@ test.group('Reports', (group) => {
       'present_today',
       'labours_total',
       'month_expenses',
+      'month_purchases',
+      'supplier_due',
       'recent_sales',
     ])
   })

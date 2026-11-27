@@ -22,6 +22,11 @@ export default class ReportsController {
     return ok(response, await ReportService.dues(page, limit), 'reports.dues')
   }
 
+  async supplierDues({ request, response }: HttpContext) {
+    const { page = 1, limit = DEFAULT_LIMIT } = await request.validateUsing(duesReportValidator)
+    return ok(response, await ReportService.supplierDues(page, limit), 'reports.supplier_dues')
+  }
+
   async expenses({ request, response }: HttpContext) {
     const { from, to } = await this.range(request)
     return ok(response, await ReportService.expenses(from, to), 'reports.expenses')

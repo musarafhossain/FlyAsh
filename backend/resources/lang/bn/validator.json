@@ -85,7 +85,14 @@
       "locale": "ভাষা",
       "theme_mode": "থিম মোড",
       "accent_color": "থিম কালার",
-      "gst_number": "GST নম্বর"
+      "gst_number": "GST নম্বর",
+      "supplier_id": "সাপ্লায়ার",
+      "new_supplier": "নতুন সাপ্লায়ার",
+      "purchase_date": "কেনার তারিখ",
+      "raw_material_id": "কাঁচামাল",
+      "tax_percent": "ট্যাক্স শতাংশ",
+      "payment_status": "পেমেন্টের অবস্থা",
+      "purchase_prefix": "কেনাকাটার প্রিফিক্স"
     }
   }
 }

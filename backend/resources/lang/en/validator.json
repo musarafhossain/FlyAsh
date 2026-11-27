@@ -85,7 +85,14 @@
       "locale": "language",
       "theme_mode": "theme mode",
       "accent_color": "theme color",
-      "gst_number": "GST number"
+      "gst_number": "GST number",
+      "supplier_id": "supplier",
+      "new_supplier": "new supplier",
+      "purchase_date": "purchase date",
+      "raw_material_id": "raw material",
+      "tax_percent": "tax percent",
+      "payment_status": "payment status",
+      "purchase_prefix": "purchase prefix"
     }
   }
 }
