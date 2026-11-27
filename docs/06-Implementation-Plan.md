@@ -121,6 +121,7 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [ ] App: add payment sheet, mark delivered, cancel, upcoming deliveries screen
 - [x] Receipt PDF (factory header + static logo, items, totals, paid, due) → share / print / save (F17, 2026-11-16)
 - [ ] Tests: status transitions, the overpayment block, booking revenue counted on the delivered date
+- [x] Partial deliveries for bookings: `sale_deliveries` tables (0029), `POST`/`DELETE` deliveries, `POST close`, revenue by delivery date, app Add delivery / Close booking / Deliveries list (2026-11-27)
 
 ### Step 9 · Labours & attendance
 - [ ] API: labours CRUD + status (left date), `GET/PUT /attendance` with wage snapshot, labour monthly calendar

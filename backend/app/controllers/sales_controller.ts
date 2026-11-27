@@ -7,6 +7,7 @@ import { created, ok, paginated } from '#helpers/api_response'
 import { today } from '#helpers/dates'
 import { DEFAULT_LIMIT } from '#validators/rules'
 import {
+  addDeliveryValidator,
   createSaleValidator,
   deliverSaleValidator,
   listSalesValidator,
@@ -113,11 +114,33 @@ export default class SalesController {
     return ok(response, null, 'sales.deleted')
   }
 
-  async deliver({ params, request, response }: HttpContext) {
+  /** POST /sales/:id/deliver: delivers everything left as one delivery. */
+  async deliver({ auth, params, request, response }: HttpContext) {
     const sale = await this.find(params.id)
     const { delivered_date: deliveredDate } = await request.validateUsing(deliverSaleValidator)
-    await SaleService.deliver(sale, deliveredDate)
+    await SaleService.deliver(sale, deliveredDate, auth.getUserOrFail().id)
     return ok(response, await this.detail(sale.id), 'sales.delivered')
+  }
+
+  /** POST /sales/:id/deliveries: one (partial) delivery of a booking. */
+  async addDelivery({ auth, params, request, response }: HttpContext) {
+    const sale = await this.find(params.id)
+    const data = await request.validateUsing(addDeliveryValidator)
+    await SaleService.addDelivery(sale, data, auth.getUserOrFail().id)
+    return ok(response, await this.detail(sale.id), 'sales.delivery_added')
+  }
+
+  async deleteDelivery({ params, response }: HttpContext) {
+    const sale = await this.find(params.id)
+    await SaleService.deleteDelivery(sale, params.deliveryId)
+    return ok(response, await this.detail(sale.id), 'sales.delivery_removed')
+  }
+
+  /** POST /sales/:id/close: ends a booking at what was delivered (the bill shrinks). */
+  async close({ params, response }: HttpContext) {
+    const sale = await this.find(params.id)
+    await SaleService.closeBooking(sale)
+    return ok(response, await this.detail(sale.id), 'sales.closed')
   }
 
   async cancel({ params, response }: HttpContext) {
@@ -153,7 +176,7 @@ export default class SalesController {
       .firstOrFail()
   }
 
-  /** Full sale: customer, items, payments (with who added them), creator. */
+  /** Full sale: customer, items, deliveries and payments (with who added them), creator. */
   private async detail(id: string) {
     return Sale.query()
       .where('id', id)
@@ -165,6 +188,14 @@ export default class SalesController {
           // Newest payment first (2026-11-16)
           .orderBy('payment_date', 'desc')
           .orderBy('id', 'desc')
+          .preload('creator', (u) => u.select('id', 'name'))
+      )
+      .preload('deliveries', (q) =>
+        q
+          // Newest delivery first
+          .orderBy('delivered_date', 'desc')
+          .orderBy('id', 'desc')
+          .preload('items', (i) => i.orderBy('id', 'asc'))
           .preload('creator', (u) => u.select('id', 'name'))
       )
       .preload('creator', (q) => q.select('id', 'name'))

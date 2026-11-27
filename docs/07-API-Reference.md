@@ -278,7 +278,10 @@ X-Business-Timezone: Asia/Kolkata
 | 33 | `GET` | [`/sales/:id`](#get-salesid) | 🔒 | Get a sale |
 | 34 | `PUT` | [`/sales/:id`](#put-salesid) | 🔒 | Edit a sale |
 | 35 | `DELETE` | [`/sales/:id`](#delete-salesid) | 🔒 | Delete a sale |
-| 36 | `POST` | [`/sales/:id/deliver`](#post-salesiddeliver) | 🔒 | Mark a booking as delivered |
+| 36 | `POST` | [`/sales/:id/deliver`](#post-salesiddeliver) | 🔒 | Deliver everything left of a booking |
+| 36a | `POST` | [`/sales/:id/deliveries`](#post-salesiddeliveries) | 🔒 | Add a (partial) delivery |
+| 36b | `DELETE` | [`/sales/:id/deliveries/:deliveryId`](#delete-salesiddeliveriesdeliveryid) | 🔒 | Remove a delivery |
+| 36c | `POST` | [`/sales/:id/close`](#post-salesidclose) | 🔒 | Close a booking at what was delivered |
 | 37 | `POST` | [`/sales/:id/cancel`](#post-salesidcancel) | 🔒 | Cancel a booking |
 | 38 | `POST` | [`/sales/:id/payments`](#post-salesidpayments) | 🔒 | Add a payment |
 | 39 | `DELETE` | [`/sales/:id/payments/:paymentId`](#delete-salesidpaymentspaymentid) | 🔒 | Remove a payment |
@@ -3315,7 +3318,9 @@ Soft delete: removed from lists, totals and reports.
 
 ### POST /sales/:id/deliver
 
-**Mark a booking as delivered** · 🔒 Bearer token
+**Deliver everything left of a booking** · 🔒 Bearer token
+
+Saves one delivery with every item's remaining quantity (all of it when nothing was delivered yet), so the booking becomes `delivered`. Since 2026-11-27 the detail also has `items[].delivered_quantity` and `deliveries` (see [POST /sales/:id/deliveries](#post-salesiddeliveries)).
 
 **Request body**
 
@@ -3430,6 +3435,130 @@ Content-Type: application/json
 
 ---
 
+### POST /sales/:id/deliveries
+
+**Add a (partial) delivery** · 🔒 Bearer token
+
+One delivery of a booked sale: a date, how much of each item and a note. A booking can be delivered over several days (e.g. book 500, deliver 100, 250, 150). When nothing is left, the sale becomes `delivered` (its `delivered_date` is the last delivery's date).
+
+Each delivery's `amount` is its share of the sale total, with tax: `total × delivered value ÷ subtotal`, rounded cumulatively so the amounts always add up. Reports count booking revenue on each delivery's `delivered_date`.
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `delivered_date` | date | no | Default today, ≥ sale date, not future |
+| `note` | string | no | Max 500, nullable |
+| `items` | array | yes | 1–50 rows, distinct `sale_item_id` |
+| `items[].sale_item_id` | id | yes | An item of this sale |
+| `items[].quantity` | number | yes | 0 – remaining, 2 decimals; zero rows are skipped, at least one must be > 0 |
+
+**Example request**
+
+```http
+POST /api/v1/sales/01a1df18-ed21-7054-8fcc-d3e503f72e1a/deliveries
+Content-Type: application/json
+
+{
+  "delivered_date": "2026-11-20",
+  "note": "First truck",
+  "items": [
+    { "sale_item_id": "01a1df18-ed24-7223-93cb-927bb8f42bcd", "quantity": 1000 }
+  ]
+}
+```
+
+**Responses**
+
+✅ **200 OK** · `"Delivery saved"`. `data` is the full sale (as [GET /sales/:id](#get-salesid)); the new parts:
+
+```json
+{
+  "status": "booked",
+  "items": [
+    {
+      "id": "01a1df18-ed24-7223-93cb-927bb8f42bcd",
+      "product_name": "Fly Ash Brick 9×4×2.5",
+      "quantity": "3000.00",
+      "delivered_quantity": "1000.00",
+      "unit_price": "5.80",
+      "line_total": "17400.00"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "01a1df30-0a11-7c4e-9a52-1f0c4b7d2e10",
+      "sale_id": "01a1df18-ed21-7054-8fcc-d3e503f72e1a",
+      "delivered_date": "2026-11-20",
+      "amount": "5800.00",
+      "note": "First truck",
+      "items": [
+        {
+          "id": "01a1df30-0a12-7d01-8b3e-6c2a9f4e1b22",
+          "sale_delivery_id": "01a1df30-0a11-7c4e-9a52-1f0c4b7d2e10",
+          "sale_item_id": "01a1df18-ed24-7223-93cb-927bb8f42bcd",
+          "quantity": "1000.00",
+          "line_total": "5800.00"
+        }
+      ],
+      "created_by": { "id": "01a1defe-60f9-74db-b3fc-2b5069c38edb", "name": "Test Owner" }
+    }
+  ]
+}
+```
+
+`deliveries` is newest first.
+
+❌ **400 Bad Request**
+
+| Message key | Message (en) |
+|---|---|
+| `sales.deliver_only_booked` | Only a booked sale can be marked as delivered |
+| `sales.delivered_before_booking` | Delivered date cannot be before the booking date |
+| `sales.delivery_item_not_in_sale` | This item is not part of this sale |
+| `sales.delivery_over_remaining` | {product}: only {remaining} left to deliver |
+| `sales.delivery_empty` | Enter a quantity for at least one item |
+
+❌ **404 Not Found** · No such sale · ❌ **422** · Validation failed
+
+---
+
+### DELETE /sales/:id/deliveries/:deliveryId
+
+**Remove a delivery** · 🔒 Bearer token
+
+Deletes one delivery (a mistake). Delivered quantities, delivery amounts and the status are recalculated, so a `delivered` booking goes back to `booked` when something is left again.
+
+**Responses**
+
+✅ **200 OK** · `"Delivery removed"`. `data` is the full sale.
+
+❌ **400 Bad Request** · `sales.cancelled_not_editable` (cancelled sale) · ❌ **404 Not Found** · No such sale or delivery
+
+---
+
+### POST /sales/:id/close
+
+**Close a booking at what was delivered** · 🔒 Bearer token
+
+For a booked sale with at least one delivery, when the rest will not be taken. Items with nothing delivered are removed, partly delivered items are cut to the delivered quantity, totals are recalculated (the bill shrinks) and the sale becomes `delivered`. No request body.
+
+**Responses**
+
+✅ **200 OK** · `"Booking closed with the delivered quantities"`. `data` is the full sale.
+
+❌ **400 Bad Request**
+
+| Message key | Message (en) |
+|---|---|
+| `sales.close_only_booked` | Only a booked sale can be closed |
+| `sales.close_nothing_delivered` | Nothing is delivered yet. Cancel the booking instead |
+| `sales.payments_over_total` | Payments (₹{paid}) cannot be more than the total (₹{total}) |
+
+❌ **404 Not Found** · No such sale
+
+---
+
 ### POST /sales/:id/cancel
 
 **Cancel a booking** · 🔒 Bearer token
@@ -3506,6 +3635,8 @@ Only `booked` sales without payments.
   "data": null
 }
 ```
+
+❌ **400 Bad Request** · `sales.cancel_has_deliveries`: "This booking has deliveries. Remove them first, or close the booking" (a booking with deliveries is closed with [POST /sales/:id/close](#post-salesidclose) instead)
 
 ---
 

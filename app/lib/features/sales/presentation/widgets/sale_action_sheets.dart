@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -261,6 +262,159 @@ class _DeliverSheetState extends State<_DeliverSheet> {
           label: Text(l.markDelivered),
         ),
       ],
+    );
+  }
+}
+
+/// Sheet for one (partial) delivery of a booking: a date, a quantity per item
+/// (up to what is left) and a note. Returns null when dismissed.
+Future<DeliveryInput?> showAddDeliverySheet(
+  BuildContext context, {
+  required Sale sale,
+  required String today,
+}) => _sheet(context, _AddDeliverySheet(sale: sale, today: today));
+
+class _AddDeliverySheet extends StatefulWidget {
+  const _AddDeliverySheet({required this.sale, required this.today});
+
+  final Sale sale;
+  final String today;
+
+  @override
+  State<_AddDeliverySheet> createState() => _AddDeliverySheetState();
+}
+
+class _AddDeliverySheetState extends State<_AddDeliverySheet> {
+  final _form = GlobalKey<FormState>();
+  final _note = TextEditingController();
+  late final List<SaleItem> _items = [
+    for (final i in widget.sale.items)
+      if (i.id.isNotEmpty && i.remaining > Decimal.zero) i,
+  ];
+  late final List<TextEditingController> _qty = [
+    for (final _ in _items) TextEditingController(text: '0'),
+  ];
+  late String _date = widget.today;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    for (final c in _qty) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Decimal _value(TextEditingController c) =>
+      Decimal.tryParse(c.text.trim()) ?? Decimal.zero;
+
+  void _fillAll() {
+    setState(() {
+      for (var i = 0; i < _items.length; i++) {
+        _qty[i].text = _items[i].remaining.toString();
+      }
+    });
+  }
+
+  void _save() {
+    if (!_form.currentState!.validate()) return;
+    final items = <(String, String)>[
+      for (var i = 0; i < _items.length; i++)
+        if (_value(_qty[i]) > Decimal.zero)
+          (_items[i].id, _value(_qty[i]).toString()),
+    ];
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.enterSomeQuantity)));
+      return;
+    }
+    Navigator.of(context).pop(
+      DeliveryInput(
+        deliveredDate: _date,
+        note: textOrNull(_note),
+        items: items,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final v = Validators.of(context);
+    final saleDate = widget.sale.summary.saleDate;
+    return Form(
+      key: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.addDeliveryTitle(widget.sale.summary.invoiceNo),
+            style: AppTypography.h3.copyWith(color: t.textPrimary),
+          ),
+          const SizedBox(height: Space.s4),
+          _DateRow(
+            label: l.deliveredOn,
+            value: _date,
+            first: saleDate.compareTo(widget.today) > 0
+                ? widget.today
+                : saleDate,
+            last: widget.today,
+            onChanged: (d) => setState(() => _date = d),
+          ),
+          for (var i = 0; i < _items.length; i++) ...[
+            const SizedBox(height: Space.s3),
+            TextFormField(
+              controller: _qty[i],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(
+                  RegExp(r'^\d{0,9}(\.\d{0,2})?'),
+                ),
+              ],
+              decoration: InputDecoration(
+                labelText: _items[i].productName,
+                helperText: l.remainingQty(
+                  Fmt.count(_items[i].remaining.toString()),
+                ),
+              ),
+              validator: (x) {
+                if ((x ?? '').trim().isEmpty) return null;
+                final e = v.money(x);
+                if (e != null) return e;
+                final remaining = _items[i].remaining;
+                return Decimal.parse(x!.trim()) > remaining
+                    ? l.overRemaining(Fmt.count(remaining.toString()))
+                    : null;
+              },
+            ),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: _fillAll,
+              child: Text(l.deliverAllRemaining),
+            ),
+          ),
+          TextFormField(
+            controller: _note,
+            maxLength: 500,
+            decoration: InputDecoration(
+              labelText: l.deliveryNoteOptional,
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: Space.s4),
+          FilledButton.icon(
+            onPressed: _save,
+            icon: const Icon(Icons.local_shipping_outlined),
+            label: Text(l.saveDelivery),
+          ),
+        ],
+      ),
     );
   }
 }

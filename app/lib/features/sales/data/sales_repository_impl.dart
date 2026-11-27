@@ -72,6 +72,26 @@ class SalesRepositoryImpl implements SalesRepository {
       );
 
   @override
+  Future<(Sale, String)> addDelivery(String id, DeliveryInput input) async =>
+      _pair(
+        await _api.post(
+          '/sales/$id/deliveries',
+          body: input.toJson(),
+          parse: _sale,
+        ),
+      );
+
+  @override
+  Future<(Sale, String)> deleteDelivery(String id, String deliveryId) async =>
+      _pair(
+        await _api.delete('/sales/$id/deliveries/$deliveryId', parse: _sale),
+      );
+
+  @override
+  Future<(Sale, String)> close(String id) async =>
+      _pair(await _api.post('/sales/$id/close', parse: _sale));
+
+  @override
   Future<(Sale, String)> cancel(String id) async =>
       _pair(await _api.post('/sales/$id/cancel', parse: _sale));
 

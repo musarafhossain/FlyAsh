@@ -135,16 +135,64 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
     );
   }
 
+  Future<void> _addDelivery() async {
+    final input = await showAddDeliverySheet(
+      context,
+      sale: _sale!,
+      today: _today,
+    );
+    if (input == null || !mounted) return;
+    await _run(
+      () => ref.read(salesRepositoryProvider).addDelivery(widget.saleId, input),
+    );
+  }
+
+  Future<void> _deleteDelivery(SaleDelivery d) async {
+    final l = context.l10n;
+    Sale? updated;
+    await confirmDelete(
+      context,
+      title: l.deleteDeliveryTitle,
+      message: l.deleteDeliveryMessage(Fmt.date(d.deliveredDate)),
+      delete: () async {
+        final (sale, message) = await ref
+            .read(salesRepositoryProvider)
+            .deleteDelivery(widget.saleId, d.id);
+        updated = sale;
+        return message;
+      },
+    );
+    if (updated != null && mounted) setState(() => _sale = updated);
+  }
+
+  Future<void> _close() async {
+    final l = context.l10n;
+    final ok = await showConfirmDialog(
+      context,
+      title: l.closeBookingTitle,
+      message: l.closeBookingMessage,
+      confirmLabel: l.closeBooking,
+      cancelLabel: l.keepBooking,
+    );
+    if (!ok || !mounted) return;
+    await _run(() => ref.read(salesRepositoryProvider).close(widget.saleId));
+  }
+
   Future<void> _cancel() async {
     final l = context.l10n;
     final sale = _sale!;
-    if (sale.payments.isNotEmpty) {
+    final blocker = sale.deliveries.isNotEmpty
+        ? l.removeDeliveriesFirst
+        : sale.payments.isNotEmpty
+        ? l.removePaymentsFirst
+        : null;
+    if (blocker != null) {
       // The server refuses too; explain instead of asking.
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l.cancelBooking, style: dialogTitleStyle(context)),
-          content: Text(l.removePaymentsFirst),
+          content: Text(blocker),
           actions: [
             FilledButton(
               style: dialogButtonStyle(context),
@@ -269,9 +317,22 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
                     ),
                   if (sale.summary.status == 'booked')
                     ActionMenuItem(
+                      icon: Icons.inventory_2_outlined,
+                      label: l.addDelivery,
+                      onSelected: _addDelivery,
+                    ),
+                  if (sale.summary.status == 'booked')
+                    ActionMenuItem(
                       icon: Icons.local_shipping_outlined,
                       label: l.markDelivered,
                       onSelected: _deliver,
+                    ),
+                  if (sale.summary.status == 'booked' &&
+                      sale.deliveries.isNotEmpty)
+                    ActionMenuItem(
+                      icon: Icons.task_alt,
+                      label: l.closeBooking,
+                      onSelected: _close,
                     ),
                 ],
                 [
@@ -343,6 +404,10 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
       _Summary(sale: sale),
       const SizedBox(height: Space.s3),
       _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+      if (sale.summary.type == 'booking') ...[
+        const SizedBox(height: Space.s3),
+        _Deliveries(sale: sale, onDelete: _busy ? null : _deleteDelivery),
+      ],
     ],
   );
 
@@ -364,6 +429,13 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
                 _Items(sale: sale),
                 const SizedBox(height: Space.s3),
                 _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+                if (sale.summary.type == 'booking') ...[
+                  const SizedBox(height: Space.s3),
+                  _Deliveries(
+                    sale: sale,
+                    onDelete: _busy ? null : _deleteDelivery,
+                  ),
+                ],
               ],
             ),
           ),
@@ -590,10 +662,66 @@ class _Items extends StatelessWidget {
           DetailRow(
             leading: ProductIcon(seed: item.productName, size: 44),
             title: item.productName,
-            subtitle:
-                '${Fmt.count(item.quantity)} × '
-                '${Fmt.money(item.unitPrice)}',
+            subtitle: [
+              '${Fmt.count(item.quantity)} × ${Fmt.money(item.unitPrice)}',
+              // Bookings: how much went out and how much is left.
+              if (sale.summary.type == 'booking' && !sale.summary.isCancelled)
+                l.deliveredRemaining(
+                  Fmt.count(item.deliveredQuantity),
+                  Fmt.count(item.remaining.toString()),
+                ),
+            ].join('\n'),
             amount: Fmt.money(item.lineTotal),
+          ),
+      ],
+    );
+  }
+}
+
+class _Deliveries extends StatelessWidget {
+  const _Deliveries({required this.sale, this.onDelete});
+
+  final Sale sale;
+
+  /// Long press → Delete on each delivery (null while an action runs).
+  final ValueChanged<SaleDelivery>? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final names = {for (final i in sale.items) i.id: i.productName};
+    return DetailSection(
+      title: l.deliveriesCount(sale.deliveries.length),
+      empty: l.noDeliveriesYet,
+      children: [
+        for (final d in sale.deliveries)
+          DetailRow(
+            leading: const PaymentAvatar(Icons.local_shipping_outlined),
+            title: Fmt.date(d.deliveredDate),
+            subtitle: [
+              [
+                for (final i in d.items)
+                  '${names[i.saleItemId] ?? ''} ${Fmt.count(i.quantity)}',
+              ].join(', '),
+              if ((d.note ?? '').isNotEmpty) d.note!,
+              if (d.createdBy != null) l.byUser(d.createdBy!),
+            ].join(' · '),
+            amount: Fmt.money(d.amount),
+            onLongPress: onDelete == null || sale.summary.status != 'booked'
+                ? null
+                : (row) => showActionMenu(
+                    row,
+                    groups: [
+                      [
+                        ActionMenuItem(
+                          icon: Icons.delete_outline,
+                          label: l.delete,
+                          destructive: true,
+                          onSelected: () => onDelete!(d),
+                        ),
+                      ],
+                    ],
+                  ),
           ),
       ],
     );

@@ -88,7 +88,19 @@
     "payments_over_total": "Payments (₹{paid}) cannot be more than the total (₹{total})",
     "select_customer": "Select a customer or add a new one",
     "delivery_date_required": "Delivery date is required for a booking",
-    "delivery_before_sale": "Delivery date cannot be before the sale date"
+    "delivery_before_sale": "Delivery date cannot be before the sale date",
+    "delivery_added": "Delivery saved",
+    "delivery_removed": "Delivery removed",
+    "closed": "Booking closed with the delivered quantities",
+    "delivery_empty": "Enter a quantity for at least one item",
+    "delivery_item_not_in_sale": "This item is not part of this sale",
+    "delivery_over_remaining": "{product}: only {remaining} left to deliver",
+    "sale_after_delivery": "Sale date cannot be after the first delivery",
+    "quantity_below_delivered": "{product}: quantity cannot be less than the delivered {delivered}",
+    "item_has_deliveries": "{product} has deliveries. Remove those deliveries first",
+    "close_only_booked": "Only a booked sale can be closed",
+    "close_nothing_delivered": "Nothing is delivered yet. Cancel the booking instead",
+    "cancel_has_deliveries": "This booking has deliveries. Remove them first, or close the booking"
   },
   "labours": {
     "list": "Labours fetched successfully",

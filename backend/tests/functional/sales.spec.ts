@@ -385,3 +385,167 @@ test.group('Sales: customers, list and delete', (group) => {
     show.assertStatus(404)
   })
 })
+
+test.group('Sales: deliveries', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  /** A booking of 500 bricks (6.50) = 3250, booked on 2026-11-01. */
+  async function booking(client: any) {
+    const ctx = await setup()
+    const created = await client
+      .post(`${API}/sales`)
+      .loginAs(ctx.user)
+      .json({
+        type: 'booking',
+        customer_id: ctx.customer.id,
+        sale_date: '2026-11-01',
+        delivery_date: '2026-11-20',
+        items: [{ product_id: ctx.brick.id, quantity: 500 }],
+      })
+    created.assertStatus(201)
+    const sale = created.body().data
+    return { ...ctx, sale, itemId: sale.items[0].id as string }
+  }
+
+  function deliver(client: any, user: any, saleId: string, body: object) {
+    return client.post(`${API}/sales/${saleId}/deliveries`).loginAs(user).json(body)
+  }
+
+  test('partial deliveries: amounts, progress and auto delivered', async ({ client, assert }) => {
+    const { user, sale, itemId } = await booking(client)
+
+    const first = await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-05',
+      note: 'First truck',
+      items: [{ sale_item_id: itemId, quantity: 100 }],
+    })
+    first.assertStatus(200)
+    assert.containsSubset(first.body().data, {
+      status: 'booked',
+      delivered_date: null,
+      items: [{ delivered_quantity: '100.00' }],
+      deliveries: [{ delivered_date: '2026-11-05', amount: '650.00', note: 'First truck' }],
+    })
+    assert.equal(first.body().data.deliveries[0].created_by.id, user.id)
+
+    await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-10',
+      items: [{ sale_item_id: itemId, quantity: 250 }],
+    }).then((r: any) => r.assertStatus(200))
+
+    const last = await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-15',
+      items: [{ sale_item_id: itemId, quantity: 150 }],
+    })
+    last.assertStatus(200)
+    const data = last.body().data
+    assert.equal(data.status, 'delivered')
+    assert.equal(data.delivered_date, '2026-11-15')
+    assert.equal(data.items[0].delivered_quantity, '500.00')
+    // Newest first
+    assert.deepEqual(
+      data.deliveries.map((d: any) => [d.delivered_date, d.amount]),
+      [
+        ['2026-11-15', '975.00'],
+        ['2026-11-10', '1625.00'],
+        ['2026-11-05', '650.00'],
+      ]
+    )
+
+    // Deleting a delivery reopens the booking
+    const removed = await client
+      .delete(`${API}/sales/${sale.id}/deliveries/${data.deliveries[0].id}`)
+      .loginAs(user)
+    removed.assertStatus(200)
+    assert.containsSubset(removed.body().data, {
+      status: 'booked',
+      delivered_date: null,
+      items: [{ delivered_quantity: '350.00' }],
+    })
+    assert.lengthOf(removed.body().data.deliveries, 2)
+  })
+
+  test('delivery guards: over remaining, empty, wrong item, before booking', async ({ client }) => {
+    const { user, sale, itemId } = await booking(client)
+
+    const over = await deliver(client, user, sale.id, {
+      items: [{ sale_item_id: itemId, quantity: 501 }],
+    })
+    over.assertStatus(400)
+
+    const empty = await deliver(client, user, sale.id, {
+      items: [{ sale_item_id: itemId, quantity: 0 }],
+    })
+    empty.assertStatus(400)
+
+    const other = await booking(client)
+    const wrong = await deliver(client, user, sale.id, {
+      items: [{ sale_item_id: other.itemId, quantity: 1 }],
+    })
+    wrong.assertStatus(400)
+
+    const early = await deliver(client, user, sale.id, {
+      delivered_date: '2026-10-01',
+      items: [{ sale_item_id: itemId, quantity: 1 }],
+    })
+    early.assertStatus(400)
+  })
+
+  test('close cuts the bill to what was delivered', async ({ client, assert }) => {
+    const { user, sale, itemId, brick } = await booking(client)
+
+    // Nothing delivered yet: close is refused
+    const refused = await client.post(`${API}/sales/${sale.id}/close`).loginAs(user)
+    refused.assertStatus(400)
+
+    await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-05',
+      items: [{ sale_item_id: itemId, quantity: 200 }],
+    }).then((r: any) => r.assertStatus(200))
+
+    // Cancel is blocked once something is delivered
+    const cancel = await client.post(`${API}/sales/${sale.id}/cancel`).loginAs(user)
+    cancel.assertStatus(400)
+
+    const closed = await client.post(`${API}/sales/${sale.id}/close`).loginAs(user)
+    closed.assertStatus(200)
+    assert.containsSubset(closed.body().data, {
+      status: 'delivered',
+      delivered_date: '2026-11-05',
+      subtotal: '1300.00',
+      total: '1300.00',
+      items: [{ product_id: brick.id, quantity: '200.00', delivered_quantity: '200.00' }],
+    })
+  })
+
+  test('edit guards: quantity below delivered, sale date after first delivery', async ({
+    client,
+  }) => {
+    const { user, sale, itemId, brick, customer } = await booking(client)
+    await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-05',
+      items: [{ sale_item_id: itemId, quantity: 200 }],
+    }).then((r: any) => r.assertStatus(200))
+
+    const base = { customer_id: customer.id, delivery_date: '2026-11-20' }
+
+    const below = await client
+      .put(`${API}/sales/${sale.id}`)
+      .loginAs(user)
+      .json({ ...base, sale_date: '2026-11-01', items: [{ product_id: brick.id, quantity: 150 }] })
+    below.assertStatus(400)
+
+    const late = await client
+      .put(`${API}/sales/${sale.id}`)
+      .loginAs(user)
+      .json({ ...base, sale_date: '2026-11-06', items: [{ product_id: brick.id, quantity: 500 }] })
+    late.assertStatus(422)
+
+    const fine = await client
+      .put(`${API}/sales/${sale.id}`)
+      .loginAs(user)
+      .json({ ...base, sale_date: '2026-11-01', items: [{ product_id: brick.id, quantity: 600 }] })
+    fine.assertStatus(200)
+    fine.assertBodyContains({ data: { status: 'booked', total: '3900.00' } })
+  })
+})

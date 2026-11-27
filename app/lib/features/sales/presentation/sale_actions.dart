@@ -51,6 +51,12 @@ Future<void> showSaleMenu(
           ),
         if (booked)
           ActionMenuItem(
+            icon: Icons.inventory_2_outlined,
+            label: l.addDelivery,
+            onSelected: () => _addDelivery(row, ref, s),
+          ),
+        if (booked)
+          ActionMenuItem(
             icon: Icons.local_shipping_outlined,
             label: l.markDelivered,
             onSelected: () => _deliver(row, ref, s),
@@ -112,6 +118,29 @@ Future<void> _addPayment(
   await _run(context, () async => (await repo.addPayment(s.id, input)).$2);
 }
 
+Future<void> _addDelivery(
+  BuildContext context,
+  WidgetRef ref,
+  SaleSummary s,
+) async {
+  final repo = ref.read(salesRepositoryProvider);
+  final Sale sale;
+  try {
+    sale = await repo.get(s.id); // the sheet needs the items and what is left
+  } on Failure catch (f) {
+    if (context.mounted) showMessage(context, failureText(context, f));
+    return;
+  }
+  if (!context.mounted) return;
+  final input = await showAddDeliverySheet(
+    context,
+    sale: sale,
+    today: ref.read(businessDateProvider),
+  );
+  if (input == null || !context.mounted) return;
+  await _run(context, () async => (await repo.addDelivery(s.id, input)).$2);
+}
+
 Future<void> _deliver(
   BuildContext context,
   WidgetRef ref,
@@ -145,13 +174,18 @@ Future<void> _cancel(BuildContext context, WidgetRef ref, SaleSummary s) async {
     return;
   }
   if (!context.mounted) return;
-  if (sale.payments.isNotEmpty) {
+  final blocker = sale.deliveries.isNotEmpty
+      ? l.removeDeliveriesFirst
+      : sale.payments.isNotEmpty
+      ? l.removePaymentsFirst
+      : null;
+  if (blocker != null) {
     // The server refuses too; explain instead of asking.
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l.cancelBooking, style: dialogTitleStyle(context)),
-        content: Text(l.removePaymentsFirst),
+        content: Text(blocker),
         actions: [
           FilledButton(
             style: dialogButtonStyle(context),

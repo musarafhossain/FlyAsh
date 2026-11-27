@@ -3054,6 +3054,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Booking {amount}'**
   String bookingDueAmount(String amount);
+
+  /// No description provided for @addDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Add delivery'**
+  String get addDelivery;
+
+  /// No description provided for @addDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery for {invoice}'**
+  String addDeliveryTitle(String invoice);
+
+  /// No description provided for @deliveriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries ({count})'**
+  String deliveriesCount(int count);
+
+  /// No description provided for @noDeliveriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing delivered yet'**
+  String get noDeliveriesYet;
+
+  /// No description provided for @deliveredRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered {delivered} · Left {remaining}'**
+  String deliveredRemaining(String delivered, String remaining);
+
+  /// No description provided for @remainingQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Left: {remaining}'**
+  String remainingQty(String remaining);
+
+  /// No description provided for @deleteDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete delivery?'**
+  String get deleteDeliveryTitle;
+
+  /// No description provided for @deleteDeliveryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery of {date} will be removed and its quantities go back to the booking.'**
+  String deleteDeliveryMessage(String date);
+
+  /// No description provided for @closeBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Close booking'**
+  String get closeBooking;
+
+  /// No description provided for @closeBookingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this booking?'**
+  String get closeBookingTitle;
+
+  /// No description provided for @closeBookingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The booking ends at what was delivered. Undelivered quantities are removed and the bill becomes smaller.'**
+  String get closeBookingMessage;
+
+  /// No description provided for @removeDeliveriesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking has deliveries. Delete them first, or close the booking at what was delivered.'**
+  String get removeDeliveriesFirst;
+
+  /// No description provided for @deliveryNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get deliveryNoteOptional;
+
+  /// No description provided for @overRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {remaining} left'**
+  String overRemaining(String remaining);
+
+  /// No description provided for @enterSomeQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity for at least one item'**
+  String get enterSomeQuantity;
+
+  /// No description provided for @deliverAllRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver all remaining'**
+  String get deliverAllRemaining;
+
+  /// No description provided for @saveDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Save delivery'**
+  String get saveDelivery;
 }
 
 class _AppLocalizationsDelegate

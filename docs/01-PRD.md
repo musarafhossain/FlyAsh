@@ -165,10 +165,11 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 | SALE-7 | **Add a later payment** to any sale (date, amount, method, note). Payments are listed on the sale with dates | P0 |
 | SALE-8 | Payment status is automatic: **Paid / Partial / Due** | P0 |
 | SALE-9 | **Booking fields:** expected delivery date (required), delivery address (defaults to the customer's address) | P0 |
-| SALE-10 | Booking status: **Booked → Delivered** or **Cancelled**. "Mark as delivered" records the delivery date (default today) | P0 |
+| SALE-10 | Booking status: **Booked → Delivered** or **Cancelled**. "Mark as delivered" delivers everything still left in one delivery (date defaults to today). A booking becomes **Delivered automatically** once its deliveries cover every item. **Close booking** ends it at what was delivered: undelivered quantities are removed and the bill shrinks. Cancel only works without payments and without deliveries | P0 |
+| SALE-10a | **Partial deliveries** of a booking (e.g. 500 bricks booked → 100, 250, 150 delivered on different days). Each delivery has a date (default today, not before the sale date, not in the future), a quantity per item (up to what is left) and an optional note. Deliveries are listed on the sale, newest first; a delivery can be deleted (long press). An edit cannot cut an item below what was delivered | P0 |
 | SALE-11 | Each sale gets an automatic **invoice number** (`INV-000001`, sequential) | P0 |
 | SALE-12 | Sale list with filters: date range (Today / This week / This month / Custom), type (Instant / Booking), status (Paid / Partial / Due / Booked / Cancelled), and search (customer name, phone, invoice no.). Paginated | P0 |
-| SALE-13 | Sale detail: customer, items, totals (incl. tax), payments, status. Edit is the pencil; Add payment · Mark delivered · Cancel booking · Delete, Share receipt and Print receipt are in the ⋮ menu | P0 |
+| SALE-13 | Sale detail: customer, items, totals (incl. tax), payments, deliveries (bookings, with delivered / left per item), status. Edit is the pencil; Add payment · Add delivery · Mark delivered · Close booking · Cancel booking · Delete, Share receipt and Print receipt are in the ⋮ menu | P0 |
 | SALE-14 | **Receipt PDF** with the factory logo (static, bundled in the app), name, address and phone, invoice no., customer, items, totals, paid and due. **Send straight to the customer's WhatsApp** (disabled without a phone number), share via other apps, print, or save | P1 |
 | SALE-15 | Edit a sale (items, prices, charges, notes). Totals and status are recalculated | P0 |
 | SALE-16 | Delete a sale, with confirmation (soft delete, removed from all reports) | P1 |
@@ -311,9 +312,10 @@ All calculations are done **on the server**. The app only displays the results. 
 |---|---|
 | Statuses | `booked` → `delivered` or `cancelled`. Instant sales are created as `delivered` |
 | Advance | Stored as a normal payment, made on the booking date |
-| Cancel | Only a `booked` sale can be cancelled. If it has payments, the owner must first delete them (refund) before cancelling |
-| Which date counts | Sales are counted on the **delivery date**: the sale date for instant sales, the delivered date for bookings |
-| Pending bookings | Booked but not delivered: not counted in sales yet. Shown in "Upcoming deliveries", and their advances appear in collections |
+| Partial delivery | A booking can be delivered in parts. Each delivery stores its share of the total (with tax) in proportion to the quantities it carried. When every item is fully delivered the sale becomes `delivered` (delivered date = the last delivery). **Close booking** removes the undelivered quantities, recalculates the bill and marks it `delivered` |
+| Cancel | Only a `booked` sale without deliveries can be cancelled. If it has payments, the owner must first delete them (refund) before cancelling; deliveries must be deleted first too (or the booking closed) |
+| Which date counts | Sales are counted on the **delivery date**: the sale date for instant sales; for bookings, each delivery counts on its own date with its share of the total (with tax) |
+| Pending bookings | Booked but not (fully) delivered: the undelivered part is not counted in sales yet. Shown in "Upcoming deliveries", and their advances appear in collections |
 | Dues | Due amounts count for `delivered` sales only. For `booked` sales the remaining amount is shown as "balance to collect on delivery" |
 
 ### 6.3 Attendance and Wages
@@ -342,7 +344,7 @@ All calculations are done **on the server**. The app only displays the results. 
 
 | Card | Definition |
 |---|---|
-| Today's sales | Σ total of sales delivered today (instant today + bookings delivered today) |
+| Today's sales | Σ total of instant sales today + Σ amount of booking deliveries made today |
 | Total due | Σ due of all delivered, non-deleted sales |
 | Deliveries today | Count of `booked` sales with delivery date = today (overdue counted separately) |
 | Present today | Labours marked present today |

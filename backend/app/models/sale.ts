@@ -5,6 +5,7 @@ import { belongsTo, hasMany, scope } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Customer from '#models/customer'
 import SaleItem from '#models/sale_item'
+import SaleDelivery from '#models/sale_delivery'
 import SalePayment from '#models/sale_payment'
 import User from '#models/user'
 
@@ -17,6 +18,9 @@ export default class Sale extends compose(SaleSchema, withUuid) {
 
   @hasMany(() => SalePayment)
   declare payments: HasMany<typeof SalePayment>
+
+  @hasMany(() => SaleDelivery)
+  declare deliveries: HasMany<typeof SaleDelivery>
 
   @belongsTo(() => User, { foreignKey: 'createdBy', serializeAs: 'created_by' })
   declare creator: BelongsTo<typeof User>

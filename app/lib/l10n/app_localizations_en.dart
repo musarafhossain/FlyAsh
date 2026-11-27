@@ -1628,4 +1628,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String bookingDueAmount(String amount) {
     return 'Booking $amount';
   }
+
+  @override
+  String get addDelivery => 'Add delivery';
+
+  @override
+  String addDeliveryTitle(String invoice) {
+    return 'Delivery for $invoice';
+  }
+
+  @override
+  String deliveriesCount(int count) {
+    return 'Deliveries ($count)';
+  }
+
+  @override
+  String get noDeliveriesYet => 'Nothing delivered yet';
+
+  @override
+  String deliveredRemaining(String delivered, String remaining) {
+    return 'Delivered $delivered · Left $remaining';
+  }
+
+  @override
+  String remainingQty(String remaining) {
+    return 'Left: $remaining';
+  }
+
+  @override
+  String get deleteDeliveryTitle => 'Delete delivery?';
+
+  @override
+  String deleteDeliveryMessage(String date) {
+    return 'The delivery of $date will be removed and its quantities go back to the booking.';
+  }
+
+  @override
+  String get closeBooking => 'Close booking';
+
+  @override
+  String get closeBookingTitle => 'Close this booking?';
+
+  @override
+  String get closeBookingMessage =>
+      'The booking ends at what was delivered. Undelivered quantities are removed and the bill becomes smaller.';
+
+  @override
+  String get removeDeliveriesFirst =>
+      'This booking has deliveries. Delete them first, or close the booking at what was delivered.';
+
+  @override
+  String get deliveryNoteOptional => 'Note (optional)';
+
+  @override
+  String overRemaining(String remaining) {
+    return 'Only $remaining left';
+  }
+
+  @override
+  String get enterSomeQuantity => 'Enter a quantity for at least one item';
+
+  @override
+  String get deliverAllRemaining => 'Deliver all remaining';
+
+  @override
+  String get saveDelivery => 'Save delivery';
 }

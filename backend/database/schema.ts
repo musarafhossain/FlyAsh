@@ -273,11 +273,53 @@ export class SaleSchema extends BaseModel {
   declare updatedAt: DateTime
 }
 
+export class SaleDeliverySchema extends BaseModel {
+  static $columns = ['amount', 'createdAt', 'createdBy', 'deliveredDate', 'id', 'note', 'saleId', 'updatedAt'] as const
+  $columns = SaleDeliverySchema.$columns
+  @column()
+  declare amount: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ serializeAs: null })
+  declare createdBy: string | null
+  @column()
+  declare deliveredDate: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare note: string | null
+  @column()
+  declare saleId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class SaleDeliveryItemSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'lineTotal', 'quantity', 'saleDeliveryId', 'saleItemId', 'updatedAt'] as const
+  $columns = SaleDeliveryItemSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare lineTotal: string
+  @column()
+  declare quantity: string
+  @column()
+  declare saleDeliveryId: string
+  @column()
+  declare saleItemId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class SaleItemSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'lineTotal', 'productId', 'productName', 'quantity', 'saleId', 'unitPrice', 'updatedAt'] as const
+  static $columns = ['createdAt', 'deliveredQuantity', 'id', 'lineTotal', 'productId', 'productName', 'quantity', 'saleId', 'unitPrice', 'updatedAt'] as const
   $columns = SaleItemSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare deliveredQuantity: string
   @column({ isPrimary: true })
   declare id: string
   @column()

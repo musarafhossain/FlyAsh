@@ -73,4 +73,21 @@ export const deliverSaleValidator = vine.create({
   delivered_date: pastDateRule().optional(),
 })
 
+/** One (partial) delivery of a booking: quantities per sale item. */
+export const addDeliveryValidator = vine.create({
+  /** Defaults to today */
+  delivered_date: pastDateRule().optional(),
+  note: vine.string().trim().maxLength(500).nullable().optional(),
+  items: vine
+    .array(
+      vine.object({
+        sale_item_id: idRule(),
+        quantity: vine.number().min(0).max(9999999999.99).decimal([0, 2]),
+      })
+    )
+    .minLength(1)
+    .maxLength(50)
+    .distinct('sale_item_id'),
+})
+
 export const paginationValidator = vine.create(paginationRules)

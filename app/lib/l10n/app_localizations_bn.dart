@@ -1622,4 +1622,69 @@ class AppLocalizationsBn extends AppLocalizations {
   String bookingDueAmount(String amount) {
     return 'বুকিং $amount';
   }
+
+  @override
+  String get addDelivery => 'ডেলিভারি যোগ করুন';
+
+  @override
+  String addDeliveryTitle(String invoice) {
+    return '$invoice-এর ডেলিভারি';
+  }
+
+  @override
+  String deliveriesCount(int count) {
+    return 'ডেলিভারি ($count)';
+  }
+
+  @override
+  String get noDeliveriesYet => 'এখনো কিছু ডেলিভারি হয়নি';
+
+  @override
+  String deliveredRemaining(String delivered, String remaining) {
+    return 'ডেলিভারি $delivered · বাকি $remaining';
+  }
+
+  @override
+  String remainingQty(String remaining) {
+    return 'বাকি: $remaining';
+  }
+
+  @override
+  String get deleteDeliveryTitle => 'ডেলিভারি মুছবেন?';
+
+  @override
+  String deleteDeliveryMessage(String date) {
+    return '$date তারিখের ডেলিভারি মুছে যাবে আর পরিমাণগুলো বুকিংয়ে ফিরে যাবে।';
+  }
+
+  @override
+  String get closeBooking => 'বুকিং বন্ধ করুন';
+
+  @override
+  String get closeBookingTitle => 'বুকিং বন্ধ করবেন?';
+
+  @override
+  String get closeBookingMessage =>
+      'যতটা ডেলিভারি হয়েছে ততটা রেখে বুকিং শেষ হবে। বাকি পরিমাণ বাদ যাবে আর বিল কমে যাবে।';
+
+  @override
+  String get removeDeliveriesFirst =>
+      'এই বুকিংয়ে ডেলিভারি আছে। আগে ডেলিভারিগুলো মুছুন, অথবা বুকিং বন্ধ করুন।';
+
+  @override
+  String get deliveryNoteOptional => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String overRemaining(String remaining) {
+    return 'আর মাত্র $remaining বাকি';
+  }
+
+  @override
+  String get enterSomeQuantity => 'অন্তত একটা আইটেমের পরিমাণ দিন';
+
+  @override
+  String get deliverAllRemaining => 'বাকি সব ডেলিভারি';
+
+  @override
+  String get saveDelivery => 'ডেলিভারি সেভ করুন';
 }

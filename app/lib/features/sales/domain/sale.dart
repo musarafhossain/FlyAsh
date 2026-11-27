@@ -9,23 +9,39 @@ import 'sale_summary.dart';
 @immutable
 class SaleItem {
   const SaleItem({
+    this.id = '',
     this.productId,
     required this.productName,
     required this.quantity,
+    this.deliveredQuantity = '0',
     required this.unitPrice,
     required this.lineTotal,
   });
 
+  final String id;
   final String? productId;
   final String productName;
   final String quantity;
+
+  /// How much of [quantity] the deliveries carried so far.
+  final String deliveredQuantity;
   final String unitPrice;
   final String lineTotal;
 
+  /// Quantity still to deliver (never below zero).
+  Decimal get remaining {
+    final r =
+        (Decimal.tryParse(quantity) ?? Decimal.zero) -
+        (Decimal.tryParse(deliveredQuantity) ?? Decimal.zero);
+    return r < Decimal.zero ? Decimal.zero : r;
+  }
+
   factory SaleItem.fromJson(Json json) => SaleItem(
+    id: idOrNull(json['id']) ?? '',
     productId: idOrNull(json['product_id']),
     productName: json['product_name'] as String? ?? '',
     quantity: '${json['quantity'] ?? '0'}',
+    deliveredQuantity: '${json['delivered_quantity'] ?? '0'}',
     unitPrice: '${json['unit_price'] ?? '0'}',
     lineTotal: '${json['line_total'] ?? '0'}',
   );
@@ -62,6 +78,60 @@ class SalePayment {
   );
 }
 
+/// How much of one sale item a delivery carried.
+@immutable
+class SaleDeliveryItem {
+  const SaleDeliveryItem({
+    required this.saleItemId,
+    required this.quantity,
+    required this.lineTotal,
+  });
+
+  final String saleItemId;
+  final String quantity;
+  final String lineTotal;
+
+  factory SaleDeliveryItem.fromJson(Json json) => SaleDeliveryItem(
+    saleItemId: idOf(json['sale_item_id']),
+    quantity: '${json['quantity'] ?? '0'}',
+    lineTotal: '${json['line_total'] ?? '0'}',
+  );
+}
+
+/// One (partial) delivery of a booking: a date, the quantities and a note.
+@immutable
+class SaleDelivery {
+  const SaleDelivery({
+    required this.id,
+    required this.deliveredDate,
+    required this.amount,
+    this.note,
+    this.createdBy,
+    this.items = const [],
+  });
+
+  final String id;
+  final String deliveredDate;
+
+  /// This delivery's share of the sale total (with tax).
+  final String amount;
+  final String? note;
+  final String? createdBy;
+  final List<SaleDeliveryItem> items;
+
+  factory SaleDelivery.fromJson(Json json) => SaleDelivery(
+    id: idOf(json['id']),
+    deliveredDate: json['delivered_date'] as String? ?? '',
+    amount: '${json['amount'] ?? '0'}',
+    note: json['note'] as String?,
+    createdBy: (json['created_by'] as Json?)?['name'] as String?,
+    items: [
+      for (final i in (json['items'] as List<Object?>? ?? const []))
+        SaleDeliveryItem.fromJson(i! as Json),
+    ],
+  );
+}
+
 /// A full sale (GET /sales/:id): the list fields plus customer address,
 /// money breakdown, items and payments.
 @immutable
@@ -80,6 +150,7 @@ class Sale {
     this.createdBy,
     this.items = const [],
     this.payments = const [],
+    this.deliveries = const [],
   });
 
   final SaleSummary summary;
@@ -97,6 +168,9 @@ class Sale {
   final String? createdBy;
   final List<SaleItem> items;
   final List<SalePayment> payments;
+
+  /// Deliveries of a booking, newest first.
+  final List<SaleDelivery> deliveries;
 
   String get id => summary.id;
 
@@ -123,6 +197,10 @@ class Sale {
     payments: [
       for (final p in (json['payments'] as List<Object?>? ?? const []))
         SalePayment.fromJson(p! as Json),
+    ],
+    deliveries: [
+      for (final d in (json['deliveries'] as List<Object?>? ?? const []))
+        SaleDelivery.fromJson(d! as Json),
     ],
   );
 }
@@ -237,6 +315,27 @@ class PaymentInput {
   };
 }
 
+/// One (partial) delivery of a booking (POST /sales/:id/deliveries).
+@immutable
+class DeliveryInput {
+  const DeliveryInput({this.deliveredDate, this.note, required this.items});
+
+  /// Null = today.
+  final String? deliveredDate;
+  final String? note;
+
+  /// (sale item id, quantity) pairs; zero quantities are left out.
+  final List<(String, String)> items;
+
+  Json toJson() => {
+    'delivered_date': ?deliveredDate,
+    'note': note,
+    'items': [
+      for (final (id, qty) in items) {'sale_item_id': id, 'quantity': qty},
+    ],
+  };
+}
+
 /// What the sale form sends (POST /sales; PUT without type and payment).
 @immutable
 class SaleInput {
@@ -310,6 +409,15 @@ abstract interface class SalesRepository {
 
   /// POST /sales/:id/deliver
   Future<(Sale, String)> deliver(String id, {String? deliveredDate});
+
+  /// POST /sales/:id/deliveries (one partial delivery of a booking)
+  Future<(Sale, String)> addDelivery(String id, DeliveryInput input);
+
+  /// DELETE /sales/:id/deliveries/:deliveryId
+  Future<(Sale, String)> deleteDelivery(String id, String deliveryId);
+
+  /// POST /sales/:id/close (ends a booking at what was delivered)
+  Future<(Sale, String)> close(String id);
 
   /// POST /sales/:id/cancel (booked, without payments)
   Future<(Sale, String)> cancel(String id);

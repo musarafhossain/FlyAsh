@@ -181,6 +181,60 @@ test.group('Reports', (group) => {
     assert.containsSubset(net, { sales: '1050.00', net_profit: '1050.00' })
   })
 
+  test('booking revenue is counted on each delivery date, in proportion', async ({
+    client,
+    assert,
+  }) => {
+    const user = await createUser()
+    const product = await client
+      .post(`${API}/products`)
+      .loginAs(user)
+      .json({ name: 'Split Brick', default_price: 10 })
+    // 1000 × 10 = 10000 + 10 % tax = 11000
+    const booking = await client
+      .post(`${API}/sales`)
+      .loginAs(user)
+      .json({
+        type: 'booking',
+        new_customer: { name: 'Split Buyer', phone: '9833334444' },
+        sale_date: '2026-09-01',
+        delivery_date: '2026-10-31',
+        items: [{ product_id: product.body().data.id, quantity: 1000 }],
+        tax_percent: 10,
+      })
+    const sale = booking.body().data
+    for (const [date, quantity] of [
+      ['2026-09-05', 400],
+      ['2026-10-03', 600],
+    ] as const) {
+      const r = await client
+        .post(`${API}/sales/${sale.id}/deliveries`)
+        .loginAs(user)
+        .json({ delivered_date: date, items: [{ sale_item_id: sale.items[0].id, quantity }] })
+      r.assertStatus(200)
+    }
+
+    const sept = (
+      await client.get(`${API}/reports/sales?from=2026-09-01&to=2026-09-30`).loginAs(user)
+    ).body().data
+    assert.containsSubset(sept, { count: 1, amount: '4400.00' })
+    assert.containsSubset(sept.by_product[0], { quantity: '400.00', amount: '4000.00' })
+    assert.deepEqual(
+      sept.daily.map((d: any) => [d.date, d.amount]),
+      [['2026-09-05', '4400.00']]
+    )
+
+    const oct = (
+      await client.get(`${API}/reports/sales?from=2026-10-01&to=2026-10-31`).loginAs(user)
+    ).body().data
+    assert.containsSubset(oct, { count: 1, amount: '6600.00' })
+
+    const net = (
+      await client.get(`${API}/reports/net-profit?from=2026-09-01&to=2026-10-31`).loginAs(user)
+    ).body().data
+    assert.equal(net.sales, '11000.00')
+  })
+
   test('dashboard returns every card', async ({ client, assert }) => {
     const user = await createUser()
     const response = await client.get(`${API}/dashboard`).loginAs(user)

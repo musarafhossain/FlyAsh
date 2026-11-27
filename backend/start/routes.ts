@@ -100,6 +100,11 @@ router
         router.delete('sales/:id', [SalesController, 'destroy'])
         router.post('sales/:id/deliver', [SalesController, 'deliver'])
         router.post('sales/:id/cancel', [SalesController, 'cancel'])
+        router.post('sales/:id/close', [SalesController, 'close'])
+        router.post('sales/:id/deliveries', [SalesController, 'addDelivery'])
+        router
+          .delete('sales/:id/deliveries/:deliveryId', [SalesController, 'deleteDelivery'])
+          .where('deliveryId', router.matchers.uuid())
         router.post('sales/:id/payments', [SalesController, 'addPayment'])
         router
           .delete('sales/:id/payments/:paymentId', [SalesController, 'deletePayment'])

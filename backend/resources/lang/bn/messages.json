@@ -88,7 +88,19 @@
     "payments_over_total": "পেমেন্ট (₹{paid}) মোট দামের (₹{total}) বেশি হতে পারবে না",
     "select_customer": "একজন কাস্টমার বাছাই করুন অথবা নতুন কাস্টমার যোগ করুন",
     "delivery_date_required": "বুকিংয়ের জন্য ডেলিভারির তারিখ দিতে হবে",
-    "delivery_before_sale": "ডেলিভারির তারিখ বিক্রির তারিখের আগে হতে পারবে না"
+    "delivery_before_sale": "ডেলিভারির তারিখ বিক্রির তারিখের আগে হতে পারবে না",
+    "delivery_added": "ডেলিভারি সেভ হয়েছে",
+    "delivery_removed": "ডেলিভারি মুছে ফেলা হয়েছে",
+    "closed": "যতটা ডেলিভারি হয়েছে ততটা রেখে বুকিং বন্ধ হয়েছে",
+    "delivery_empty": "অন্তত একটা আইটেমের পরিমাণ দিন",
+    "delivery_item_not_in_sale": "এই আইটেম এই বিক্রির অংশ নয়",
+    "delivery_over_remaining": "{product}: ডেলিভারি দিতে আর মাত্র {remaining} বাকি",
+    "sale_after_delivery": "বিক্রির তারিখ প্রথম ডেলিভারির পরে হতে পারবে না",
+    "quantity_below_delivered": "{product}: পরিমাণ ডেলিভারি হওয়া {delivered}-এর কম হতে পারবে না",
+    "item_has_deliveries": "{product}-এর ডেলিভারি আছে। আগে ডেলিভারিগুলো মুছুন",
+    "close_only_booked": "শুধু বুক করা বিক্রিই বন্ধ করা যায়",
+    "close_nothing_delivered": "এখনো কিছু ডেলিভারি হয়নি। তার বদলে বুকিং বাতিল করুন",
+    "cancel_has_deliveries": "এই বুকিংয়ে ডেলিভারি আছে। আগে ডেলিভারিগুলো মুছুন, অথবা বুকিং বন্ধ করুন"
   },
   "labours": {
     "list": "শ্রমিকদের তালিকা পাওয়া গেছে",

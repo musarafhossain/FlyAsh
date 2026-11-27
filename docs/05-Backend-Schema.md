@@ -39,6 +39,9 @@ erDiagram
     customers ||--o{ sales : places
     sales ||--|{ sale_items : contains
     sales ||--o{ sale_payments : receives
+    sales ||--o{ sale_deliveries : "delivered in"
+    sale_deliveries ||--|{ sale_delivery_items : carries
+    sale_items ||--o{ sale_delivery_items : "delivered as"
     products ||--o{ sale_items : "sold as"
     labours ||--o{ attendances : has
     labours ||--o{ wage_payments : receives
@@ -46,7 +49,7 @@ erDiagram
     users ||--o{ expenses : "created_by"
 ```
 
-All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `labours` · `attendances` · `wage_payments` · `expenses` · `app_versions`
+All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `sale_deliveries` · `sale_delivery_items` · `labours` · `attendances` · `wage_payments` · `expenses` · `app_versions`
 
 ---
 
@@ -183,6 +186,7 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 | quantity | DECIMAL(12,2) | no | | > 0 |
 | unit_price | DECIMAL(12,2) | no | | Snapshot, editable in the sale form |
 | line_total | DECIMAL(12,2) | no | | `quantity × unit_price` |
+| delivered_quantity | DECIMAL(12,2) | no | 0.00 | Σ of this item in `sale_delivery_items` (migration 0029). Instant sale: = `quantity`. Cannot exceed `quantity`; an edit cannot lower `quantity` below it |
 | created_at / updated_at | DATETIME | no | | |
 
 ### 3.9 `sale_payments`
@@ -197,6 +201,32 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 | note | VARCHAR(500) | yes | NULL | |
 | created_by | CHAR(36) FK → users.id | yes | NULL | |
 | created_at / updated_at | DATETIME | no | | |
+
+### 3.9a `sale_deliveries` (migration 0029)
+
+One (partial) delivery of a booking. A booking of 500 delivered as 100 + 250 + 150 has three rows; when nothing is left the sale becomes `delivered` and `sales.delivered_date` = the last delivery date.
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | app | |
+| sale_id | CHAR(36) FK → sales.id | no | | `ON DELETE CASCADE`, index `(sale_id, delivered_date)` |
+| delivered_date | DATE | no | | index (sales reports) |
+| amount | DECIMAL(12,2) | no | | This delivery's share of `sales.total` (with tax): Σ line totals × total ÷ subtotal; the last delivery takes the rest so the shares add up to the total |
+| note | VARCHAR(500) | yes | NULL | |
+| created_by | CHAR(36) FK → users.id | yes | NULL | |
+| created_at / updated_at | DATETIME | no | | |
+
+### 3.9b `sale_delivery_items` (migration 0029)
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | app | |
+| sale_delivery_id | CHAR(36) FK → sale_deliveries.id | no | | `ON DELETE CASCADE`, index |
+| sale_item_id | CHAR(36) FK → sale_items.id | no | | `ON DELETE CASCADE`, index |
+| quantity | DECIMAL(12,2) | no | | > 0, ≤ what is left of the item |
+| line_total | DECIMAL(12,2) | no | | `quantity × sale_items.unit_price` |
+
+Backfill in 0029: instant sales get `delivered_quantity = quantity`; each already delivered booking gets one delivery for everything on its `delivered_date`.
 
 ### 3.10 `labours`
 
@@ -325,7 +355,9 @@ In code: `earnedForRows()` / `earnedByDay()` in `app/services/wage_service.ts` (
 ### 4.3 Net profit for a period
 
 ```
-sales        = Σ sales.total (with tax)   WHERE status='delivered' AND deleted_at IS NULL AND delivered_date BETWEEN from AND to
+sales        = Σ sales.total (with tax)   WHERE type='instant' AND status='delivered' AND deleted_at IS NULL AND sale_date BETWEEN from AND to
+             + Σ sale_deliveries.amount   (bookings, sale not deleted or cancelled) WHERE delivered_date BETWEEN from AND to
+             -- each partial delivery counts on its own date (since 2026-11-27)
 expenses     = Σ expenses.amount WHERE expense_date BETWEEN from AND to
 wages_paid   = Σ wage_payments.amount WHERE payment_date BETWEEN from AND to
 net_profit   = sales − expenses − wages_paid
@@ -444,7 +476,10 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
 | `GET /sales/:id` | — | `Sale` |
 | `PUT /sales/:id` | body above without `payment` | `Sale` |
 | `DELETE /sales/:id` | — | `null` (soft delete) |
-| `POST /sales/:id/deliver` | `{ delivered_date }` | `Sale` |
+| `POST /sales/:id/deliver` | `{ delivered_date }` | `Sale` (delivers everything left as one delivery) |
+| `POST /sales/:id/deliveries` | `{ delivered_date?, note?, items: [{ sale_item_id, quantity }] }` | `Sale` |
+| `DELETE /sales/:id/deliveries/:deliveryId` | — | `Sale` |
+| `POST /sales/:id/close` | — | `Sale` (booking ends at what was delivered; the bill shrinks) |
 | `POST /sales/:id/cancel` | — | `Sale` (400 if it has payments) |
 | `POST /sales/:id/payments` | `{ amount, payment_date, method, note? }` | `Sale` |
 | `DELETE /sales/:id/payments/:paymentId` | — | `Sale` |
@@ -461,8 +496,11 @@ All responses use the envelope from 02-TRD §4.2: `{ success, status_code, messa
 { "delivery_address": "Barasat", "subtotal": "32500.00", "transport_charge": "1500.00", "discount": "500.00",
   "notes": "Deliver before noon",
   "items": [ { "id": 1, "product_id": 3, "product_name": "Fly Ash Brick 9×4×3",
-               "quantity": "5000.00", "unit_price": "6.50",
+               "quantity": "5000.00", "delivered_quantity": "2000.00", "unit_price": "6.50",
                "line_total": "32500.00" } ],
+  "deliveries": [ { "id": 4, "delivered_date": "2026-11-10", "amount": "13400.00", "note": "First truck",
+                    "items": [ { "sale_item_id": 1, "quantity": "2000.00", "line_total": "13000.00" } ],
+                    "created_by": { "id": 1, "name": "Rahim Sheikh" } } ],   // newest first
   "payments": [ { "id": 7, "amount": "10000.00", "payment_date": "2026-11-08", "method": "upi",
                   "note": "Advance", "created_by": { "id": 1, "name": "Rahim Sheikh" } } ],
   "created_by": { "id": 1, "name": "Rahim Sheikh" }, "created_at": "2026-11-08T06:30:00.000Z" }

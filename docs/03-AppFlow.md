@@ -198,10 +198,13 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 |---|---|---|
 | **Edit** | ✏, not cancelled | `/sales/:id/edit`. If the new total < paid → server 400 shown as a message |
 | **Add payment** | ⋮, due > 0 and not cancelled | Bottom sheet: amount (prefilled with the due), date (today), method, note → `POST /sales/:id/payments` → refresh |
-| **Mark delivered** | ⋮, booking + `booked` | Sheet: delivered date (today) → `POST /sales/:id/deliver` |
-| **Cancel booking** | ⋮, booking + `booked` | If it has payments → dialog "Remove payments first (refund)". Else confirm → `POST /sales/:id/cancel` |
+| **Add delivery** | ⋮ (also the sales list row menu), booking + `booked` | Sheet: delivered date (today), a quantity field per item (prefilled with what is left, max = left), note → `POST /sales/:id/deliveries` → refresh. When nothing is left the sale becomes Delivered |
+| **Mark delivered** | ⋮, booking + `booked` | Sheet: delivered date (today) → `POST /sales/:id/deliver` (delivers everything still left) |
+| **Close booking** | ⋮, booking + `booked` with at least one delivery | Confirm "Undelivered quantities will be removed and the bill reduced" → `POST /sales/:id/close` |
+| **Cancel booking** | ⋮, booking + `booked` | If it has deliveries → dialog "Remove deliveries first, or close the booking". If it has payments → dialog "Remove payments first (refund)". Else confirm → `POST /sales/:id/cancel` |
 | **Delete sale** | ⋮ | Confirm "Delete INV-000101? It will be removed from all reports" → `DELETE /sales/:id` → back to the list |
 | **Delete payment** | long press a payment row | Confirm → `DELETE …/payments/:id` |
+| **Delete delivery** | long press a row in the Deliveries section | Confirm → `DELETE …/deliveries/:id` (the quantities go back to "left"; a delivered booking goes back to Booked) |
 | **Call / WhatsApp** | customer card, only if the customer has a phone | `url_launcher` (`tel:` / `https://wa.me/91…`) |
 | **Send receipt on WhatsApp** | ⋮ (disabled with "No phone number for this customer" when the customer has no phone) | Build the PDF → Android: WhatsApp (or WhatsApp Business) opens the customer's chat with the PDF attached and a line "Factory: receipt INV-…. Total ₹…, due ₹…." → the user taps Send. Web / Windows: the PDF is saved (downloaded) and the chat opens on wa.me with that line, to attach the file there. No WhatsApp → "WhatsApp is not installed on this phone" |
 | **Share receipt** | ⋮ | Build the PDF on the device (factory profile from `GET /settings/factory`) → share sheet (WhatsApp, mail, Files …; on the web it downloads, on Windows a save dialog). Failure → "Could not make the receipt" |

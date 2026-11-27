@@ -3,53 +3,125 @@ import { DateTime } from 'luxon'
 import WageService from '#services/wage_service'
 import { fromPaise, money, toPaise } from '#helpers/money'
 
-/** Delivered, not deleted sales whose delivery date is in [from, to]. */
-function deliveredSales(from: string, to: string) {
+/** Instant (not deleted) sales made in [from, to]: they are delivered at once. */
+function instantSales(from: string, to: string) {
   return db
     .from('sales')
     .whereNull('sales.deleted_at')
+    .where('sales.type', 'instant')
     .where('sales.status', 'delivered')
     .whereBetween('sales.delivered_date', [from, to])
 }
 
 /**
+ * Deliveries of (not deleted, not cancelled) bookings made in [from, to].
+ * A booking's revenue counts on each delivery's date, in proportion
+ * (`sale_deliveries.amount` is the delivery's share of the total, with tax).
+ */
+function bookingDeliveries(from: string, to: string) {
+  return db
+    .from('sale_deliveries')
+    .join('sales', 'sales.id', 'sale_deliveries.sale_id')
+    .whereNull('sales.deleted_at')
+    .where('sales.type', 'booking')
+    .whereNot('sales.status', 'cancelled')
+    .whereBetween('sale_deliveries.delivered_date', [from, to])
+}
+
+/** Sales revenue (with tax) in [from, to]: instant sales + booking deliveries. */
+export async function salesRevenue(from: string, to: string) {
+  const instant = await instantSales(from, to)
+    .count('* as count')
+    .sum('sales.total as amount')
+    .first()
+  const booking = await bookingDeliveries(from, to)
+    .countDistinct('sale_deliveries.sale_id as count')
+    .sum('sale_deliveries.amount as amount')
+    .first()
+  return {
+    count: Number(instant?.count ?? 0) + Number(booking?.count ?? 0),
+    paise: toPaise(instant?.amount) + toPaise(booking?.amount),
+  }
+}
+
+/** A DATE column as 'YYYY-MM-DD' (drivers may return a Date). */
+function dateKey(value: unknown) {
+  if (value instanceof Date) return DateTime.fromJSDate(value).toISODate()!
+  return String(value).slice(0, 10)
+}
+
+/**
  * Reports (01-PRD §5.10, 05-Backend-Schema §5.9).
- * Sales count on the delivered date; collections on the payment date.
+ * Instant sales count on the sale date, bookings on each delivery's date
+ * (in proportion); collections on the payment date.
  */
 export default class ReportService {
   static async sales(from: string, to: string) {
-    const totals = await deliveredSales(from, to).count('* as count').sum('total as amount').first()
+    const totals = await salesRevenue(from, to)
 
-    const byProduct = await deliveredSales(from, to)
+    const instantByProduct = await instantSales(from, to)
       .join('sale_items', 'sale_items.sale_id', 'sales.id')
       .groupBy('sale_items.product_id')
       .select('sale_items.product_id')
       .max('sale_items.product_name as product_name')
       .sum('sale_items.quantity as quantity')
       .sum('sale_items.line_total as amount')
-      .orderBy('amount', 'desc')
+    const bookingByProduct = await bookingDeliveries(from, to)
+      .join('sale_delivery_items', 'sale_delivery_items.sale_delivery_id', 'sale_deliveries.id')
+      .join('sale_items', 'sale_items.id', 'sale_delivery_items.sale_item_id')
+      .groupBy('sale_items.product_id')
+      .select('sale_items.product_id')
+      .max('sale_items.product_name as product_name')
+      .sum('sale_delivery_items.quantity as quantity')
+      .sum('sale_delivery_items.line_total as amount')
 
-    const daily = await deliveredSales(from, to)
+    // Quantities and amounts in hundredths, so the sums stay exact.
+    const products = new Map<string, { name: string; quantity: number; amount: number }>()
+    for (const row of [...instantByProduct, ...bookingByProduct]) {
+      const current = products.get(row.product_id)
+      if (current) {
+        current.quantity += toPaise(row.quantity)
+        current.amount += toPaise(row.amount)
+      } else {
+        products.set(row.product_id, {
+          name: row.product_name,
+          quantity: toPaise(row.quantity),
+          amount: toPaise(row.amount),
+        })
+      }
+    }
+
+    const instantDaily = await instantSales(from, to)
       .groupBy('sales.delivered_date')
       .select('sales.delivered_date as date')
-      .sum('total as amount')
-      .orderBy('date', 'asc')
+      .sum('sales.total as amount')
+    const bookingDaily = await bookingDeliveries(from, to)
+      .groupBy('sale_deliveries.delivered_date')
+      .select('sale_deliveries.delivered_date as date')
+      .sum('sale_deliveries.amount as amount')
+
+    const days = new Map<string, number>()
+    for (const row of [...instantDaily, ...bookingDaily]) {
+      const key = dateKey(row.date)
+      days.set(key, (days.get(key) ?? 0) + toPaise(row.amount))
+    }
 
     return {
       from,
       to,
-      count: Number(totals?.count ?? 0),
-      amount: money(totals?.amount),
-      by_product: byProduct.map((row) => ({
-        product_id: row.product_id,
-        product_name: row.product_name,
-        quantity: money(row.quantity),
-        amount: money(row.amount),
-      })),
-      daily: daily.map((row) => ({
-        date: row.date,
-        amount: money(row.amount),
-      })),
+      count: totals.count,
+      amount: fromPaise(totals.paise),
+      by_product: [...products.entries()]
+        .sort(([, a], [, b]) => b.amount - a.amount)
+        .map(([productId, row]) => ({
+          product_id: productId,
+          product_name: row.name,
+          quantity: fromPaise(row.quantity),
+          amount: fromPaise(row.amount),
+        })),
+      daily: [...days.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([date, paise]) => ({ date, amount: fromPaise(paise) })),
     }
   }
 
@@ -171,12 +243,13 @@ export default class ReportService {
   }
 
   /**
-   * Net profit = sales (with tax, on the delivered date) − expenses −
+   * Net profit = sales (with tax; instant sales on the sale date, bookings
+   * on each delivery's date) − expenses −
    * wages paid (wage payments by payment date). Changed on 2026-11-16 from
    * "sales without tax − wages earned" at the owner's request.
    */
   private static async netProfitFor(from: string, to: string) {
-    const sales = await deliveredSales(from, to).sum('total as total').first()
+    const sales = await salesRevenue(from, to)
     const expenses = await db
       .from('expenses')
       .whereBetween('expense_date', [from, to])
@@ -188,7 +261,7 @@ export default class ReportService {
       .sum('amount as total')
       .first()
 
-    const salesTotal = toPaise(sales?.total)
+    const salesTotal = sales.paise
     const expenseTotal = toPaise(expenses?.total)
     const paidTotal = toPaise(wagesPaid?.total)
     return {

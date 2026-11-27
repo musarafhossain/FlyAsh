@@ -187,7 +187,10 @@ All endpoints require auth except the ones marked 🌐.
 | **Sales** | `GET /sales` | List (search, type, status, from, to), paginated |
 | | `POST /sales` | Create (customer_id **or** new_customer, items[] with price only, transport / discount / tax_percent, initial payment) |
 | | `GET/PUT/DELETE /sales/:id` | View / edit / soft delete |
-| | `POST /sales/:id/deliver` | Booking → delivered (`delivered_date`) |
+| | `POST /sales/:id/deliver` | Delivers everything left as one delivery → delivered (`delivered_date`) |
+| | `POST /sales/:id/deliveries` | One partial delivery of a booking (date, quantity per item, note); delivered automatically when nothing is left |
+| | `DELETE /sales/:id/deliveries/:deliveryId` | Remove a delivery (quantities go back to "left") |
+| | `POST /sales/:id/close` | Close a booking at what was delivered (the bill shrinks) → delivered |
 | | `POST /sales/:id/cancel` | Booking → cancelled |
 | | `POST /sales/:id/payments` · `DELETE /sales/:id/payments/:paymentId` | Add / remove payment |
 | | `GET /sales/upcoming-deliveries` | Booked, not delivered, paginated |
@@ -502,7 +505,7 @@ All server data goes through `ApiClient`, so caching is done there once for ever
 |---|---|
 | products | products |
 | customers | customers, sales, dashboard, reports |
-| sales (incl. payments, deliver, cancel) | sales, customers, dashboard, reports |
+| sales (incl. payments, deliveries, close, cancel) | sales, customers, dashboard, reports |
 | labours | labours, attendance, wages, dashboard, reports |
 | attendance | attendance, labours, wages, dashboard, reports |
 | wage payments | wages, labours, dashboard, reports |

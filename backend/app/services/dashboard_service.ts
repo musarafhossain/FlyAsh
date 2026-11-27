@@ -1,7 +1,8 @@
 import db from '@adonisjs/lucid/services/db'
 import Sale from '#models/sale'
 import Labour from '#models/labour'
-import { money } from '#helpers/money'
+import { fromPaise, money } from '#helpers/money'
+import { salesRevenue } from '#services/report_service'
 import { startOfMonth, today } from '#helpers/dates'
 
 /**
@@ -12,12 +13,8 @@ export default class DashboardService {
     const date = today()
     const notDeletedSales = () => db.from('sales').whereNull('deleted_at')
 
-    const todaySales = await notDeletedSales()
-      .where('status', 'delivered')
-      .where('delivered_date', date)
-      .count('* as count')
-      .sum('total as amount')
-      .first()
+    // Instant sales on the sale date, bookings on each delivery's date.
+    const todaySales = await salesRevenue(date, date)
 
     // Delivered sales and open bookings, like the customer list's dues.
     const due = await notDeletedSales()
@@ -55,7 +52,7 @@ export default class DashboardService {
 
     return {
       date,
-      today_sales: { amount: money(todaySales?.amount), count: Number(todaySales?.count ?? 0) },
+      today_sales: { amount: fromPaise(todaySales.paise), count: todaySales.count },
       total_due: money(due?.total),
       deliveries_today: Number(deliveriesToday?.count ?? 0),
       overdue_deliveries: Number(overdue?.count ?? 0),
