@@ -19,7 +19,7 @@ Map<String, Object?> body(RequestOptions o) =>
 
 String money(Decimal d) => d.toStringAsFixed(2);
 
-/// In-memory suppliers, raw materials and purchases (10-Purchases-Plan §5).
+/// In-memory suppliers, raw materials and purchases (07-API §13).
 class FakePurchases {
   final requests = <RequestOptions>[];
   int _next = 500;

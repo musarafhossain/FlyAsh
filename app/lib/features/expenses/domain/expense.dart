@@ -56,7 +56,7 @@ class ExpenseInput {
   };
 }
 
-/// Expenses API (07-API §13). Methods throw a `Failure` on error.
+/// Expenses API (07-API §12). Methods throw a `Failure` on error.
 abstract interface class ExpensesRepository {
   /// GET /expenses?page&from&to&category&search (newest first);
   /// `extra['period_total']` is the total of the whole filtered range.

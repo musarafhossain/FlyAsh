@@ -52,7 +52,7 @@ export default class SalesController {
     }
 
     const sales = await query
-      .orderBy('sales.sale_date', 'desc')
+      .orderBy('sales.created_at', 'desc')
       .orderBy('sales.id', 'desc')
       .paginate(page, limit)
 
@@ -67,7 +67,7 @@ export default class SalesController {
     const { page = 1, limit = DEFAULT_LIMIT } = await request.validateUsing(paginationValidator)
     const sales = await this.listQuery()
       .where('sales.customer_id', customer.id)
-      .orderBy('sales.sale_date', 'desc')
+      .orderBy('sales.created_at', 'desc')
       .orderBy('sales.id', 'desc')
       .paginate(page, limit)
     return paginated(response, sales, 'customers.sales_list')

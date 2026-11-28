@@ -23,7 +23,8 @@ export default class RawMaterialsController {
     const materials = await RawMaterial.query()
       .if(search, (q) => q.where('name', 'like', `%${search}%`))
       .if(active !== undefined, (q) => q.where('is_active', active!))
-      .orderBy('name', 'asc')
+      .orderBy('created_at', 'desc')
+      .orderBy('id', 'desc')
       .paginate(page, limit)
 
     return paginated(response, materials, 'raw_materials.list')

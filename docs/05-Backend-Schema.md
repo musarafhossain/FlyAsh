@@ -46,9 +46,14 @@ erDiagram
     labours ||--o{ attendances : has
     users ||--o{ sales : "created_by"
     users ||--o{ expenses : "created_by"
+    suppliers ||--o{ purchases : supplies
+    purchases ||--|{ purchase_items : contains
+    purchases ||--o{ purchase_payments : "paid by"
+    raw_materials ||--o{ purchase_items : "bought as"
+    users ||--o{ purchases : "created_by"
 ```
 
-All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `sale_deliveries` · `sale_delivery_items` · `labours` · `attendances` · `expenses` · `app_versions`
+All tables: `users` · `auth_access_tokens` · `password_reset_otps` · `factory_settings` · `products` · `customers` · `sales` · `sale_items` · `sale_payments` · `sale_deliveries` · `sale_delivery_items` · `labours` · `attendances` · `expenses` · `app_versions` · `suppliers` · `raw_materials` · `purchases` · `purchase_items` · `purchase_payments`
 
 ---
 
@@ -112,6 +117,8 @@ The row is deleted after a successful reset, so the reset token is single use. O
 | gst_number | VARCHAR(15) | yes | NULL | Optional GSTIN (e.g. `19ABCDE1234F1Z5`), upper case; printed on receipts (migration 0027) |
 | invoice_prefix | VARCHAR(10) | no | 'INV-' | |
 | last_invoice_no | INT UNSIGNED | no | 0 | Counter for invoice numbers; locked (`FOR UPDATE`) and +1 inside the sale transaction |
+| purchase_prefix | VARCHAR(10) | no | 'PUR-' | Purchase number prefix, editable in Settings → Factory profile (migration 0032) |
+| last_purchase_no | INT UNSIGNED | no | 0 | Counter for purchase numbers; locked (`FOR UPDATE`) and +1 inside the purchase transaction, like `last_invoice_no` (migration 0032) |
 | updated_by | CHAR(36) FK → users.id | yes | NULL | |
 | created_at / updated_at | DATETIME | no | | |
 
@@ -170,6 +177,8 @@ Customer totals (`total_sales`, `total_paid`, `total_due`, `booking_due`, `sales
 **Indexes:** `(status, delivered_date)`, `(payment_status)`, `(sale_date)`, `(customer_id)`, `(deleted_at)`; since migration 0028 also `(deleted_at, sale_date, id)` (the sales list), `(type, sale_date)` (Instant / Booking tabs) and `(customer_id, status)` (a customer's sales and dues). Migration 0030 removes the unused planned-delivery fields.
 
 **More indexes (migration 0028, 2026-11-16)** — each matches a list or report query: `sale_payments (sale_id, payment_date)`, `expenses (category, expense_date)`, `labours (created_at)`, `labours (joining_date, left_date)` (who works on a date), `products (created_at)`, `users (created_at)` (lists newest first), `customers (is_active, created_at)`.
+
+**Newest-first indexes (migration 0033, 2026-11-29)** — every list now sorts by `created_at desc, id desc`: `sales (deleted_at, created_at)`, `purchases (deleted_at, created_at)`, `expenses (created_at)`, `suppliers (created_at)`, `raw_materials (created_at)`.
 `total`, `tax_amount`, `paid_amount`, `due_amount` and `payment_status` are written **only** by `SaleService.recalculate()`.
 
 ### 3.8 `sale_items`
@@ -295,7 +304,83 @@ Dropped by migration 0020. An expense's category is now plain text on the expens
 
 **Unique:** `(platform, build_number)`. The latest = highest active `build_number` for the platform.
 
-> **Purchases (migration 0032):** tables `suppliers`, `raw_materials`, `purchases`, `purchase_items`, `purchase_payments` and `factory_settings.purchase_prefix / last_purchase_no`, see [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §2.
+### 3.17 `suppliers` (migration 0032)
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | app | |
+| name | VARCHAR(150) | no | | |
+| phone | VARCHAR(15) | yes | NULL | Unique when present |
+| address | VARCHAR(500) | yes | NULL | |
+| notes | TEXT | yes | NULL | |
+| is_active | TINYINT(1) | no | 1 | Inactive suppliers are hidden from the picker |
+| created_by | CHAR(36) FK → users.id | yes | NULL | |
+| created_at / updated_at | DATETIME | no | | |
+
+Supplier due is **not stored**. It is calculated from purchases (§4.5).
+
+### 3.18 `raw_materials` (migration 0032)
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | app | |
+| name | VARCHAR(100) | no | | Unique (e.g. Fly Ash, Cement, Stone Dust; these 3 are added by the migration) |
+| default_price | DECIMAL(12,2) | no | 0.00 | Pre-filled on the purchase form, can be changed per line |
+| is_active | TINYINT(1) | no | 1 | |
+| created_at / updated_at | DATETIME | no | | |
+
+There is no unit: like products, the quantity is just a number.
+
+### 3.19 `purchases` (migration 0032)
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | app | |
+| purchase_no | VARCHAR(20) | no | | Unique, e.g. `PUR-000001` (`purchase_prefix` + `last_purchase_no`) |
+| supplier_id | CHAR(36) FK → suppliers.id | no | | |
+| purchase_date | DATE | no | | Business date (factory's today by default). A purchase is always "received" on this date |
+| subtotal | DECIMAL(12,2) | no | 0.00 | Σ line_total |
+| transport_charge | DECIMAL(12,2) | no | 0.00 | |
+| discount | DECIMAL(12,2) | no | 0.00 | |
+| tax_percent | DECIMAL(5,2) | no | 0.00 | |
+| tax_amount | DECIMAL(12,2) | no | 0.00 | |
+| total | DECIMAL(12,2) | no | 0.00 | |
+| paid_amount | DECIMAL(12,2) | no | 0.00 | Σ payments |
+| due_amount | DECIMAL(12,2) | no | 0.00 | total − paid |
+| payment_status | ENUM('paid','partial','due') | no | 'due' | |
+| notes | TEXT | yes | NULL | Bill / challan number can go here |
+| created_by | CHAR(36) FK → users.id | yes | NULL | |
+| created_at / updated_at | DATETIME | no | | |
+| deleted_at | DATETIME | yes | NULL | Soft delete, like sales |
+
+**Indexes:** `(purchase_date)`, `(supplier_id, purchase_date)`, `(payment_status)`, `(deleted_at, created_at)` (migration 0033, for the newest-first list).
+
+Unlike sales, purchases have no bookings, deliveries, cancel or close, and no stock tracking.
+
+### 3.20 `purchase_items` (migration 0032)
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | |
+| purchase_id | CHAR(36) FK → purchases.id (cascade) | no | |
+| raw_material_id | CHAR(36) FK → raw_materials.id | no | |
+| raw_material_name | VARCHAR(100) | no | Snapshot |
+| quantity | DECIMAL(12,2) | no | > 0 |
+| unit_price | DECIMAL(12,2) | no | ≥ 0 |
+| line_total | DECIMAL(12,2) | no | quantity × unit_price |
+
+### 3.21 `purchase_payments` (migration 0032)
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| id | CHAR(36) PK (UUID v7) | | |
+| purchase_id | CHAR(36) FK → purchases.id (cascade) | no | |
+| amount | DECIMAL(12,2) | no | > 0, not more than the current due |
+| payment_date | DATE | no | Not before the purchase date, not in the future |
+| method | ENUM('cash','upi','bank','other') | no | Same as sale payments |
+| note | VARCHAR(255) | yes | |
+| created_by | CHAR(36) FK → users.id | yes | |
+| created_at / updated_at | DATETIME | no | | 
 
 ---
 
@@ -318,11 +403,14 @@ payment_status = paid_amount = 0 ? 'due' : (due_amount = 0 ? 'paid' : 'partial')
 sales        = Σ sales.total (with tax)   WHERE type='instant' AND status='delivered' AND deleted_at IS NULL AND sale_date BETWEEN from AND to
              + Σ sale_deliveries.amount   (bookings, sale not deleted or cancelled) WHERE delivered_date BETWEEN from AND to
              -- each partial delivery counts on its own date (since 2026-11-27)
+purchases    = Σ purchases.total WHERE deleted_at IS NULL AND purchase_date BETWEEN from AND to
 expenses     = Σ expenses.amount WHERE expense_date BETWEEN from AND to
-net_profit   = sales − expenses
+net_profit   = sales − purchases − expenses
 ```
 
-> `net_profit = sales − purchases − expenses`; purchases count in full on the purchase date, deleted ones do not count ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §4.3).
+Purchases count on the **purchase date** at their full total (paid or not), the same way sales count on the delivered date and not on the payment date. Deleted purchases do not count.
+
+> **No double counting:** record raw materials (Fly Ash, Cement, Stone Dust) as purchases, not as expenses. Expense categories are free text, so nothing blocks them, but the same bill must not be entered in both places. Old expense rows stay as they are, so past months do not change.
 
 ### 4.3 Customer due
 
@@ -334,6 +422,36 @@ sales_count = COUNT(sales)       with the same filter
 -- open bookings count (their due is owed on delivery); cancelled and deleted sales do not.
 -- The same rule is used for the dashboard's total_due and the dues report.
 
+```
+
+### 4.4 `PurchaseService.recalculate(purchase)`, run in the same transaction after any item or payment change
+
+```
+line_total     = quantity × unit_price
+subtotal       = Σ line_total
+taxable        = subtotal + transport_charge − discount      -- reject if < 0
+tax_amount     = round(taxable × tax_percent / 100, 2)
+total          = taxable + tax_amount
+paid_amount    = Σ purchase_payments.amount                  -- reject if > total
+due_amount     = total − paid_amount
+payment_status = paid_amount = 0 ? 'due' : (due_amount = 0 ? 'paid' : 'partial')
+```
+
+Purchase rules:
+
+- **Create:** `supplier_id`, or `new_supplier { name, phone? }` created in the same transaction. A date, ≥ 1 item, optional transport, discount and tax, and an optional first payment `payment { amount, method, note? }`. Paying nothing is allowed (status `due`).
+- **Edit:** items, charges, date, supplier and notes can change. The new total cannot be lower than what is already paid (400, `purchases.payments_over_total`).
+- **Payments:** add one while due > 0 (amount ≤ due), or delete one. Each change recalculates the purchase.
+- **Delete purchase:** soft delete (`deleted_at`). It leaves the lists, the supplier due and the net profit.
+- **Delete supplier:** only when it has no purchases, otherwise 409 (deactivate it instead).
+- **Delete raw material:** only when no purchase uses it, otherwise 409.
+- Every write runs in one transaction and ends with `recalculate`; the purchase number is taken from `factory_settings.last_purchase_no` (`FOR UPDATE`, +1).
+
+### 4.5 Supplier due
+
+```
+supplier_due       = Σ purchases.due_amount WHERE supplier_id = :id AND deleted_at IS NULL
+total_supplier_due = the same over all suppliers            -- dashboard card
 ```
 
 ---
@@ -510,10 +628,11 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 { "today_sales": { "amount": "48500.00", "count": 6 },
   "total_due": "126400.00", "deliveries_today": 3,
   "present_today": 13, "labours_total": 15, "month_expenses": "18250.00",
+  "month_purchases": "64200.00", "supplier_due": "21500.00",
   "recent_sales": [ /* 5 × SaleListItem */ ] }
 ```
 
-> Also `month_purchases` and `supplier_due` ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.2).
+`month_purchases` = Σ purchases.total from the 1st of this month to today. `supplier_due` = Σ due_amount of all purchases (§4.5). The app shows them as "This month's purchases" and "Supplier due" (tap → purchases filtered by due / partial).
 
 ### 5.9 Reports
 
@@ -522,10 +641,41 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | `GET /reports/sales?from&to` | `{ count, amount, by_product: [{ product_id, product_name, quantity, amount }], daily: [{ date, amount }] }` |
 | `GET /reports/dues?page&limit` | Paginated `{ customer_id, name, phone, total_due, oldest_due_date }` + `grand_total` |
 | `GET /reports/expenses?from&to` | `{ total, by_category: [{ name, amount, percent }] }` |
-| `GET /reports/net-profit?from&to` | `{ sales, expenses, net_profit, monthly: [{ month, sales, expenses, net_profit }] }` (sales with tax; instant sales on the sale date, bookings on each delivery's date) |
+| `GET /reports/net-profit?from&to` | `{ sales, purchases, expenses, net_profit, monthly: [{ month, sales, purchases, expenses, net_profit }] }` (sales with tax; instant sales on the sale date, bookings on each delivery's date; purchases on the purchase date, §4.2) |
 | `GET /reports/collections?from&to` | `{ total, by_method: [{ method, amount }], daily: [{ date, amount }] }` |
+| `GET /reports/supplier-dues?page&limit` | Paginated `{ supplier_id, name, phone, total_due, oldest_due_date, purchases_count }` + `grand_total`. Only suppliers with due > 0, highest due first |
 
-> Net profit has `purchases` in the totals and monthly rows; `GET /reports/supplier-dues` lists suppliers with a due ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.1).
+### 5.11 Suppliers, raw materials, purchases
+
+| Endpoint | Request body | `data` |
+|---|---|---|
+| `GET /suppliers?search&is_active&page&limit` | — | Paginated `Supplier` (each with `total_due`) |
+| `POST /suppliers` · `PUT /suppliers/:id` | `{ name, phone?, address?, notes? }` | `Supplier` |
+| `GET /suppliers/:id` | — | `Supplier` + `total_due`, `purchases_count` |
+| `PATCH /suppliers/:id/status` | `{ is_active }` | `Supplier` |
+| `DELETE /suppliers/:id` | — | `null` (409 if it has purchases) |
+| `GET /suppliers/:id/purchases?page&limit` | — | Paginated `PurchaseListItem` |
+| `GET /raw-materials?search&is_active&page&limit` | — | Paginated `RawMaterial` |
+| `POST /raw-materials` · `PUT /raw-materials/:id` | `{ name, default_price? }` | `RawMaterial` |
+| `PATCH /raw-materials/:id/status` | `{ is_active }` | `RawMaterial` |
+| `DELETE /raw-materials/:id` | — | `null` (409 if used) |
+| `GET /purchases?search&supplier_id&payment_status&from&to&page&limit` | — | Paginated `PurchaseListItem` + `summary { total, paid, due }` (search: purchase no., supplier name or phone) |
+| `POST /purchases` · `PUT /purchases/:id` | see below | `Purchase` |
+| `GET /purchases/:id` · `DELETE /purchases/:id` | — | `Purchase` with items and payments / `null` |
+| `POST /purchases/:id/payments` | `{ amount, payment_date, method, note? }` | `Purchase` |
+| `DELETE /purchases/:id/payments/:paymentId` | — | `Purchase` |
+
+```jsonc
+// POST /purchases (PUT has the same body without "payment")
+{ "supplier_id": "0193…",            // or "new_supplier": { "name": "Roy Traders", "phone": "9876543210" }
+  "purchase_date": "2026-12-05",
+  "items": [{ "raw_material_id": "0193…", "quantity": "12", "unit_price": "1450" }],
+  "transport_charge": "800", "discount": "0", "tax_percent": "0",
+  "notes": "Challan 4471",
+  "payment": { "amount": "10000", "method": "cash" } }   // optional first payment
+```
+
+**List order:** purchases, suppliers and raw materials are newest first (`created_at desc, id desc`, migration 0033). The supplier dues report stays highest due first.
 
 ### 5.10 Settings, app version
 
@@ -548,6 +698,7 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | quantity | > 0, max 2 decimals |
 | dates | `YYYY-MM-DD`. Attendance, payments and expenses cannot be in the future |
 | sale | ≥ 1 item. `discount ≤ subtotal + transport_charge` |
+| purchase | ≥ 1 item (max 50). Purchase date defaults to today and cannot be in the future. `unit_price` defaults to the raw material's `default_price`. `discount ≤ subtotal + transport_charge`. Edited total ≥ paid (400). Payment ≤ due, payment date not before the purchase date and not in the future |
 | names | Trimmed, 1–100 characters |
 | `limit` | 1–100, default 20. `page` ≥ 1 |
 
@@ -556,6 +707,6 @@ For a paginated list with an extra total, `data` is `{ items, page, limit, total
 | Seeder | Content | Environment |
 |---|---|---|
 | `factory_settings_seeder` | One row with defaults | all |
-| `dev_sample_seeder` | 5 products, 30 customers, 80 sales, 12 labours with 2 months of attendance, 50 expenses | development only |
+| `dev_sample_seeder` | 5 products, 30 customers, 80 sales, 12 labours with 2 months of attendance, prices for the 3 raw materials + Sand, 5 suppliers, 25 purchases with payments, 50 expenses | development only |
 
 The first user is **not** seeded. It is created with `node ace user:create`.

@@ -40,6 +40,7 @@ export default class SuppliersController {
     } else {
       query.orderBy('suppliers.created_at', 'desc')
     }
+    query.orderBy('suppliers.id', 'desc')
 
     const suppliers = await query.paginate(page, limit)
     return paginated(response, suppliers, 'suppliers.list', {

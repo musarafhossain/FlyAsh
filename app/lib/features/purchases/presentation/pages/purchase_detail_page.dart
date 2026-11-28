@@ -31,7 +31,7 @@ import '../../data/purchases_repository_impl.dart';
 import '../../domain/purchase.dart';
 import '../purchase_actions.dart';
 
-/// Purchase detail (10-Raw-Material-Purchases-Plan §6): purchase no. and
+/// Purchase detail (03-AppFlow §8.1): purchase no. and
 /// payment status → supplier card (Call / WhatsApp, opens the supplier) →
 /// items → money summary (subtotal, transport, discount, tax, total, paid,
 /// due) → payments. Actions: Edit (app bar), ⋮ → Add payment · Delete;

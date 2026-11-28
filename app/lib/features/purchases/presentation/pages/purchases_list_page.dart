@@ -28,7 +28,7 @@ import '../purchase_actions.dart';
 import '../widgets/purchase_filter_sheet.dart';
 import '../widgets/purchase_list_items.dart';
 
-/// Purchases list (03-AppFlow §5.x, 10-Purchases-Plan §7): totals of every
+/// Purchases list (03-AppFlow §8.1): totals of every
 /// matching purchase (total / paid / due), search by purchase no., supplier
 /// or phone (400 ms debounce), filter sheet (date + payment status),
 /// infinite scroll. Cards on phones and tablets, a table on desktop.

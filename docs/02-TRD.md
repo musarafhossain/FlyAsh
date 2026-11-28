@@ -153,7 +153,7 @@ There are two kinds of time values, and they follow different rules:
 - Query params: `page` (default `1`), `limit` (default `20`, max `100`). **Every list in the app asks for 20** (`kPageSize` in `core/network/api_client.dart`) and loads the next 20 near the end — also Attendance (since 2026-11-16: `GET /attendance` is paged, search on the server, `summary` for the whole day).
 - Search: `search=<text>`
 - Filters: plain params, for example `status=due&type=booking&from=2026-11-01&to=2026-11-30`
-- Sorting: a sensible default per list (newest first). Optional `sort=name&order=asc` only where the UI needs it.
+- Sorting: every list is newest first (`created_at desc, id desc`), except customers with a due (largest due first) and attendance (by name). Optional `sort=name&order=asc` only where the UI needs it.
 
 ### 4.5 Endpoints (v1)
 
@@ -211,7 +211,7 @@ All endpoints require auth except the ones marked 🌐.
 
 Full request and response fields are defined in **05-Backend-Schema**.
 
-> **Purchases:** `/suppliers`, `/raw-materials`, `/purchases` (+ `/purchases/:id/payments`), `/suppliers/:id/purchases` and `/reports/supplier-dues`, see [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §5.
+> **Purchases:** `/suppliers`, `/raw-materials`, `/purchases` (+ `/purchases/:id/payments`), `/suppliers/:id/purchases` and `/reports/supplier-dues`, see [07-API §13](07-API-Reference.md#13-suppliers-raw-materials--purchases).
 
 ## 5. Backend (AdonisJS)
 
@@ -674,7 +674,7 @@ Only what protects the money logic:
 
 ## 13. Future Technical Considerations (not in v1)
 
-- **Raw material purchases:** 5 tables (migration 0032), `PurchaseService.recalculate()` like sales, purchases subtracted in net profit. Details: [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md).
+- **Raw material purchases:** 5 tables (migration 0032), `PurchaseService.recalculate()` like sales, purchases subtracted in net profit. Details: [05-Backend-Schema](05-Backend-Schema.md) §3.17–3.21, §4.4.
 
 - **Offline entry (Phase 2):** local SQLite (`drift`) + an outbox queue. Records get a client UUID so sync is safe to retry.
 - **iOS / macOS:** the same Flutter code. Needs a Mac and an Apple Developer account.

@@ -173,7 +173,7 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [x] Installed on the owner's phone; the real database `flyash` started clean on 2026-11-16 (users, tokens and factory profile kept)
 
 ### Step 18 · Raw material purchases ✅
-- [x] API: migrations + models for suppliers, raw materials, purchases, items, payments; `PurchaseService.recalculate()`; endpoints ([10-Raw-Material-Purchases-Plan](10-Raw-Material-Purchases-Plan.md) §5)
+- [x] API: migrations + models for suppliers, raw materials, purchases, items, payments; `PurchaseService.recalculate()`; endpoints ([07-API §13](07-API-Reference.md#13-suppliers-raw-materials--purchases))
 - [x] API: net profit = sales − purchases − expenses; dashboard `month_purchases`, `supplier_due`
 - [ ] Stop new expenses in the Fly Ash / Cement / Stone Dust categories (no double counting)
 - [x] App: Purchases, Suppliers, Raw materials screens; Reports 4th card; dashboard cards; Bengali strings

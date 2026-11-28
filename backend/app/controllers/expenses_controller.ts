@@ -32,7 +32,7 @@ export default class ExpensesController {
 
     const expenses = await this.applyFilters(Expense.query(), filters)
       .preload('creator', (q) => q.select('id', 'name'))
-      .orderBy('expense_date', 'desc')
+      .orderBy('created_at', 'desc')
       .orderBy('id', 'desc')
       .paginate(page, limit)
 

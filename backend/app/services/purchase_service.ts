@@ -38,7 +38,7 @@ export type PurchasePaymentInput = {
 }
 
 /**
- * Raw material purchase rules (10-Raw-Material-Purchases-Plan). Like sales
+ * Raw material purchase rules (05-Backend-Schema §4.4, 07-API §13). Like sales
  * but with no bookings, deliveries, status or cancel. Every change runs in
  * one transaction and ends with recalculate().
  */

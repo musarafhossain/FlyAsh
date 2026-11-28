@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Document** | Complete REST API reference (every endpoint, payload and response case) |
-| **Version** | 1.9 (suppliers, raw materials and purchases with partial payments; purchases in net profit and dashboard; labours and attendance are non-financial; no wage fields, wage endpoints or wage payments; UUID ids; products without unit / cost; sales tax; optional customer phone; free-text expense category) |
-| **Date** | 2026-11-15 |
-| **Source** | Every response below was captured from the running API (`backend/`); long lists are shortened to 2 items |
+| **Version** | 1.10 (supplier, raw material and purchase API moved in from the old purchases plan doc; suppliers, raw materials and purchases with partial payments; purchases in net profit and dashboard; labours and attendance are non-financial; no wage fields, wage endpoints or wage payments; UUID ids; products without unit / cost; sales tax; optional customer phone; free-text expense category) |
+| **Date** | 2026-11-29 |
+| **Source** | Every response below was captured from the running API (`backend/`); long lists are shortened to 2 items. The purchase examples in §13 are built from the models and validators |
 | **Related docs** | 02-TRD §4 (API standards) · 05-Backend-Schema (tables, calculations) |
 
 ---
@@ -279,38 +279,57 @@ X-Business-Timezone: Asia/Kolkata
 | 34 | `PUT` | [`/sales/:id`](#put-salesid) | 🔒 | Edit a sale |
 | 35 | `DELETE` | [`/sales/:id`](#delete-salesid) | 🔒 | Delete a sale |
 | 36 | `POST` | [`/sales/:id/deliver`](#post-salesiddeliver) | 🔒 | Deliver everything left of a booking |
-| 36a | `POST` | [`/sales/:id/deliveries`](#post-salesiddeliveries) | 🔒 | Add a (partial) delivery |
-| 36b | `DELETE` | [`/sales/:id/deliveries/:deliveryId`](#delete-salesiddeliveriesdeliveryid) | 🔒 | Remove a delivery |
-| 36c | `POST` | [`/sales/:id/close`](#post-salesidclose) | 🔒 | Close a booking at what was delivered |
-| 37 | `POST` | [`/sales/:id/cancel`](#post-salesidcancel) | 🔒 | Cancel a booking |
-| 38 | `POST` | [`/sales/:id/payments`](#post-salesidpayments) | 🔒 | Add a payment |
-| 39 | `DELETE` | [`/sales/:id/payments/:paymentId`](#delete-salesidpaymentspaymentid) | 🔒 | Remove a payment |
-| 41 | `GET` | [`/labours`](#get-labours) | 🔒 | List labours |
-| 42 | `POST` | [`/labours`](#post-labours) | 🔒 | Add a labour |
-| 43 | `GET` | [`/labours/:id`](#get-laboursid) | 🔒 | Get a labour |
-| 44 | `PUT` | [`/labours/:id`](#put-laboursid) | 🔒 | Edit a labour |
-| 45 | `PATCH` | [`/labours/:id/status`](#patch-laboursidstatus) | 🔒 | Activate / deactivate |
-| 46 | `GET` | [`/attendance`](#get-attendance) | 🔒 | Attendance for a day |
-| 47 | `PUT` | [`/attendance`](#put-attendance) | 🔒 | Save attendance |
-| 48 | `GET` | [`/labours/:id/attendance`](#get-laboursidattendance) | 🔒 | A labour's month calendar |
-| 53 | `GET` | [`/expenses`](#get-expenses) | 🔒 | List expenses |
-| 54 | `POST` | [`/expenses`](#post-expenses) | 🔒 | Add an expense |
-| 55 | `GET` | [`/expenses/:id`](#get-expensesid) | 🔒 | Get an expense |
-| 56 | `PUT` | [`/expenses/:id`](#put-expensesid) | 🔒 | Edit an expense |
-| 57 | `DELETE` | [`/expenses/:id`](#delete-expensesid) | 🔒 | Delete an expense |
-| 58 | `GET` | [`/expense-categories`](#get-expense-categories) | 🔒 | Category suggestions |
-| 59 | `GET` | [`/dashboard`](#get-dashboard) | 🔒 | Dashboard |
-| 60 | `GET` | [`/reports/sales`](#get-reportssales) | 🔒 | Sales report |
-| 61 | `GET` | [`/reports/dues`](#get-reportsdues) | 🔒 | Dues report |
-| 62 | `GET` | [`/reports/expenses`](#get-reportsexpenses) | 🔒 | Expense report |
-| 64 | `GET` | [`/reports/net-profit`](#get-reportsnet-profit) | 🔒 | Net profit report |
-| 65 | `GET` | [`/reports/collections`](#get-reportscollections) | 🔒 | Collection report |
-| 66 | `GET` | [`/settings/factory`](#get-settingsfactory) | 🔒 | Factory profile |
-| 67 | `PUT` | [`/settings/factory`](#put-settingsfactory) | 🔒 | Edit factory profile |
+| 37 | `POST` | [`/sales/:id/deliveries`](#post-salesiddeliveries) | 🔒 | Add a (partial) delivery |
+| 38 | `DELETE` | [`/sales/:id/deliveries/:deliveryId`](#delete-salesiddeliveriesdeliveryid) | 🔒 | Remove a delivery |
+| 39 | `POST` | [`/sales/:id/close`](#post-salesidclose) | 🔒 | Close a booking at what was delivered |
+| 40 | `POST` | [`/sales/:id/cancel`](#post-salesidcancel) | 🔒 | Cancel a booking |
+| 41 | `POST` | [`/sales/:id/payments`](#post-salesidpayments) | 🔒 | Add a payment |
+| 42 | `DELETE` | [`/sales/:id/payments/:paymentId`](#delete-salesidpaymentspaymentid) | 🔒 | Remove a payment |
+| 43 | `GET` | [`/labours`](#get-labours) | 🔒 | List labours |
+| 44 | `POST` | [`/labours`](#post-labours) | 🔒 | Add a labour |
+| 45 | `GET` | [`/labours/:id`](#get-laboursid) | 🔒 | Get a labour |
+| 46 | `PUT` | [`/labours/:id`](#put-laboursid) | 🔒 | Edit a labour |
+| 47 | `PATCH` | [`/labours/:id/status`](#patch-laboursidstatus) | 🔒 | Activate / deactivate |
+| 48 | `GET` | [`/attendance`](#get-attendance) | 🔒 | Attendance for a day |
+| 49 | `PUT` | [`/attendance`](#put-attendance) | 🔒 | Save attendance |
+| 50 | `GET` | [`/labours/:id/attendance`](#get-laboursidattendance) | 🔒 | A labour's month calendar |
+| 51 | `GET` | [`/expenses`](#get-expenses) | 🔒 | List expenses |
+| 52 | `POST` | [`/expenses`](#post-expenses) | 🔒 | Add an expense |
+| 53 | `GET` | [`/expenses/:id`](#get-expensesid) | 🔒 | Get an expense |
+| 54 | `PUT` | [`/expenses/:id`](#put-expensesid) | 🔒 | Edit an expense |
+| 55 | `DELETE` | [`/expenses/:id`](#delete-expensesid) | 🔒 | Delete an expense |
+| 56 | `GET` | [`/expense-categories`](#get-expense-categories) | 🔒 | Category suggestions |
+| 57 | `GET` | [`/suppliers`](#get-suppliers) | 🔒 | List suppliers |
+| 58 | `POST` | [`/suppliers`](#post-suppliers) | 🔒 | Add a supplier |
+| 59 | `GET` | [`/suppliers/:id`](#get-suppliersid) | 🔒 | Get a supplier |
+| 60 | `PUT` | [`/suppliers/:id`](#put-suppliersid) | 🔒 | Edit a supplier |
+| 61 | `PATCH` | [`/suppliers/:id/status`](#patch-suppliersidstatus) | 🔒 | Activate / deactivate |
+| 62 | `DELETE` | [`/suppliers/:id`](#delete-suppliersid) | 🔒 | Delete a supplier |
+| 63 | `GET` | [`/suppliers/:id/purchases`](#get-suppliersidpurchases) | 🔒 | A supplier's purchases |
+| 64 | `GET` | [`/raw-materials`](#get-raw-materials) | 🔒 | List raw materials |
+| 65 | `POST` | [`/raw-materials`](#post-raw-materials) | 🔒 | Add a raw material |
+| 66 | `GET` | [`/raw-materials/:id`](#get-raw-materialsid) | 🔒 | Get a raw material |
+| 67 | `PUT` | [`/raw-materials/:id`](#put-raw-materialsid) | 🔒 | Edit a raw material |
+| 68 | `PATCH` | [`/raw-materials/:id/status`](#patch-raw-materialsidstatus) | 🔒 | Activate / deactivate |
+| 69 | `DELETE` | [`/raw-materials/:id`](#delete-raw-materialsid) | 🔒 | Delete a raw material |
+| 70 | `GET` | [`/purchases`](#get-purchases) | 🔒 | List purchases |
+| 71 | `POST` | [`/purchases`](#post-purchases) | 🔒 | Save a purchase |
+| 72 | `GET` | [`/purchases/:id`](#get-purchasesid) | 🔒 | Get a purchase |
+| 73 | `PUT` | [`/purchases/:id`](#put-purchasesid) | 🔒 | Edit a purchase |
+| 74 | `DELETE` | [`/purchases/:id`](#delete-purchasesid) | 🔒 | Delete a purchase |
+| 75 | `POST` | [`/purchases/:id/payments`](#post-purchasesidpayments) | 🔒 | Add a payment |
+| 76 | `DELETE` | [`/purchases/:id/payments/:paymentId`](#delete-purchasesidpaymentspaymentid) | 🔒 | Remove a payment |
+| 77 | `GET` | [`/dashboard`](#get-dashboard) | 🔒 | Dashboard |
+| 78 | `GET` | [`/reports/sales`](#get-reportssales) | 🔒 | Sales report |
+| 79 | `GET` | [`/reports/dues`](#get-reportsdues) | 🔒 | Dues report |
+| 80 | `GET` | [`/reports/expenses`](#get-reportsexpenses) | 🔒 | Expense report |
+| 81 | `GET` | [`/reports/net-profit`](#get-reportsnet-profit) | 🔒 | Net profit report |
+| 82 | `GET` | [`/reports/collections`](#get-reportscollections) | 🔒 | Collection report |
+| 83 | `GET` | [`/reports/supplier-dues`](#get-reportssupplier-dues) | 🔒 | Supplier dues report |
+| 84 | `GET` | [`/settings/factory`](#get-settingsfactory) | 🔒 | Factory profile |
+| 85 | `PUT` | [`/settings/factory`](#put-settingsfactory) | 🔒 | Edit factory profile |
 
-**67 endpoints.** 🔒 = needs a Bearer token · 🌐 = public
-
-> Supplier, raw material and purchase endpoints (`/suppliers`, `/raw-materials`, `/purchases`, `/purchases/:id/payments`, `/suppliers/:id/purchases`, `/reports/supplier-dues`) are documented in [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §5.
+**85 endpoints.** 🔒 = needs a Bearer token · 🌐 = public
 
 ---
 
@@ -1880,7 +1899,7 @@ Every customer response includes `total_sales`, `total_paid`, `total_due`, `book
 
 **List customers** · 🔒 Bearer token
 
-Newest first; with `has_due=true` sorted by highest due.
+Newest first (`created_at desc, id desc`); with `has_due=true` sorted by highest due.
 
 **Query parameters**
 
@@ -2390,7 +2409,7 @@ All totals are calculated by the server: `subtotal = Σ qty × unit_price`, `tax
 
 **List sales** · 🔒 Bearer token
 
-Newest sale date first. Each item includes `customer { id, name, phone }`.
+Newest first by creation time (`created_at desc, id desc`, since 2026-11-29; was by sale date). Each item includes `customer { id, name, phone }`.
 
 **Query parameters**
 
@@ -4367,7 +4386,7 @@ The category is **free text** stored on the expense (for example "Labour Tiffin"
 
 **List expenses** · 🔒 Bearer token
 
-Newest first, plus `period_total` for the filtered range (all pages).
+Newest first by creation time (`created_at desc, id desc`; since 2026-11-29, was by expense date), plus `period_total` for the filtered range (all pages).
 
 **Query parameters**
 
@@ -4641,9 +4660,615 @@ A plain list of names for the suggestion chips in the expense form: categories u
 
 ---
 
-## 13. Dashboard & reports
+## 13. Suppliers, raw materials & purchases
 
-> Net profit subtracts purchases (`purchases` in totals and monthly rows); the dashboard has `month_purchases` and `supplier_due` ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6).
+A purchase is like a sale in the other direction. The factory buys raw materials from a supplier and pays now, later, or in parts. There are no bookings, deliveries, cancel, stock or units. Tables and the calculation are in 05-Backend-Schema §3.17–3.21, §4.4–4.5 and §5.11. Net profit is sales − purchases − expenses (§14).
+
+> The examples in this section are built from the models and validators. They were not captured from a running API like the other sections.
+
+**Rules**
+
+- Every purchase has one supplier. Send `supplier_id`, or `new_supplier` to create the supplier in the same request.
+- Each item is a raw material, a quantity (max 2 decimals) and a unit price. The unit price defaults to the raw material's `default_price`.
+- `subtotal` = Σ quantity × unit price. `tax_amount` = (subtotal + transport − discount) × tax % ÷ 100. `total` = subtotal + transport − discount + tax.
+- `paid_amount` = sum of the payments. `due_amount` = total − paid. `payment_status` is `paid` (due 0), `partial` (some paid) or `due` (nothing paid).
+- `purchase_no` comes from `factory_settings.purchase_prefix` and `last_purchase_no`, for example `PUR-0042`.
+- A payment cannot be more than the due amount, and cannot be dated before the purchase date. An edit cannot bring the total below the amount already paid, or move the purchase date after the first payment.
+- Deleting a purchase is a soft delete. Its payments go with it.
+- A supplier or raw material that is used in purchases cannot be deleted (409). Deactivate it instead.
+- Lists are newest first by creation time (`created_at desc, id desc`, since 2026-11-29). The one exception is `GET /suppliers?has_due=true`, which is highest due first.
+
+**Business errors** (❌ **400 Bad Request**)
+
+| Message key | Message (en) |
+|---|---|
+| `purchases.select_supplier` | Select a supplier or add a new one |
+| `purchases.discount_too_big` | Discount cannot be more than subtotal + transport charge |
+| `purchases.payment_over_due` | Payment cannot be more than the due amount (₹{due}) |
+| `purchases.payment_before_purchase` | Payment date cannot be before the purchase date |
+| `purchases.date_after_payment` | Purchase date cannot be after the first payment |
+| `purchases.payments_over_total` | Payments (₹{paid}) cannot be more than the total (₹{total}) |
+
+### GET /suppliers
+
+**List suppliers** · 🔒 Bearer token
+
+Each supplier has its purchase totals (`total_purchases`, `total_paid`, `total_due`, `purchases_count`).
+
+**Query parameters**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `page` | integer | no | ≥ 1, default `1` |
+| `limit` | integer | no | 1–100, default `20` |
+| `search` | string | no | Name or phone, max 100 |
+| `has_due` | boolean | no | `true`: only suppliers with a due, highest due first |
+| `active` | boolean | no | Filter by status |
+
+**Example request**
+
+```http
+GET /api/v1/suppliers?has_due=true&page=1&limit=2
+```
+
+**Responses**
+
+✅ **200 OK** · Success
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Suppliers fetched successfully",
+  "data": {
+    "items": [
+      {
+        "id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+        "name": "Maa Tara Cement Agency",
+        "phone": "9832012345",
+        "address": "Durgapur",
+        "notes": null,
+        "is_active": true,
+        "created_by": "01a1defe-5b00-7000-8000-000000000001",
+        "created_at": "2026-11-20T09:12:40.000Z",
+        "updated_at": "2026-11-20T09:12:40.000Z",
+        "total_purchases": "58200.00",
+        "total_paid": "30000.00",
+        "total_due": "28200.00",
+        "purchases_count": 3
+      },
+      {
+        "id": "01a1e2c4-8a22-7c3d-8e44-5b6c7d8e9f02",
+        "name": "Bose Stone Chips",
+        "phone": null,
+        "address": null,
+        "notes": null,
+        "is_active": true,
+        "created_by": "01a1defe-5b00-7000-8000-000000000001",
+        "created_at": "2026-11-18T07:40:05.000Z",
+        "updated_at": "2026-11-18T07:40:05.000Z",
+        "total_purchases": "12400.00",
+        "total_paid": "0.00",
+        "total_due": "12400.00",
+        "purchases_count": 1
+      }
+    ],
+    "page": 1,
+    "limit": 2,
+    "total": 2,
+    "last_page": 1
+  }
+}
+```
+
+---
+
+### POST /suppliers
+
+**Add a supplier** · 🔒 Bearer token
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `name` | string | yes | 1–100 chars |
+| `phone` | string \| null | no | 10 digits, starts with 6–9; unique when given |
+| `address` | string \| null | no | max 500 |
+| `notes` | string \| null | no | max 1000 |
+
+**Example request**
+
+```http
+POST /api/v1/suppliers
+Content-Type: application/json
+
+{
+  "name": "Maa Tara Cement Agency",
+  "phone": "9832012345",
+  "address": "Durgapur"
+}
+```
+
+**Responses**
+
+✅ **201 Created** · `"Supplier created successfully"`. `data` is the supplier, in the same shape as a list item (totals `0.00`, `purchases_count` 0).
+
+❌ **400 Bad Request** · `suppliers.phone_taken`: "This phone belongs to {name}" · ❌ **422** · Validation failed
+
+---
+
+### GET /suppliers/:id
+
+**Get a supplier** · 🔒 Bearer token
+
+✅ **200 OK** · `"Supplier fetched successfully"`. `data` is the supplier with its totals.
+
+❌ **404 Not Found** · No such supplier
+
+---
+
+### PUT /suppliers/:id
+
+**Edit a supplier** · 🔒 Bearer token
+
+Same body as `POST /suppliers`.
+
+✅ **200 OK** · `"Supplier updated successfully"`. `data` is the supplier.
+
+❌ **400 Bad Request** · `suppliers.phone_taken` · ❌ **404 Not Found** · ❌ **422** · Validation failed
+
+---
+
+### PATCH /suppliers/:id/status
+
+**Activate or deactivate a supplier** · 🔒 Bearer token
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `is_active` | boolean | yes | — |
+
+✅ **200 OK** · `"Supplier activated"` or `"Supplier deactivated"`. `data` is the supplier.
+
+---
+
+### DELETE /suppliers/:id
+
+**Delete a supplier** · 🔒 Bearer token
+
+✅ **200 OK** · `"Supplier deleted successfully"`, `data: null`
+
+❌ **409 Conflict** · Has purchases
+
+```json
+{
+  "success": false,
+  "status_code": 409,
+  "message": "Supplier has purchases. Deactivate them instead",
+  "data": null
+}
+```
+
+---
+
+### GET /suppliers/:id/purchases
+
+**A supplier's purchases** · 🔒 Bearer token
+
+Takes `page` and `limit`. Newest first. Items have the same shape as `GET /purchases`, but there is no `summary`.
+
+✅ **200 OK** · `"Supplier purchases fetched successfully"` · ❌ **404 Not Found** · No such supplier
+
+---
+
+### GET /raw-materials
+
+**List raw materials** · 🔒 Bearer token
+
+**Query parameters**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `page` | integer | no | ≥ 1, default `1` |
+| `limit` | integer | no | 1–100, default `20` |
+| `search` | string | no | Name, max 100 |
+| `active` | boolean | no | Filter by status |
+
+**Example request**
+
+```http
+GET /api/v1/raw-materials?active=true&page=1&limit=2
+```
+
+**Responses**
+
+✅ **200 OK** · Success
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Raw materials fetched successfully",
+  "data": {
+    "items": [
+      {
+        "id": "01a1e2c5-1b33-7d4e-9f55-6c7d8e9f0a13",
+        "name": "Cement (bag)",
+        "default_price": "1450.00",
+        "is_active": true,
+        "created_at": "2026-11-20T09:10:02.000Z",
+        "updated_at": "2026-11-20T09:10:02.000Z"
+      },
+      {
+        "id": "01a1e2c5-0c11-7a2b-8d33-4a5b6c7d8e24",
+        "name": "Fly ash (ton)",
+        "default_price": "900.00",
+        "is_active": true,
+        "created_at": "2026-11-18T07:35:44.000Z",
+        "updated_at": "2026-11-18T07:35:44.000Z"
+      }
+    ],
+    "page": 1,
+    "limit": 2,
+    "total": 4,
+    "last_page": 2
+  }
+}
+```
+
+---
+
+### POST /raw-materials
+
+**Add a raw material** · 🔒 Bearer token
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `name` | string | yes | 1–100 chars, unique |
+| `default_price` | money | yes | ≥ 0. Fills the unit price on a new purchase item |
+
+**Example request**
+
+```http
+POST /api/v1/raw-materials
+Content-Type: application/json
+
+{
+  "name": "Cement (bag)",
+  "default_price": "1450"
+}
+```
+
+✅ **201 Created** · `"Raw material created successfully"`. `data` is the raw material.
+
+❌ **422** · Validation failed (for example the name is taken)
+
+---
+
+### GET /raw-materials/:id
+
+**Get a raw material** · 🔒 Bearer token
+
+✅ **200 OK** · `"Raw material fetched successfully"` · ❌ **404 Not Found**
+
+---
+
+### PUT /raw-materials/:id
+
+**Edit a raw material** · 🔒 Bearer token
+
+Same body as `POST /raw-materials`. Changing `default_price` does not change old purchases.
+
+✅ **200 OK** · `"Raw material updated successfully"` · ❌ **404 Not Found** · ❌ **422** · Validation failed
+
+---
+
+### PATCH /raw-materials/:id/status
+
+**Activate or deactivate a raw material** · 🔒 Bearer token
+
+Body `{ "is_active": true }`. ✅ **200 OK** · `"Raw material activated"` or `"Raw material deactivated"`
+
+---
+
+### DELETE /raw-materials/:id
+
+**Delete a raw material** · 🔒 Bearer token
+
+✅ **200 OK** · `"Raw material deleted successfully"`, `data: null`
+
+❌ **409 Conflict** · Used in purchases
+
+```json
+{
+  "success": false,
+  "status_code": 409,
+  "message": "Raw material is used in purchases. Deactivate it instead",
+  "data": null
+}
+```
+
+---
+
+### GET /purchases
+
+**List purchases** · 🔒 Bearer token
+
+Newest first (`created_at desc, id desc`), plus a `summary` of total, paid and due for the filtered list (all pages).
+
+**Query parameters**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `page` | integer | no | ≥ 1, default `1` |
+| `limit` | integer | no | 1–100, default `20` |
+| `search` | string | no | Purchase number, or supplier name or phone |
+| `supplier_id` | uuid | no | — |
+| `payment_status` | string | no | `paid` · `partial` · `due` · `unpaid` (= partial or due) |
+| `from` | date | no | Purchase date from |
+| `to` | date | no | Purchase date to |
+
+**Example request**
+
+```http
+GET /api/v1/purchases?payment_status=unpaid&page=1&limit=1
+```
+
+**Responses**
+
+✅ **200 OK** · Success
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Purchases fetched successfully",
+  "data": {
+    "items": [
+      {
+        "id": "01a1e2c6-3d44-7e5f-8a66-7d8e9f0a1b35",
+        "purchase_no": "PUR-0042",
+        "supplier_id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+        "purchase_date": "2026-11-28",
+        "subtotal": "17400.00",
+        "transport_charge": "800.00",
+        "discount": "0.00",
+        "tax_percent": "0.00",
+        "tax_amount": "0.00",
+        "total": "18200.00",
+        "paid_amount": "10000.00",
+        "due_amount": "8200.00",
+        "payment_status": "partial",
+        "notes": "Challan 4471",
+        "created_by": "01a1defe-5b00-7000-8000-000000000001",
+        "created_at": "2026-11-28T10:05:12.000Z",
+        "updated_at": "2026-11-28T10:05:12.000Z",
+        "supplier": {
+          "id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+          "name": "Maa Tara Cement Agency",
+          "phone": "9832012345"
+        }
+      }
+    ],
+    "page": 1,
+    "limit": 1,
+    "total": 4,
+    "last_page": 4,
+    "summary": {
+      "total": "70600.00",
+      "paid": "30000.00",
+      "due": "40600.00"
+    }
+  }
+}
+```
+
+---
+
+### POST /purchases
+
+**Save a purchase** · 🔒 Bearer token
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `supplier_id` | uuid | one of the two | An existing supplier |
+| `new_supplier` | object | one of the two | `{name, phone?, address?}`, same rules as `POST /suppliers`. Created with the purchase |
+| `purchase_date` | date | no | Default today, not future |
+| `items` | array | yes | 1–50 items |
+| `items[].raw_material_id` | uuid | yes | Must exist |
+| `items[].quantity` | number | yes | 0.01–9999999999.99, max 2 decimals |
+| `items[].unit_price` | money | no | Default: the raw material's `default_price` |
+| `transport_charge` | money | no | Default `0` |
+| `discount` | money | no | Default `0`; not more than subtotal + transport |
+| `tax_percent` | number | no | 0–100, max 2 decimals, default `0` |
+| `notes` | string \| null | no | max 1000 |
+| `payment` | object | no | Money paid now: `{amount > 0, method?, note?}`. `method` is `cash` · `upi` · `bank` · `other`; `note` max 500. Dated on the purchase date |
+
+**Example request**
+
+```http
+POST /api/v1/purchases
+Content-Type: application/json
+
+{
+  "supplier_id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+  "purchase_date": "2026-11-28",
+  "items": [
+    { "raw_material_id": "01a1e2c5-1b33-7d4e-9f55-6c7d8e9f0a13", "quantity": "12", "unit_price": "1450" }
+  ],
+  "transport_charge": "800",
+  "discount": "0",
+  "tax_percent": "0",
+  "notes": "Challan 4471",
+  "payment": { "amount": "10000", "method": "cash" }
+}
+```
+
+**Responses**
+
+✅ **201 Created** · `"Purchase saved successfully"`. `data` is the full purchase (see `GET /purchases/:id`).
+
+❌ **400 Bad Request** · `purchases.select_supplier`, `purchases.discount_too_big`, `purchases.payment_over_due`, `suppliers.phone_taken` (new supplier) · ❌ **422** · Validation failed
+
+---
+
+### GET /purchases/:id
+
+**Get a purchase** · 🔒 Bearer token
+
+The purchase with its supplier, items and payments. Payments are newest first by payment date.
+
+**Responses**
+
+✅ **200 OK** · Success
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Purchase fetched successfully",
+  "data": {
+    "id": "01a1e2c6-3d44-7e5f-8a66-7d8e9f0a1b35",
+    "purchase_no": "PUR-0042",
+    "supplier_id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+    "purchase_date": "2026-11-28",
+    "subtotal": "17400.00",
+    "transport_charge": "800.00",
+    "discount": "0.00",
+    "tax_percent": "0.00",
+    "tax_amount": "0.00",
+    "total": "18200.00",
+    "paid_amount": "10000.00",
+    "due_amount": "8200.00",
+    "payment_status": "partial",
+    "notes": "Challan 4471",
+    "created_at": "2026-11-28T10:05:12.000Z",
+    "updated_at": "2026-11-28T10:05:12.000Z",
+    "supplier": {
+      "id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+      "name": "Maa Tara Cement Agency",
+      "phone": "9832012345",
+      "address": "Durgapur"
+    },
+    "items": [
+      {
+        "id": "01a1e2c6-3d50-7a11-9b22-8e9f0a1b2c46",
+        "purchase_id": "01a1e2c6-3d44-7e5f-8a66-7d8e9f0a1b35",
+        "raw_material_id": "01a1e2c5-1b33-7d4e-9f55-6c7d8e9f0a13",
+        "raw_material_name": "Cement (bag)",
+        "quantity": "12.00",
+        "unit_price": "1450.00",
+        "line_total": "17400.00",
+        "created_at": "2026-11-28T10:05:12.000Z",
+        "updated_at": "2026-11-28T10:05:12.000Z"
+      }
+    ],
+    "payments": [
+      {
+        "id": "01a1e2c6-3d58-7c33-8d44-9f0a1b2c3d57",
+        "purchase_id": "01a1e2c6-3d44-7e5f-8a66-7d8e9f0a1b35",
+        "payment_date": "2026-11-28",
+        "amount": "10000.00",
+        "method": "cash",
+        "note": null,
+        "created_by": { "id": "01a1defe-5b00-7000-8000-000000000001", "name": "Owner" },
+        "created_at": "2026-11-28T10:05:12.000Z",
+        "updated_at": "2026-11-28T10:05:12.000Z"
+      }
+    ],
+    "created_by": { "id": "01a1defe-5b00-7000-8000-000000000001", "name": "Owner" }
+  }
+}
+```
+
+❌ **404 Not Found** · No such purchase (or deleted)
+
+---
+
+### PUT /purchases/:id
+
+**Edit a purchase** · 🔒 Bearer token
+
+Same body as `POST /purchases` without `payment`. The items are replaced and the totals are recalculated. Payments stay.
+
+✅ **200 OK** · `"Purchase updated successfully"`. `data` is the full purchase.
+
+❌ **400 Bad Request** · `purchases.payments_over_total`, `purchases.date_after_payment`, `purchases.discount_too_big`, `purchases.select_supplier` · ❌ **404 Not Found** · ❌ **422** · Validation failed
+
+---
+
+### DELETE /purchases/:id
+
+**Delete a purchase** · 🔒 Bearer token
+
+Soft delete. The purchase leaves every list, total and report.
+
+✅ **200 OK** · `"Purchase deleted successfully"`, `data: null` · ❌ **404 Not Found**
+
+---
+
+### POST /purchases/:id/payments
+
+**Add a payment** · 🔒 Bearer token
+
+**Request body**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `amount` | money | yes | > 0, not more than the due |
+| `payment_date` | date | no | Default today; not future, not before the purchase date |
+| `method` | string | no | `cash` · `upi` · `bank` · `other` |
+| `note` | string \| null | no | max 500 |
+
+**Example request**
+
+```http
+POST /api/v1/purchases/01a1e2c6-3d44-7e5f-8a66-7d8e9f0a1b35/payments
+Content-Type: application/json
+
+{
+  "amount": "8200",
+  "payment_date": "2026-11-29",
+  "method": "upi"
+}
+```
+
+**Responses**
+
+✅ **201 Created** · `"Payment added"`. `data` is the full purchase with the new paid, due and status.
+
+❌ **400 Bad Request** · `purchases.payment_over_due` · `purchases.payment_before_purchase` · ❌ **404 Not Found** · ❌ **422** · Validation failed
+
+```json
+{
+  "success": false,
+  "status_code": 400,
+  "message": "Payment cannot be more than the due amount (₹8200.00)",
+  "data": null
+}
+```
+
+---
+
+### DELETE /purchases/:id/payments/:paymentId
+
+**Remove a payment** · 🔒 Bearer token
+
+Deletes one payment (a mistake). Paid, due and status are recalculated.
+
+✅ **200 OK** · `"Payment removed"`. `data` is the full purchase. · ❌ **404 Not Found** · No such purchase or payment
+
+---
+
+
+## 14. Dashboard & reports
+
+> Net profit subtracts purchases (`purchases` in totals and monthly rows); the dashboard has `month_purchases` and `supplier_due`. Purchases are in [§13](#13-suppliers-raw-materials--purchases); the calculation is in 05-Backend-Schema §4.2.
 
 Sales count on the **delivered date**; collections on the **payment date**. `from`/`to` default to the 1st of the current month → today. **Net profit** = sales with tax − expenses (no wages since API v1.8). The app shows only the net profit report; the other report endpoints stay for API use.
 
@@ -5036,8 +5661,66 @@ GET /api/v1/reports/collections?from=2026-11-01&to=2026-11-15
 
 ---
 
+### GET /reports/supplier-dues
 
-## 14. Settings
+**Supplier dues report** · 🔒 Bearer token
+
+Money the factory still owes, one row per supplier, highest due first. Only purchases that are not deleted and have a due count. `grand_total` is the due of all suppliers (all pages).
+
+**Query parameters**
+
+| Field | Type | Required | Rules / notes |
+|---|---|---|---|
+| `page` | integer | no | ≥ 1, default `1` |
+| `limit` | integer | no | 1–100, default `20` |
+
+**Example request**
+
+```http
+GET /api/v1/reports/supplier-dues?page=1&limit=2
+```
+
+**Responses**
+
+✅ **200 OK** · Success
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "Supplier dues report fetched successfully",
+  "data": {
+    "items": [
+      {
+        "supplier_id": "01a1e2c4-7f10-7b2a-9c11-3f4e5a6b7c81",
+        "name": "Maa Tara Cement Agency",
+        "phone": "9832012345",
+        "total_due": "28200.00",
+        "oldest_due_date": "2026-11-20",
+        "purchases_count": 2
+      },
+      {
+        "supplier_id": "01a1e2c4-8a22-7c3d-8e44-5b6c7d8e9f02",
+        "name": "Bose Stone Chips",
+        "phone": null,
+        "total_due": "12400.00",
+        "oldest_due_date": "2026-11-18",
+        "purchases_count": 1
+      }
+    ],
+    "page": 1,
+    "limit": 2,
+    "total": 2,
+    "last_page": 1,
+    "grand_total": "40600.00"
+  }
+}
+```
+
+---
+
+
+## 15. Settings
 
 ### GET /settings/factory
 

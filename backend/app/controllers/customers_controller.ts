@@ -42,6 +42,7 @@ export default class CustomersController {
     } else {
       query.orderBy('customers.created_at', 'desc')
     }
+    query.orderBy('customers.id', 'desc')
 
     const customers = await query.paginate(page, limit)
     return paginated(response, customers, 'customers.list', {

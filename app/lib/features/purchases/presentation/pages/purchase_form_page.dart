@@ -63,7 +63,7 @@ class _ItemRow {
   }
 }
 
-/// New purchase, or edit one (10-Raw-Material-Purchases-Plan):
+/// New purchase, or edit one (03-AppFlow §8.1):
 /// supplier (pick, or add a new one inline) → date → items (raw material
 /// fills the price, editable) → transport, discount, tax → payment made
 /// now (new purchases only) → notes. The summary bar shows Total · Due

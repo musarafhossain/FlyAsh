@@ -42,7 +42,7 @@ The app supports **multiple users with equal access** (no roles). There is no si
 | G4 | Attendance in under 1 minute per day | One switch per labour (Present / Absent), saved at once |
 | G5 | Real net profit | Net profit = sales (with tax) − expenses, for any period |
 
-> **Raw material purchases:** net profit = sales − purchases − expenses ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md)).
+> **Raw material purchases:** net profit = sales − purchases − expenses ([05-Backend-Schema](05-Backend-Schema.md) §4.2, [07-API §13](07-API-Reference.md#13-suppliers-raw-materials--purchases)).
 
 ## 3. Users
 
@@ -84,7 +84,6 @@ The app supports **multiple users with equal access** (no roles). There is no si
 - iOS and macOS apps *(Phase 2)*
 - Production tracking, brick stock
 - Roles and permissions (in v1 all users have the same access)
-- Suppliers, raw materials and purchases with partial later payments, see [10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md)
 - GST invoicing and tax reports
 - SMS or WhatsApp automation (reminders)
 
@@ -221,7 +220,7 @@ Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: 
 | REP-7 | **Export** any report as PDF or Excel | P1 |
 | REP-8 | **Product sales** (on the Reports screen, 2026-11-29) | For the chosen period, each product sold: quantity and amount (before tax), highest amount first. Counts what was delivered in the period (instant sales and booking deliveries), from `GET /reports/sales` `by_product`. Also a "Product sales" table in the PDF / Excel export | P1 |
 
-> **Purchases** are the 4th figure in this report ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6).
+> **Purchases** are the 4th figure in this report ([07-API](07-API-Reference.md) §14).
 
 ### 5.11 Settings (SET)
 
@@ -324,7 +323,7 @@ All calculations are done **on the server**. The app only displays the results. 
 | **Net profit** | `sales with tax (delivered in period) − expenses (in period)` |
 | Collections | Money actually received, counted by payment date (separate from profit) |
 
-> `− purchases (full total by purchase date)` is part of the formula ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §4.3).
+> `− purchases (full total by purchase date)` is part of the formula ([05-Backend-Schema](05-Backend-Schema.md) §4.2).
 
 ### 6.5 Dashboard definitions
 
@@ -336,7 +335,7 @@ All calculations are done **on the server**. The app only displays the results. 
 | Present today | Labours marked present today |
 | This month's expenses | Σ expenses from the 1st of the month to today |
 
-> Cards for this month's purchases and the supplier due (taps open Purchases, the due one with `?status=unpaid`) ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.2).
+> Cards for this month's purchases and the supplier due (taps open Purchases, the due one with `?status=unpaid`) ([07-API](07-API-Reference.md) §14, [03-AppFlow](03-AppFlow.md) §4).
 
 ## 7. Non-Functional Requirements
 
@@ -362,7 +361,7 @@ All calculations are done **on the server**. The app only displays the results. 
 | **v1.0 (MVP)** | Everything in §5 marked P0 and P1, on Android, Web and Windows |
 | **v1.x** | P2 items (biometric lock), report polish, feedback fixes |
 | **Phase 2** | Offline data entry with sync, iOS/macOS, Play Store listing |
-| **Built** | Raw material purchases and suppliers with partial later payments ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md)) |
+| **Built** | Raw material purchases and suppliers with partial later payments ([03-AppFlow](03-AppFlow.md) §8.1, [07-API §13](07-API-Reference.md#13-suppliers-raw-materials--purchases)) |
 | **Later** | Production and stock, roles and permissions, WhatsApp due reminders |
 
 ## 9. Assumptions

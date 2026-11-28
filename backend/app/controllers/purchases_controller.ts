@@ -37,7 +37,7 @@ export default class PurchasesController {
     } = await request.validateUsing(listPurchasesValidator)
 
     const purchases = await this.applyFilters(this.listQuery(), filters)
-      .orderBy('purchases.purchase_date', 'desc')
+      .orderBy('purchases.created_at', 'desc')
       .orderBy('purchases.id', 'desc')
       .paginate(page, limit)
 
@@ -68,7 +68,7 @@ export default class PurchasesController {
     const { page = 1, limit = DEFAULT_LIMIT } = await request.validateUsing(paginationValidator)
     const purchases = await this.listQuery()
       .where('purchases.supplier_id', supplier.id)
-      .orderBy('purchases.purchase_date', 'desc')
+      .orderBy('purchases.created_at', 'desc')
       .orderBy('purchases.id', 'desc')
       .paginate(page, limit)
     return paginated(response, purchases, 'suppliers.purchases_list')

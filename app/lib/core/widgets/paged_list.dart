@@ -32,7 +32,8 @@ class PagedListController extends ChangeNotifier {
 
 /// A paginated API list (`page` + `limit`) with every state handled:
 /// skeleton while loading, error + retry, empty state, pull to refresh, and
-/// the next page loaded when the user scrolls near the end.
+/// the next page loaded when the user scrolls near the end. When the rows
+/// do not fill a big screen, the next page loads without a scroll.
 ///
 /// Pull to refresh and Retry skip the API cache. With [itemId], optimistic
 /// patches ([optimisticProvider]) show at once: a row being deleted
@@ -82,7 +83,8 @@ class PagedList<T> extends ConsumerStatefulWidget {
   /// this list's rows (default: generic rows). Desktop shows a table.
   final Widget? skeleton;
 
-  /// The item's id, to apply optimistic patches.
+  /// The item's id, to apply optimistic patches and to skip a row that a
+  /// later page sends again (rows added or deleted while paging).
   final String Function(T item)? itemId;
 
   @override
@@ -91,6 +93,7 @@ class PagedList<T> extends ConsumerStatefulWidget {
 
 class _PagedListState<T> extends ConsumerState<PagedList<T>> {
   final List<T> _items = [];
+  final ScrollController _scroll = ScrollController();
   int _page = 0;
   int _total = 0;
   bool _hasMore = true;
@@ -127,6 +130,7 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
   @override
   void dispose() {
     widget.controller?.removeListener(_onController);
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -153,7 +157,7 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
     try {
       for (var p = 1; p <= pages; p++) {
         last = await widget.fetch(p);
-        fresh.addAll(last.items);
+        fresh.addAll(_unseen(fresh, last.items));
         if (!last.hasMore) break;
       }
     } catch (_) {
@@ -186,7 +190,7 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
       if (!mounted || generation != _generation) return;
       setState(() {
         if (_page == 0) _loadedAt = started;
-        _items.addAll(result.items);
+        _items.addAll(_unseen(_items, result.items));
         _page = result.page;
         _total = result.total;
         _hasMore = result.hasMore;
@@ -196,8 +200,26 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
     } finally {
       if (mounted && generation == _generation) {
         setState(() => _loading = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _fillScreen());
       }
     }
+  }
+
+  /// [incoming] without the rows already in [shown]. A row added while
+  /// paging pushes the others down, so the next page can repeat one.
+  Iterable<T> _unseen(List<T> shown, List<T> incoming) {
+    final id = widget.itemId;
+    if (id == null) return incoming;
+    final known = shown.map(id).toSet();
+    return incoming.where((item) => known.add(id(item)));
+  }
+
+  /// Loads the next page while the rows do not reach near the bottom of the
+  /// screen: a big screen fits more than one page and has nothing to scroll.
+  void _fillScreen() {
+    if (!mounted || _loading || !_hasMore || _error != null) return;
+    if (!_scroll.hasClients) return;
+    if (_scroll.position.extentAfter < 400) _loadMore();
   }
 
   bool _onScroll(ScrollNotification n) {
@@ -259,6 +281,7 @@ class _PagedListState<T> extends ConsumerState<PagedList<T>> {
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: ListView(
+          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(gutter, gutter, gutter, gutter + 72),
           children: [

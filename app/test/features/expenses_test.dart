@@ -17,7 +17,7 @@ Map<String, Object?> body(RequestOptions o) =>
     (o.data is String ? jsonDecode(o.data as String) : o.data)
         as Map<String, Object?>;
 
-/// In-memory expenses (07-API §13). The category is plain text.
+/// In-memory expenses (07-API §12). The category is plain text.
 class FakeExpenses {
   final requests = <RequestOptions>[];
   int _next = 100;

@@ -107,7 +107,7 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
   - Web, after the app closes a page itself (Save on a form, the ← arrow): the browser history steps back too, so the closed page is not "behind" you. Example: list → edit → Save → list; browser back now goes to the page before the list, not to the edit form again. (Browser **forward** can still reopen the closed page.)
   - Web: the browser's back button follows the same rule. With the drawer, a dialog, a sheet or a menu open it closes it, keeps the page and puts the current URL back in the address bar; with nothing open it goes to the previous page.
 
-> Drawer items Purchases · Suppliers · Raw materials come after Expenses ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §7).
+> Drawer items Purchases · Suppliers · Raw materials come after Expenses (§8.1).
 
 ### 3.2 Route table (go_router)
 
@@ -127,6 +127,9 @@ Any API call returning **401** → clear the token → Login with the toast "Ses
 | `/attendance?date=` | Attendance | Tab 3 |
 | `/expenses` | Expense list | Tab 4 |
 | `/expenses/new` · `/expenses/:id/edit` | Expense form | `/expenses/:id` redirects to the edit form (no detail page) |
+| `/purchases` · `/purchases/new` · `/purchases/:id` · `/purchases/:id/edit` | Purchases | `/purchases?status=paid\|partial\|due\|unpaid` opens the list filtered (§8.1) |
+| `/suppliers` · `/suppliers/new` · `/suppliers/:id` · `/suppliers/:id/edit` | Suppliers | |
+| `/raw-materials` · `/raw-materials/new` · `/raw-materials/:id` · `/raw-materials/:id/edit` | Raw materials | |
 | `/customers` · `/customers/new` · `/customers/:id` · `/customers/:id/edit` | Customers | |
 | `/products` · `/products/new` · `/products/:id` · `/products/:id/edit` | Products | `:id` is a read-only detail page |
 | `/labours` · `/labours/new` · `/labours/:id` · `/labours/:id/edit` | Labours (tab 1) | |
@@ -148,6 +151,8 @@ Home (no greeting, name, factory or date line; the page starts with the hero car
  ├─ KPI "Deliveries today" → information only
  ├─ KPI "Present today" → /attendance (today)
  ├─ KPI "Month expenses" → /expenses
+ ├─ KPI "Month purchases" → /purchases
+ ├─ KPI "Supplier due" → /purchases?status=unpaid
  ├─ Quick: New Sale → /sales/new?type=instant
  ├─ Quick: New Booking → /sales/new?type=booking
  ├─ Quick: Attendance → /attendance
@@ -290,6 +295,51 @@ Expenses list → GET /expenses
 
 A category is **free text** saved on the expense. There is no category list to manage.
 
+### 8.1 Purchases, suppliers & raw materials
+
+Raw materials (cement, stone chips, fly ash …) are bought from suppliers. A purchase can be paid in part now and the rest later. API: [07-API §13](07-API-Reference.md#13-suppliers-raw-materials--purchases); tables and rules: [05-Backend-Schema](05-Backend-Schema.md) §3.17–3.21, §4.4–4.5.
+
+```
+Purchases list (/purchases) → GET /purchases
+ ├─ Summary card: Total · Paid · Due of the current filter (all pages)
+ ├─ Search box (purchase no., supplier name or phone; 400 ms) + filter button
+ │     └─ Filter sheet: date range and payment status; ?status= opens the list pre-filtered
+ ├─ Rows: purchase no. · supplier · date · total · status pill; infinite scroll, newest first
+ ├─ FAB → Purchase form
+ └─ Row tap → Purchase detail
+
+Purchase form (/purchases/new · /purchases/:id/edit)
+ ├─ Supplier: search picker, or add a new supplier inline
+ ├─ Date
+ ├─ Items: raw material picker · quantity · price (pre-filled from default_price, editable) · line total
+ ├─ Transport · discount · tax
+ ├─ Payment now (new purchase only; later payments are added on the detail page)
+ ├─ Notes
+ ├─ Live Total · Due (Decimal)
+ └─ Save → POST / PUT /purchases → detail · leaving with changes → "Discard changes?"
+
+Purchase detail (/purchases/:id)
+ ├─ Purchase no. and status pill · ✏ Edit in the app bar
+ ├─ Supplier card (Call / WhatsApp)
+ ├─ Items · money summary (subtotal, transport, discount, tax, total, paid, due)
+ ├─ Payments: a row per payment; long press → Delete (confirm)
+ └─ ⋮ → Add payment (amount defaults to the due) · Delete purchase (confirm)
+
+Supplier detail (/suppliers/:id)
+ ├─ Contact card (Call / WhatsApp) · totals: Purchases · Paid · Due
+ ├─ Their purchases (paginated) → Purchase detail
+ └─ ✏ Edit · ⋮ → Deactivate / Activate · Delete
+
+Raw materials (/raw-materials) ─ list · form (name, default price) · detail (✏ Edit · ⋮ → Deactivate / Delete)
+```
+
+- **Rules:** no bookings, deliveries, cancel, stock or units. A purchase counts in net profit at its full total on the purchase date.
+- **Errors:** an edit that makes the total lower than what is already paid → 400; deleting a purchase that has payments, or a supplier / raw material that is used → 409 (the dialog stays open with the message).
+- Record raw materials as **purchases, not expenses** (expense categories are free text, so nothing blocks it, but the money would be counted twice if both are used).
+- **List order:** purchases, suppliers and raw materials are newest first (migration 0033).
+- **Cache:** any purchase or payment change reloads the purchases list, the supplier, Home and Reports.
+- **Strings:** every label is in `app_en.arb` and `app_bn.arb`.
+
 ## 9. Reports (net profit)
 
 Since 2026-11-16 Reports is one screen: the net profit report (the list of six reports was removed; old `/reports/<type>` links open `/reports`).
@@ -297,18 +347,16 @@ Since 2026-11-16 Reports is one screen: the net profit report (the list of six r
 ```
 Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
  ├─ Period chips: Today · Last 7 days (today and the 6 days before) · This month (default) · Last month · Last 3 months (this month and the 2 before, from the 1st) · This year · Custom (date range picker)
- ├─ The dates · Export → PDF / Excel (made on the device; share / print / save; downloaded on the web)
- ├─ 3 stat cards: Sales (with tax) · Expenses · Net profit (red tint when a loss)
+ ├─ The dates · Export → PDF / Excel with a Purchases column (made on the device; share / print / save; downloaded on the web)
+ ├─ 4 stat cards: Sales (with tax) · Purchases · Expenses · Net profit (red tint when a loss)
  ├─ Product sales: one card, a row per product sold in the period, highest amount first: name · quantity (e.g. 12,400) · amount (before tax). "No data" when nothing was sold
- ├─ By month: bar chart of net profit per month (losses red, under a zero line; tap a bar for its value)
- │            then a card per month, newest first: month · net profit (green / red), and Sales · Expenses
+ ├─ By month: chips Net profit · Purchases pick the chart; bar chart per month (losses red, under a zero line; tap a bar for its value)
+ │            then a card per month, newest first: month · net profit (green / red), and Sales · Purchases · Expenses
  ├─ Loading: the same chips, cards, chart card and two month cards, two product rows, with pulsing placeholders where the numbers go (nothing moves when the data arrives)
  └─ Pull to refresh; any data change (sale, delivery, payment, expense …) reloads it
 ```
 
-Net profit = sales with tax (delivered in the period) − expenses.
-
-> Net profit also subtracts purchases: a 4th stat card and a Purchases line per month ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6.1). Routes `/purchases…`, `/suppliers…`, `/raw-materials…` are listed there too.
+Net profit = sales with tax (delivered in the period) − purchases (full total by purchase date) − expenses.
 
 ## 10. Users & Profile
 
@@ -373,7 +421,7 @@ flowchart TD
 | After a change | Only the screens showing the changed data reload, **in the background** (rows stay, no skeleton). E.g. a new sale reloads Sales, Customers and Home, not Products (02-TRD §7.5) |
 | Optimistic updates | Deactivate / activate, delete (rows and payments) and attendance switches change the screen at once; if the server refuses, the change is undone and its message is shown |
 | Pagination | Endless scroll: load the next page at 80% scroll, with a footer spinner. No "Showing x of y" line anywhere (lists and picker sheets) |
-| Order | **Every list shows the newest first** (sales, customers, products, labours, expenses, users; payments in a sale). On purpose not: customers filtered by "has due" (largest due first) and attendance (by name, for marking) |
+| Order | **Every list shows the newest first** by the time the record was created (`created_at desc`, then `id desc` for a stable order; since 2026-11-29 also sales, purchases, suppliers and raw materials): sales, purchases, customers, suppliers, products, raw materials, labours, expenses, users; payments in a sale. On purpose not: customers filtered by "has due" (largest due first) and attendance (by name, for marking) |
 | Search | Every search box has an ✕ to clear it. Leaving a section clears its search, so a section opened again shows everything. Attendance also goes back to **today** when you leave it (a past day picked with ‹ or the calendar is not kept) |
 | Deletes | "Keep this" / "Yes, delete". The dialog waits for the server (buttons off, spinner next to "Yes, delete"); deleted → it closes and the row goes; refused → the message shows in the dialog and as a toast, the dialog stays open until the user closes it. Rows are never removed before the server confirms |
 | Dialogs | Compact on phones: 15 px title, 40 px buttons |
