@@ -442,6 +442,8 @@
   "gstinLabel": "GSTIN",
   "salesWithTax": "বিক্রি (ট্যাক্স সহ)",
   "presetLast7Days": "গত ৭ দিন",
+  "presetLast3Months": "গত ৩ মাস",
+  "productSales": "প্রোডাক্ট বিক্রি",
   "export": "এক্সপোর্ট",
   "bookingDue": "বুকিংয়ের বাকি",
   "bookingDueAmount": "বুকিং {amount}",

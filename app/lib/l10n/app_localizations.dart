@@ -2755,6 +2755,18 @@ abstract class AppLocalizations {
   /// **'Last 7 days'**
   String get presetLast7Days;
 
+  /// No description provided for @presetLast3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get presetLast3Months;
+
+  /// No description provided for @productSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Product sales'**
+  String get productSales;
+
   /// No description provided for @export.
   ///
   /// In en, this message translates to:

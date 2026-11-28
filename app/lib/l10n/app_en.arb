@@ -723,6 +723,8 @@
   "gstinLabel": "GSTIN",
   "salesWithTax": "Sales (with tax)",
   "presetLast7Days": "Last 7 days",
+  "presetLast3Months": "Last 3 months",
+  "productSales": "Product sales",
   "export": "Export",
   "bookingDue": "Booking due",
   "bookingDueAmount": "Booking {amount}",

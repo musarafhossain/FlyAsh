@@ -32,7 +32,9 @@ import '../widgets/report_view.dart';
 
 /// Reports = net profit (03-AppFlow §9): period chips → Sales (with tax) ·
 /// Purchases · Expenses · Net profit → by month (a chart of net profit or
-/// purchases, and a card per month). Export (next to the dates) → PDF / Excel.
+/// purchases, and a card per month) → product sales (the quantity and amount
+/// sold of each product in the period). Export (next to the dates) → PDF /
+/// Excel.
 ///
 /// While loading, the same cards show with pulsing placeholders instead of
 /// the numbers, so nothing moves when the data arrives.
@@ -51,6 +53,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
   bool _chartPurchases = false;
 
   NetProfitReport? _data;
+  SalesReport? _sales;
   Object? _error;
   bool _exporting = false;
 
@@ -72,8 +75,19 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     final request = ++_request;
     setState(() => _error = null);
     try {
-      final data = await ref.read(reportsRepositoryProvider).netProfit(_range);
-      if (mounted && request == _request) setState(() => _data = data);
+      final repo = ref.read(reportsRepositoryProvider);
+      final range = _range;
+      // Both at once; the first failure shows (Future.wait rethrows it).
+      final results = await Future.wait<Object>([
+        repo.netProfit(range),
+        repo.sales(range),
+      ]);
+      if (mounted && request == _request) {
+        setState(() {
+          _data = results[0] as NetProfitReport;
+          _sales = results[1] as SalesReport;
+        });
+      }
     } on Failure catch (e) {
       if (mounted && request == _request) setState(() => _error = e);
     }
@@ -95,6 +109,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     setState(() {
       _period = p;
       _data = null;
+      _sales = null;
     });
     unawaited(_load());
   }
@@ -103,7 +118,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     final data = _data;
     if (data == null) return;
     final l = context.l10n;
-    final view = netProfitView(l, data);
+    final view = netProfitView(l, data, sales: _sales);
     setState(() => _exporting = true);
     try {
       final name = reportFileName('net-profit', '${_range.from}_${_range.to}');
@@ -139,8 +154,9 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     final l = context.l10n;
     final t = context.tokens;
     final data = _data;
+    final sales = _sales;
     final range = _range;
-    final loading = data == null;
+    final loading = data == null || sales == null;
     final net = Decimal.tryParse(data?.netProfit ?? '0') ?? Decimal.zero;
 
     return Scaffold(
@@ -163,6 +179,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                 (ReportPeriod.last7Days, l.presetLast7Days),
                 (ReportPeriod.thisMonth, l.presetThisMonth),
                 (ReportPeriod.lastMonth, l.presetLastMonth),
+                (ReportPeriod.last3Months, l.presetLast3Months),
                 (ReportPeriod.thisYear, l.presetThisYear),
                 (ReportPeriod.custom, l.presetCustom),
               ])
@@ -250,6 +267,28 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                   loading: loading,
                 ),
               ],
+            ),
+            SectionHeader(l.productSales),
+            AppCard(
+              key: const Key('productSales'),
+              child: loading
+                  ? Column(
+                      children: [
+                        const _ProductRow(row: null),
+                        Divider(height: 1, color: t.border),
+                        const _ProductRow(row: null),
+                      ],
+                    )
+                  : sales.byProduct.isEmpty
+                  ? _Empty(l.noReportData)
+                  : Column(
+                      children: [
+                        for (final (i, p) in sales.byProduct.indexed) ...[
+                          if (i > 0) Divider(height: 1, color: t.border),
+                          _ProductRow(row: p),
+                        ],
+                      ],
+                    ),
             ),
             SectionHeader(l.byMonth),
             Wrap(
@@ -407,6 +446,65 @@ class _MonthCard extends StatelessWidget {
               figure(l.purchases, m?.purchases),
               const SizedBox(width: Space.s3),
               figure(l.reportExpenses, m?.expenses),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One product: its name, then the quantity sold and its amount.
+/// [row] null = loading.
+class _ProductRow extends StatelessWidget {
+  const _ProductRow({required this.row});
+
+  final ProductSales? row;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final p = row;
+    return Padding(
+      key: p == null ? null : Key('productSales-${p.productId}'),
+      padding: const EdgeInsets.symmetric(vertical: Space.s2),
+      child: Row(
+        children: [
+          Expanded(
+            child: p == null
+                ? SkeletonLine(style: AppTypography.bodyStrong, width: 120)
+                : Text(
+                    p.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyStrong.copyWith(
+                      color: t.textPrimary,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: Space.s3),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (p == null) ...[
+                SkeletonLine(style: AppTypography.bodyStrong, width: 60),
+                SkeletonLine(style: AppTypography.caption, width: 80),
+              ] else ...[
+                Text(
+                  Fmt.count(p.quantity),
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: t.textPrimary,
+                    fontFeatures: AppTypography.tabular,
+                  ),
+                ),
+                Text(
+                  Fmt.money(p.amount),
+                  style: AppTypography.caption.copyWith(
+                    color: t.textSecondary,
+                    fontFeatures: AppTypography.tabular,
+                  ),
+                ),
+              ],
             ],
           ),
         ],

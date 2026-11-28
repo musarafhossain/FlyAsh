@@ -19,8 +19,8 @@ import '../helpers.dart';
 Reply _ok(Object? data) => (200, envelope(200, 'ok', data), {});
 
 /// `GET /reports/net-profit` (07-API §14): sales with tax − purchases −
-/// expenses,
-/// with a row per month.
+/// expenses, with a row per month; `GET /reports/sales`: what was sold of
+/// each product.
 class FakeReports {
   final requests = <RequestOptions>[];
 
@@ -48,6 +48,27 @@ class FakeReports {
           'net_profit': '6500.00',
         },
       ],
+    }),
+    'GET /reports/sales': (o) => _ok({
+      'from': o.queryParameters['from'],
+      'to': o.queryParameters['to'],
+      'count': 9,
+      'amount': '19500.00',
+      'by_product': [
+        {
+          'product_id': 1,
+          'product_name': 'Fly ash bricks',
+          'quantity': '12400.00',
+          'amount': '12000.00',
+        },
+        {
+          'product_id': 2,
+          'product_name': 'Sand',
+          'quantity': '2.50',
+          'amount': '7500.00',
+        },
+      ],
+      'daily': [],
     }),
   };
 }
@@ -105,13 +126,13 @@ void main() {
       findsOneWidget,
     ); // the card
     expect(find.byKey(const Key('reportTile-sales')), findsNothing);
-    expect(api.requests.where((r) => r.path.startsWith('/reports')), [
-      isA<RequestOptions>().having(
-        (r) => r.path,
-        'path',
-        '/reports/net-profit',
-      ),
-    ]);
+    expect(
+      api.requests
+          .where((r) => r.path.startsWith('/reports'))
+          .map((r) => r.path)
+          .toSet(),
+      {'/reports/net-profit', '/reports/sales'},
+    );
   });
 
   testWidgets('4 cards: Sales (with tax), Purchases, Expenses, Net profit', (
@@ -211,6 +232,56 @@ void main() {
       'from': '2026-10-01',
       'to': '2026-10-31',
     });
+  });
+
+  testWidgets('"Last 3 months" = this month and the 2 before, whole months', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports');
+    await tester.tap(find.byKey(const Key('period-last3Months')));
+    await tester.pumpAndSettle();
+    for (final p in ['/reports/net-profit', '/reports/sales']) {
+      expect(last(p).queryParameters, {
+        'from': '2026-09-01',
+        'to': '2026-11-16',
+      }, reason: p);
+    }
+    expect(find.text('01 Sep 2026 – 16 Nov 2026'), findsOneWidget);
+    expect(find.text('Last 3 months'), findsOneWidget);
+  });
+
+  testWidgets('product sales: quantity and amount of each product', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports');
+    expect(last('/reports/sales').queryParameters, {
+      'from': '2026-11-01',
+      'to': '2026-11-16',
+    });
+    expect(find.text('Product sales'), findsOneWidget);
+    final bricks = find.byKey(const Key('productSales-1'));
+    final sand = find.byKey(const Key('productSales-2'));
+    expect(
+      find.descendant(of: bricks, matching: find.text('Fly ash bricks')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bricks, matching: find.text('12,400')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bricks, matching: find.text('₹12,000')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sand, matching: find.text('2.5')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(bricks).dy,
+      lessThan(tester.getTopLeft(sand).dy),
+      reason: 'highest amount first',
+    );
   });
 
   testWidgets('loading: the same cards with placeholders (no layout jump)', (
@@ -341,6 +412,34 @@ void main() {
       final col = table.columns.indexWhere((c) => c.label == 'Purchases');
       expect(col, greaterThan(0));
       expect(table.rows.single[col], '₹5,000');
+      expect(v.tables, hasLength(1), reason: 'no sales → no product table');
+
+      final withSales = netProfitView(
+        l,
+        NetProfitReport.fromJson({
+          'from': '2026-11-01',
+          'to': '2026-11-16',
+          'monthly': <Object>[],
+        }),
+        sales: SalesReport.fromJson({
+          'by_product': [
+            {
+              'product_id': 1,
+              'product_name': 'Fly ash bricks',
+              'quantity': '12400.00',
+              'amount': '12000.00',
+            },
+          ],
+        }),
+      );
+      final products = withSales.tables.last;
+      expect(products.title, 'Product sales');
+      expect(products.columns.map((c) => c.label), [
+        'Product',
+        'Quantity',
+        'Amount',
+      ]);
+      expect(products.rows.single, ['Fly ash bricks', '12,400', '₹12,000']);
     });
 
     test('file names carry the report and the period', () {

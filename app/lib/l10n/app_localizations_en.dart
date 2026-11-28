@@ -1449,6 +1449,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetLast7Days => 'Last 7 days';
 
   @override
+  String get presetLast3Months => 'Last 3 months';
+
+  @override
+  String get productSales => 'Product sales';
+
+  @override
   String get export => 'Export';
 
   @override

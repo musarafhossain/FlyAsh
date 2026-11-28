@@ -1442,6 +1442,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetLast7Days => 'গত ৭ দিন';
 
   @override
+  String get presetLast3Months => 'গত ৩ মাস';
+
+  @override
+  String get productSales => 'প্রোডাক্ট বিক্রি';
+
+  @override
   String get export => 'এক্সপোর্ট';
 
   @override

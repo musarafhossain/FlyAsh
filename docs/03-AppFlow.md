@@ -296,12 +296,13 @@ Since 2026-11-16 Reports is one screen: the net profit report (the list of six r
 
 ```
 Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
- ├─ Period chips: Today · Last 7 days (today and the 6 days before) · This month (default) · Last month · This year · Custom (date range picker)
+ ├─ Period chips: Today · Last 7 days (today and the 6 days before) · This month (default) · Last month · Last 3 months (this month and the 2 before, from the 1st) · This year · Custom (date range picker)
  ├─ The dates · Export → PDF / Excel (made on the device; share / print / save; downloaded on the web)
  ├─ 3 stat cards: Sales (with tax) · Expenses · Net profit (red tint when a loss)
+ ├─ Product sales: one card, a row per product sold in the period, highest amount first: name · quantity (e.g. 12,400) · amount (before tax). "No data" when nothing was sold
  ├─ By month: bar chart of net profit per month (losses red, under a zero line; tap a bar for its value)
  │            then a card per month, newest first: month · net profit (green / red), and Sales · Expenses
- ├─ Loading: the same chips, cards, chart card and two month cards, with pulsing placeholders where the numbers go (nothing moves when the data arrives)
+ ├─ Loading: the same chips, cards, chart card and two month cards, two product rows, with pulsing placeholders where the numbers go (nothing moves when the data arrives)
  └─ Pull to refresh; any data change (sale, delivery, payment, expense …) reloads it
 ```
 

@@ -4739,7 +4739,7 @@ Every home-screen number in one call. `total_due` counts delivered sales and ope
 
 **Sales report** · 🔒 Bearer token
 
-Number of sales and amount, by product and by day.
+Number of sales and amount, by product and by day. `by_product` counts the quantity delivered in the period (instant sales by their delivered date, bookings by each delivery), amounts before tax, highest amount first. The app's Reports screen shows it as "Product sales".
 
 **Query parameters**
 

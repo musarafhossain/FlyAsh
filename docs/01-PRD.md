@@ -208,7 +208,7 @@ Priority: **P0** = must have for launch · **P1** = should have for launch · **
 
 ### 5.10 Reports (REP)
 
-Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: Today / Last 7 days / This month / Last month / This year / Custom. REP-1…4 and REP-6 were removed from the app (their API endpoints stay).
+Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: Today / Last 7 days / This month / Last month / Last 3 months (since 2026-11-29) / This year / Custom. Since 2026-11-29 it also shows the **quantity sold of each product** in the period (REP-8). REP-1…4 and REP-6 were removed from the app (their API endpoints stay).
 
 | ID | Report | Content | Priority |
 |---|---|---|---|
@@ -219,6 +219,7 @@ Since 2026-11-16 the app shows **one report, net profit** (REP-5). Its periods: 
 | REP-5 | **Net profit report** (the Reports screen) | Sales (with tax) − expenses = **net profit** for the period, with a monthly chart and a card per month | P0 |
 | REP-6 | **Collection report** | Money received (all payments) by date and method — *removed from the app on 2026-11-16 (the API endpoint stays)* | P1 |
 | REP-7 | **Export** any report as PDF or Excel | P1 |
+| REP-8 | **Product sales** (on the Reports screen, 2026-11-29) | For the chosen period, each product sold: quantity and amount (before tax), highest amount first. Counts what was delivered in the period (instant sales and booking deliveries), from `GET /reports/sales` `by_product`. Also a "Product sales" table in the PDF / Excel export | P1 |
 
 > **Purchases** are the 4th figure in this report ([10-Raw-Material-Purchases](10-Raw-Material-Purchases-Plan.md) §6).
 

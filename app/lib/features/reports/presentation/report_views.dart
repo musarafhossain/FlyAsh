@@ -13,8 +13,13 @@ String periodText(String from, String to) =>
 /// "Nov" for a month "2026-11".
 String monthShort(String ym) => Fmt.month(ym).split(' ').first;
 
-/// The net profit report as a [ReportView], for the PDF / Excel export.
-ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
+/// The net profit report as a [ReportView], for the PDF / Excel export;
+/// [sales] adds the product sales table.
+ReportView netProfitView(
+  AppLocalizations l,
+  NetProfitReport r, {
+  SalesReport? sales,
+}) => ReportView(
   title: l.reportNetProfit,
   period: periodText(r.from, r.to),
   summary: [
@@ -64,5 +69,18 @@ ReportView netProfitView(AppLocalizations l, NetProfitReport r) => ReportView(
           ],
       ],
     ),
+    if (sales != null)
+      ReportTable(
+        title: l.productSales,
+        columns: [
+          ReportColumn(l.productColumn, flex: 3),
+          ReportColumn(l.quantityColumn, numeric: true, flex: 2),
+          ReportColumn(l.amountColumn, numeric: true, flex: 3),
+        ],
+        rows: [
+          for (final p in sales.byProduct)
+            [p.name, Fmt.count(p.quantity), Fmt.money(p.amount)],
+        ],
+      ),
   ],
 );

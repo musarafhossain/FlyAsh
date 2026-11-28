@@ -16,6 +16,13 @@ class ReportsRepositoryImpl implements ReportsRepository {
     query: {'from': range.from, 'to': range.to},
     parse: (d) => NetProfitReport.fromJson(d as Json),
   )).data;
+
+  @override
+  Future<SalesReport> sales(DateRange range) async => (await _api.get(
+    '/reports/sales',
+    query: {'from': range.from, 'to': range.to},
+    parse: (d) => SalesReport.fromJson(d as Json),
+  )).data;
 }
 
 final reportsRepositoryProvider = Provider<ReportsRepository>(
