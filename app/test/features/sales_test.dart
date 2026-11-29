@@ -96,6 +96,42 @@ Map<String, Object?> detail104() => {
   ],
 };
 
+/// Set once the fake server has deleted delivery 701 (a reload sees it gone).
+bool delivery701Deleted = false;
+
+/// A booking delivered in full by one delivery (701); without it, Booked.
+Map<String, Object?> booking106({bool delivered = true}) => {
+  ...saleJson(
+    106,
+    type: 'booking',
+    status: delivered ? 'delivered' : 'booked',
+    customer: 'Nazrul Islam',
+    customerId: 45,
+  ),
+  'items': [
+    {
+      'id': 601,
+      'product_name': 'Fly Ash Brick 9×4×3',
+      'quantity': '1000.00',
+      'delivered_quantity': delivered ? '1000.00' : '0.00',
+      'unit_price': '6.00',
+      'line_total': '6000.00',
+    },
+  ],
+  'deliveries': [
+    if (delivered)
+      {
+        'id': 701,
+        'delivered_date': '2026-11-12',
+        'amount': '6000.00',
+        'items': [
+          {'sale_item_id': 601, 'quantity': '1000.00', 'line_total': '6000.00'},
+        ],
+      },
+  ],
+  'payments': const [],
+};
+
 Reply page(List<Object?> items) => (
   200,
   envelope(200, 'ok', {
@@ -154,6 +190,19 @@ FakeRoutes salesRoutes() => {
     }),
     {},
   ),
+  'GET /sales/106': (_) => (
+    200,
+    envelope(200, 'ok', booking106(delivered: !delivery701Deleted)),
+    {},
+  ),
+  'DELETE /sales/106/deliveries/701': (_) {
+    delivery701Deleted = true;
+    return (
+      200,
+      envelope(200, 'Delivery deleted', booking106(delivered: false)),
+      {},
+    );
+  },
   'GET /customers/1': (_) => (
     200,
     envelope(200, 'ok', {
@@ -395,7 +444,7 @@ void main() {
       scrollable: pageScroll,
     );
     expect(find.text('08 Nov 2026 · UPI'), findsOneWidget);
-    expect(find.text('Paid on spot · by Test Owner'), findsOneWidget);
+    expect(find.text('Paid on spot'), findsOneWidget);
   });
 
   testWidgets('detail: Call / WhatsApp and the customer card opens them', (
@@ -423,7 +472,10 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('Delivery date: 15 Nov 2026'), findsNothing);
     expect(find.text('Bongaon station road'), findsNothing);
-    expect(find.textContaining('Delivered 1,250 · Left 3,750'), findsOneWidget);
+    expect(
+      find.textContaining('Delivered 1,250 · To deliver 3,750'),
+      findsOneWidget,
+    );
     final progress = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
@@ -433,6 +485,35 @@ void main() {
       200,
       scrollable: pageScroll,
     );
+  });
+
+  testWidgets('a delivered booking: long press on a delivery deletes it and '
+      'the booking is Booked again', (tester) async {
+    delivery701Deleted = false;
+    final requests = await openSales(tester, location: '/sales/106');
+    expect(find.text('Delivered'), findsWidgets);
+    final row = find.text('12 Nov 2026');
+    await tester.scrollUntilVisible(row, 200, scrollable: pageScroll);
+    await tester.longPress(row);
+    await tester.pumpAndSettle();
+    expect(rowMenu(tester), ['Delete']);
+    await tapMenu(tester, 'Delete');
+    await tester.tap(find.widgetWithText(FilledButton, 'Yes, delete'));
+    await tester.pumpAndSettle();
+    expect(
+      requests.where(
+        (r) => r.method == 'DELETE' && r.path == '/sales/106/deliveries/701',
+      ),
+      hasLength(1),
+    );
+    expect(find.text('Delivery deleted'), findsOneWidget);
+    expect(find.text('12 Nov 2026'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Booked'),
+      -200,
+      scrollable: pageScroll,
+    );
+    expect(find.text('Booked'), findsOneWidget);
   });
 
   testWidgets('a sale on the customer page opens the sale', (tester) async {

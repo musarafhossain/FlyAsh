@@ -730,11 +730,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String byUser(String name) {
-    return '$name';
-  }
-
-  @override
   String itemsCount(String count) {
     return 'আইটেম ($count)';
   }
@@ -1475,13 +1470,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noDeliveriesYet => 'এখনো কিছু ডেলিভারি হয়নি';
 
   @override
-  String deliveredRemaining(String delivered, String remaining) {
-    return 'ডেলিভারি $delivered · বাকি $remaining';
+  String deliveredRemaining(String delivered, String remaining, String amount) {
+    return 'ডেলিভারি হয়েছে $delivered · ডেলিভারি বাকি $remaining ($amount)';
   }
 
   @override
+  String get deliveredValue => 'ডেলিভারি হয়েছে';
+
+  @override
+  String get toDeliverValue => 'ডেলিভারি বাকি';
+
+  @override
   String remainingQty(String remaining) {
-    return 'বাকি: $remaining';
+    return 'ডেলিভারি বাকি: $remaining';
   }
 
   @override

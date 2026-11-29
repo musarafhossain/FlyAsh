@@ -206,15 +206,18 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 | **Cancel booking** | ⋮, booking + `booked` | If it has deliveries → dialog "Remove deliveries first, or close the booking". If it has payments → dialog "Remove payments first (refund)". Else confirm → `POST /sales/:id/cancel` |
 | **Delete sale** | ⋮ | Confirm "Delete INV-000101? It will be removed from all reports" → `DELETE /sales/:id` → back to the list |
 | **Delete payment** | long press a payment row | Confirm → `DELETE …/payments/:id` |
-| **Delete delivery** | long press a row in the Deliveries section | Confirm → `DELETE …/deliveries/:id` (the quantities go back to "left"; a delivered booking goes back to Booked) |
+| **Delete delivery** | long press a row in the Deliveries section (any booking that is not cancelled, delivered and closed too) | Confirm → `DELETE …/deliveries/:id` (the quantities go back to "to deliver"; a delivered or closed booking goes back to Booked) |
 | **Call / WhatsApp** | customer card, only if the customer has a phone | `url_launcher` (`tel:` / `https://wa.me/91…`) |
 | **Send receipt on WhatsApp** | ⋮ (disabled with "No phone number for this customer" when the customer has no phone) | Build the PDF → Android: WhatsApp (or WhatsApp Business) opens the customer's chat with the PDF attached and a line "Factory: receipt INV-…. Total ₹…, due ₹…." → the user taps Send. Web / Windows: the PDF is saved (downloaded) and the chat opens on wa.me with that line, to attach the file there. No WhatsApp → "WhatsApp is not installed on this phone" |
 | **Share receipt** | ⋮ | Build the PDF on the device (factory profile from `GET /settings/factory`) → share sheet (WhatsApp, mail, Files …; on the web it downloads, on Windows a save dialog). Failure → "Could not make the receipt" |
 | **Print receipt** | ⋮ | Same PDF → system print dialog (also offers "Save as PDF") |
 
 The page shows the totals including the tax line, and has pull to refresh. On
-a non-cancelled booking, every item row also shows its delivered and remaining
-quantity with a progress bar; the delivery history below remains the source for
+a non-cancelled booking, every item row also shows its delivered and
+still-to-deliver quantity, the value still to deliver, and a progress bar; the
+summary card adds "Value delivered" and "Value to deliver" (sum of the
+deliveries' amounts, and total minus that) above paid and due. The due stays
+total minus paid. Payment and delivery rows do not show who entered them; the delivery history below remains the source for
 the date, note and quantities of each individual delivery. A booking has no
 planned delivery date or delivery address; those details are entered only when
 an actual delivery is added.

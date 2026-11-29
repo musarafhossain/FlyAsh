@@ -732,11 +732,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String byUser(String name) {
-    return 'by $name';
-  }
-
-  @override
   String itemsCount(String count) {
     return 'Items ($count)';
   }
@@ -1482,13 +1477,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDeliveriesYet => 'Nothing delivered yet';
 
   @override
-  String deliveredRemaining(String delivered, String remaining) {
-    return 'Delivered $delivered · Left $remaining';
+  String deliveredRemaining(String delivered, String remaining, String amount) {
+    return 'Delivered $delivered · To deliver $remaining ($amount)';
   }
 
   @override
+  String get deliveredValue => 'Value delivered';
+
+  @override
+  String get toDeliverValue => 'Value to deliver';
+
+  @override
   String remainingQty(String remaining) {
-    return 'Left: $remaining';
+    return 'To deliver: $remaining';
   }
 
   @override

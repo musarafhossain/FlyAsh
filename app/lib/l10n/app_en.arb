@@ -326,14 +326,6 @@
       }
     }
   },
-  "byUser": "by {name}",
-  "@byUser": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "itemsCount": "Items ({count})",
   "@itemsCount": {
     "placeholders": {
@@ -753,7 +745,7 @@
     }
   },
   "noDeliveriesYet": "Nothing delivered yet",
-  "deliveredRemaining": "Delivered {delivered} · Left {remaining}",
+  "deliveredRemaining": "Delivered {delivered} · To deliver {remaining} ({amount})",
   "@deliveredRemaining": {
     "placeholders": {
       "delivered": {
@@ -761,10 +753,15 @@
       },
       "remaining": {
         "type": "String"
+      },
+      "amount": {
+        "type": "String"
       }
     }
   },
-  "remainingQty": "Left: {remaining}",
+  "deliveredValue": "Value delivered",
+  "toDeliverValue": "Value to deliver",
+  "remainingQty": "To deliver: {remaining}",
   "@remainingQty": {
     "placeholders": {
       "remaining": {

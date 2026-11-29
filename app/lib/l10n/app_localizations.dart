@@ -1448,12 +1448,6 @@ abstract class AppLocalizations {
   /// **'Entered by {name}'**
   String createdBy(String name);
 
-  /// No description provided for @byUser.
-  ///
-  /// In en, this message translates to:
-  /// **'by {name}'**
-  String byUser(String name);
-
   /// No description provided for @itemsCount.
   ///
   /// In en, this message translates to:
@@ -2812,13 +2806,25 @@ abstract class AppLocalizations {
   /// No description provided for @deliveredRemaining.
   ///
   /// In en, this message translates to:
-  /// **'Delivered {delivered} · Left {remaining}'**
-  String deliveredRemaining(String delivered, String remaining);
+  /// **'Delivered {delivered} · To deliver {remaining} ({amount})'**
+  String deliveredRemaining(String delivered, String remaining, String amount);
+
+  /// No description provided for @deliveredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value delivered'**
+  String get deliveredValue;
+
+  /// No description provided for @toDeliverValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value to deliver'**
+  String get toDeliverValue;
 
   /// No description provided for @remainingQty.
   ///
   /// In en, this message translates to:
-  /// **'Left: {remaining}'**
+  /// **'To deliver: {remaining}'**
   String remainingQty(String remaining);
 
   /// No description provided for @deleteDeliveryTitle.

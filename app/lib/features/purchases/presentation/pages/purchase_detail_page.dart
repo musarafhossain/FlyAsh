@@ -507,10 +507,7 @@ class _Payments extends ConsumerWidget {
             leading: PaymentAvatar(paymentMethodIcon(p.method)),
             title:
                 '${Fmt.date(p.paymentDate)} · ${l.paymentMethodText(p.method)}',
-            subtitle: [
-              if ((p.note ?? '').isNotEmpty) p.note!,
-              if (p.createdBy != null) l.byUser(p.createdBy!),
-            ].join(' · '),
+            subtitle: [if ((p.note ?? '').isNotEmpty) p.note!].join(' · '),
             amount: Fmt.money(p.amount),
             amountColor: t.success,
             onLongPress: onDelete == null

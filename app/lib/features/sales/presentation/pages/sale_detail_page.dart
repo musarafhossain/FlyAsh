@@ -670,9 +670,12 @@ class _SaleItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final remainingValue =
+        item.remaining * (Decimal.tryParse(item.unitPrice) ?? Decimal.zero);
     final deliveryText = l.deliveredRemaining(
       Fmt.count(item.deliveredQuantity),
       Fmt.count(item.remaining.toString()),
+      Fmt.money(remainingValue.toString()),
     );
     return DetailRow(
       leading: ProductIcon(seed: item.productName, size: 44),
@@ -710,7 +713,8 @@ class _Deliveries extends StatelessWidget {
 
   final Sale sale;
 
-  /// Long press → Delete on each delivery (null while an action runs).
+  /// Long press → Delete on each delivery (null while an action runs). Also
+  /// on a delivered (or closed) booking: deleting reopens it as Booked.
   final ValueChanged<SaleDelivery>? onDelete;
 
   @override
@@ -731,10 +735,9 @@ class _Deliveries extends StatelessWidget {
                   '${names[i.saleItemId] ?? ''} ${Fmt.count(i.quantity)}',
               ].join(', '),
               if ((d.note ?? '').isNotEmpty) d.note!,
-              if (d.createdBy != null) l.byUser(d.createdBy!),
             ].join(' · '),
             amount: Fmt.money(d.amount),
-            onLongPress: onDelete == null || sale.summary.status != 'booked'
+            onLongPress: onDelete == null || sale.summary.isCancelled
                 ? null
                 : (row) => showActionMenu(
                     row,
@@ -767,6 +770,15 @@ class _Summary extends StatelessWidget {
     final s = sale.summary;
     final dueZero = Sale.isZeroAmount(s.dueAmount);
     String money(String v) => Fmt.money(v);
+    // A booking's bill is for the whole order; these two lines split it into
+    // what the deliveries already carried and what is still to deliver.
+    final booking = s.type == 'booking' && !s.isCancelled;
+    final delivered = sale.deliveries.fold(
+      Decimal.zero,
+      (sum, d) => sum + (Decimal.tryParse(d.amount) ?? Decimal.zero),
+    );
+    final total = Decimal.tryParse(s.total) ?? Decimal.zero;
+    final toDeliver = total > delivered ? total - delivered : Decimal.zero;
 
     return LineItemSummaryCard(
       title: l.amountSummary,
@@ -789,6 +801,14 @@ class _Summary extends StatelessWidget {
           emphasis: true,
           dividerBefore: true,
         ),
+        if (booking) ...[
+          SummaryLine(
+            l.deliveredValue,
+            money(delivered.toString()),
+            dividerBefore: true,
+          ),
+          SummaryLine(l.toDeliverValue, money(toDeliver.toString())),
+        ],
         SummaryLine(
           l.paid,
           money(s.paidAmount),
@@ -831,10 +851,7 @@ class _Payments extends ConsumerWidget {
             leading: PaymentAvatar(paymentMethodIcon(p.method)),
             title:
                 '${Fmt.date(p.paymentDate)} · ${l.paymentMethodText(p.method)}',
-            subtitle: [
-              if ((p.note ?? '').isNotEmpty) p.note!,
-              if (p.createdBy != null) l.byUser(p.createdBy!),
-            ].join(' · '),
+            subtitle: [if ((p.note ?? '').isNotEmpty) p.note!].join(' · '),
             amount: Fmt.money(p.amount),
             amountColor: t.success,
             onLongPress: onDelete == null

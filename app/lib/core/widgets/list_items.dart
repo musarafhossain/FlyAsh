@@ -422,7 +422,7 @@ class DetailSection extends StatelessWidget {
 
 /// One row in a [DetailSection]: round [leading], title, subtitle and an
 /// amount on the right. A long press opens [onLongPress] (its menu).
-class DetailRow extends StatelessWidget {
+class DetailRow extends StatefulWidget {
   const DetailRow({
     super.key,
     required this.leading,
@@ -447,50 +447,102 @@ class DetailRow extends StatelessWidget {
   /// Gets the row's context, to open the action menu next to it.
   final ValueChanged<BuildContext>? onLongPress;
 
+  /// Lines the subtitle shows while collapsed.
+  static const collapsedLines = 2;
+
+  @override
+  State<DetailRow> createState() => _DetailRowState();
+}
+
+/// A subtitle cut off at two lines opens in full on a tap (the row grows
+/// with a short animation) and closes on the next tap.
+class _DetailRowState extends State<DetailRow> {
+  bool _expanded = false;
+
+  /// Whether the subtitle needs more than [DetailRow.collapsedLines] in the
+  /// text column; measured on layout, so only such a row reacts to a tap.
+  bool _overflows = false;
+
+  void _measured(bool overflows) {
+    if (overflows == _overflows) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _overflows = overflows);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final subtitle = widget.subtitle ?? '';
+    final subtitleStyle = AppTypography.caption.copyWith(
+      color: t.textSecondary,
+      fontFeatures: AppTypography.tabular,
+    );
+    final open = _expanded && _overflows;
     return Builder(
       builder: (row) => ListRowSurface(
-        onLongPress: onLongPress == null ? null : () => onLongPress!(row),
+        onTap: _overflows ? () => setState(() => _expanded = !_expanded) : null,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () => widget.onLongPress!(row),
         child: Row(
+          crossAxisAlignment: open
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
-            leading,
+            widget.leading,
             const SizedBox(width: Space.s3),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    widget.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodyStrong.copyWith(
                       color: t.textPrimary,
                     ),
                   ),
-                  if ((subtitle ?? '').isNotEmpty)
-                    Text(
-                      subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        color: t.textSecondary,
-                        fontFeatures: AppTypography.tabular,
-                      ),
+                  if (subtitle.isNotEmpty)
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final painter = TextPainter(
+                          text: TextSpan(text: subtitle, style: subtitleStyle),
+                          maxLines: DetailRow.collapsedLines,
+                          textDirection: Directionality.of(context),
+                          textScaler: MediaQuery.textScalerOf(context),
+                        )..layout(maxWidth: constraints.maxWidth);
+                        _measured(painter.didExceedMaxLines);
+                        painter.dispose();
+                        return AnimatedSize(
+                          duration: Motion.base,
+                          curve: Motion.standard,
+                          alignment: Alignment.topCenter,
+                          child: Text(
+                            subtitle,
+                            maxLines: open ? null : DetailRow.collapsedLines,
+                            overflow: open
+                                ? TextOverflow.visible
+                                : TextOverflow.ellipsis,
+                            style: subtitleStyle,
+                          ),
+                        );
+                      },
                     ),
-                  if (footer != null) ...[
+                  if (widget.footer != null) ...[
                     const SizedBox(height: Space.s2),
-                    footer!,
+                    widget.footer!,
                   ],
                 ],
               ),
             ),
             const SizedBox(width: Space.s2),
             Text(
-              amount,
+              widget.amount,
               style: AppTypography.bodyStrong.copyWith(
-                color: amountColor ?? t.textPrimary,
+                color: widget.amountColor ?? t.textPrimary,
                 fontFeatures: AppTypography.tabular,
               ),
             ),
