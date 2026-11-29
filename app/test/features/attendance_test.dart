@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flyash/app.dart';
 import 'package:flyash/core/router/app_router.dart';
+import 'package:flyash/core/widgets/skeletons.dart';
 
 import '../fake_api.dart';
 import '../helpers.dart';
@@ -225,6 +226,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(isOn(tester, 'Kartik Mondal'), isFalse);
     expect(puts(), hasLength(2));
+  });
+
+  testWidgets('a switch does not reload the day (no skeleton flash)', (
+    tester,
+  ) async {
+    await openAttendance(tester);
+    final gets = api.requests
+        .where((r) => r.method == 'GET' && r.path == '/attendance')
+        .length;
+
+    await tester.tap(switchOf('Asit Roy'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.byType(SkeletonRows), findsNothing);
+      expect(find.text('Abdul Karim'), findsOneWidget);
+    }
+    await tester.pumpAndSettle();
+    expect(isOn(tester, 'Asit Roy'), isTrue);
+    expect(puts(), hasLength(1));
+    expect(
+      api.requests
+          .where((r) => r.method == 'GET' && r.path == '/attendance')
+          .length,
+      gets,
+    );
   });
 
   testWidgets('a refused save puts the switch back and shows the message', (

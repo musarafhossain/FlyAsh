@@ -71,6 +71,10 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   /// Labours whose switch is being saved.
   final Set<String> _saving = {};
 
+  /// Saves in flight. A save also marks labours as changed (balances), and
+  /// that echo must not reload the day: the switches already show it.
+  int _ownSaves = 0;
+
   String get _today => ref.read(businessDateProvider);
 
   String _validDate(String? ymd) {
@@ -194,6 +198,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       _saving.add(id);
       _presentCount += present ? 1 : -1;
     });
+    _ownSaves++;
     try {
       final saved = await ref.read(attendanceRepositoryProvider).save(date, {
         id: present,
@@ -219,6 +224,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       });
       showMessage(context, failureText(context, f));
     } finally {
+      _ownSaves--;
       if (mounted && date == _date) setState(() => _saving.remove(id));
     }
   }
@@ -263,9 +269,12 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
         unawaited(_load(keep: true));
       }
     });
-    // A labour added or deactivated elsewhere shows here (own switches
-    // are already on screen, so attendance changes are not listened to).
-    ref.onDataChanged({DataTag.labours}, () => unawaited(_load()));
+    // A labour added or deactivated elsewhere shows here, keeping the rows
+    // on screen meanwhile. Own switches are already on screen, so their
+    // saves (which also touch labours) do not reload the day.
+    ref.onDataChanged({DataTag.labours}, () {
+      if (_ownSaves == 0) unawaited(_load(keep: true));
+    });
     final l = context.l10n;
     final gutter = Breakpoints.gutter(MediaQuery.sizeOf(context).width);
 

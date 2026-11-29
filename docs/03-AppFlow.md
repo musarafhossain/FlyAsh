@@ -275,6 +275,7 @@ The list loads **20 labours at a time** (by name) and the next 20 near the end; 
 Attendance always opens on today: a past day picked with ‹ / the calendar is reset to today when you leave the section (another bottom-bar section or the drawer).
 
 - There is **no half day**, no "Mark all present" and **no Save button**: each switch saves at once.
+- Saving a switch does not reload the day: the list stays on screen (no skeleton). The day reloads in the background, rows kept, only when a labour is added or changed elsewhere.
 - Present stores a row in `attendances`; absent removes the row (no row = absent).
 - Future dates are disabled in the picker and on the › arrow.
 - The list has a search box.
