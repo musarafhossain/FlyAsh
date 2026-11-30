@@ -2821,6 +2821,18 @@ abstract class AppLocalizations {
   /// **'Value to deliver'**
   String get toDeliverValue;
 
+  /// No description provided for @advanceLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance left (not delivered yet)'**
+  String get advanceLeft;
+
+  /// No description provided for @dueOnDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Due for delivered goods'**
+  String get dueOnDelivered;
+
   /// No description provided for @remainingQty.
   ///
   /// In en, this message translates to:

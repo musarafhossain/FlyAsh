@@ -487,6 +487,33 @@ void main() {
     );
   });
 
+  testWidgets('booking detail menu has no Mark delivered', (tester) async {
+    await openSales(tester, location: '/sales/105');
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    final menu = rowMenu(tester);
+    expect(menu, contains('Add delivery'));
+    expect(menu, isNot(contains('Mark delivered')));
+  });
+
+  testWidgets('booking summary: paid minus delivered is the advance left', (
+    tester,
+  ) async {
+    delivery701Deleted = false;
+    await openSales(tester, location: '/sales/106');
+    final line = find.text('Advance left (not delivered yet)');
+    await tester.scrollUntilVisible(line, 200, scrollable: pageScroll);
+    // Paid ₹10,000, delivered ₹6,000 → ₹4,000 of goods still owed.
+    expect(
+      find.descendant(
+        of: find.ancestor(of: line, matching: find.byType(Row)).first,
+        matching: find.text('₹4,000'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Due for delivered goods'), findsNothing);
+  });
+
   testWidgets('a delivered booking: long press on a delivery deletes it and '
       'the booking is Booked again', (tester) async {
     delivery701Deleted = false;

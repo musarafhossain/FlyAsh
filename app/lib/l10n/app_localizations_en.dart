@@ -1488,6 +1488,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toDeliverValue => 'Value to deliver';
 
   @override
+  String get advanceLeft => 'Advance left (not delivered yet)';
+
+  @override
+  String get dueOnDelivered => 'Due for delivered goods';
+
+  @override
   String remainingQty(String remaining) {
     return 'To deliver: $remaining';
   }

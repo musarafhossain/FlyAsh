@@ -1481,6 +1481,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get toDeliverValue => 'ডেলিভারি বাকি';
 
   @override
+  String get advanceLeft => 'অগ্রিম জমা আছে (মাল দেওয়া বাকি)';
+
+  @override
+  String get dueOnDelivered => 'ডেলিভারি মালের বাকি';
+
+  @override
   String remainingQty(String remaining) {
     return 'ডেলিভারি বাকি: $remaining';
   }

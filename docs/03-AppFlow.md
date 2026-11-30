@@ -201,7 +201,7 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 | **Edit** | ✏, not cancelled | `/sales/:id/edit`. If the new total < paid → server 400 shown as a message |
 | **Add payment** | ⋮, due > 0 and not cancelled | Bottom sheet: amount (prefilled with the due), date (today), method, note → `POST /sales/:id/payments` → refresh |
 | **Add delivery** | ⋮ (also the sales list row menu), booking + `booked` | Sheet: delivered date (today), a quantity field per item (prefilled with what is left, max = left), note → `POST /sales/:id/deliveries` → refresh. When nothing is left the sale becomes Delivered |
-| **Mark delivered** | ⋮, booking + `booked` | Sheet: delivered date (today) → `POST /sales/:id/deliver` (delivers everything still left) |
+| **Mark delivered** | sales list row menu only (not on the detail page), booking + `booked` | Sheet: delivered date (today) → `POST /sales/:id/deliver` (delivers everything still left) |
 | **Close booking** | ⋮, booking + `booked` with at least one delivery | Confirm "Undelivered quantities will be removed and the bill reduced" → `POST /sales/:id/close` |
 | **Cancel booking** | ⋮, booking + `booked` | If it has deliveries → dialog "Remove deliveries first, or close the booking". If it has payments → dialog "Remove payments first (refund)". Else confirm → `POST /sales/:id/cancel` |
 | **Delete sale** | ⋮ | Confirm "Delete INV-000101? It will be removed from all reports" → `DELETE /sales/:id` → back to the list |
@@ -212,7 +212,7 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 | **Share receipt** | ⋮ | Build the PDF on the device (factory profile from `GET /settings/factory`) → share sheet (WhatsApp, mail, Files …; on the web it downloads, on Windows a save dialog). Failure → "Could not make the receipt" |
 | **Print receipt** | ⋮ | Same PDF → system print dialog (also offers "Save as PDF") |
 
-The page shows the totals including the tax line, and has pull to refresh. On
+On a booking the summary card adds, under Paid, the line **"Advance left (not delivered yet)"** = paid − value delivered (blue `info`; e.g. paid ₹100, delivered ₹42 → ₹58), or, when the delivered value is more than paid, **"Due for delivered goods"** = value delivered − paid (red `error`). The page shows the totals including the tax line, and has pull to refresh. On
 a non-cancelled booking, every item row also shows its delivered and
 still-to-deliver quantity, the value still to deliver, and a progress bar; the
 summary card adds "Value delivered" and "Value to deliver" (sum of the

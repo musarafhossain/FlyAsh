@@ -453,6 +453,8 @@
   "deliveredRemaining": "ডেলিভারি হয়েছে {delivered} · ডেলিভারি বাকি {remaining} ({amount})",
   "deliveredValue": "ডেলিভারি হয়েছে",
   "toDeliverValue": "ডেলিভারি বাকি",
+  "advanceLeft": "অগ্রিম জমা আছে (মাল দেওয়া বাকি)",
+  "dueOnDelivered": "ডেলিভারি মালের বাকি",
   "remainingQty": "ডেলিভারি বাকি: {remaining}",
   "deleteDeliveryTitle": "ডেলিভারি মুছবেন?",
   "deleteDeliveryMessage": "{date} তারিখের ডেলিভারি মুছে যাবে আর পরিমাণগুলো বুকিংয়ে ফিরে যাবে।",

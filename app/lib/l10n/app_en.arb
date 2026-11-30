@@ -761,6 +761,8 @@
   },
   "deliveredValue": "Value delivered",
   "toDeliverValue": "Value to deliver",
+  "advanceLeft": "Advance left (not delivered yet)",
+  "dueOnDelivered": "Due for delivered goods",
   "remainingQty": "To deliver: {remaining}",
   "@remainingQty": {
     "placeholders": {

@@ -119,22 +119,6 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
     if (updated != null && mounted) setState(() => _sale = updated);
   }
 
-  Future<void> _deliver() async {
-    final s = _sale!.summary;
-    final date = await showDeliverSheet(
-      context,
-      invoiceNo: s.invoiceNo,
-      saleDate: s.saleDate,
-      today: _today,
-    );
-    if (date == null || !mounted) return;
-    await _run(
-      () => ref
-          .read(salesRepositoryProvider)
-          .deliver(widget.saleId, deliveredDate: date),
-    );
-  }
-
   Future<void> _addDelivery() async {
     final input = await showAddDeliverySheet(
       context,
@@ -320,12 +304,6 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
                       icon: Icons.inventory_2_outlined,
                       label: l.addDelivery,
                       onSelected: _addDelivery,
-                    ),
-                  if (sale.summary.status == 'booked')
-                    ActionMenuItem(
-                      icon: Icons.local_shipping_outlined,
-                      label: l.markDelivered,
-                      onSelected: _deliver,
                     ),
                   if (sale.summary.status == 'booked' &&
                       sale.deliveries.isNotEmpty)
@@ -779,6 +757,12 @@ class _Summary extends StatelessWidget {
     );
     final total = Decimal.tryParse(s.total) ?? Decimal.zero;
     final toDeliver = total > delivered ? total - delivered : Decimal.zero;
+    // Paid so far against goods delivered so far: money still with the owner
+    // for goods not delivered yet, or what the customer owes for goods
+    // already delivered.
+    final paid = Decimal.tryParse(s.paidAmount) ?? Decimal.zero;
+    final advanceLeft = paid >= delivered;
+    final balance = advanceLeft ? paid - delivered : delivered - paid;
 
     return LineItemSummaryCard(
       title: l.amountSummary,
@@ -815,6 +799,17 @@ class _Summary extends StatelessWidget {
           dividerBefore: true,
           color: t.success,
         ),
+        if (booking)
+          SummaryLine(
+            advanceLeft ? l.advanceLeft : l.dueOnDelivered,
+            money(balance.toString()),
+            emphasis: true,
+            color: balance == Decimal.zero
+                ? t.textTertiary
+                : advanceLeft
+                ? t.info
+                : t.error,
+          ),
         SummaryLine(
           l.due,
           money(s.dueAmount),

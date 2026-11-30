@@ -82,12 +82,14 @@ void main() {
     expect(find.text('No payment received yet'), findsOneWidget);
   });
 
-  testWidgets('Booking: Mark delivered sends the date and updates pills', (
+  testWidgets('Booking: Mark delivered (list row menu) sends the date', (
     tester,
   ) async {
-    await openAt(tester, '/sales/105');
-    expect(find.text('Booked'), findsOneWidget);
-    await fromMenu(tester, 'Mark delivered');
+    await openAt(tester, '/sales');
+    await tester.longPress(find.textContaining('INV-000105'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark delivered').last);
+    await tester.pumpAndSettle();
     expect(find.text('Deliver INV-000105'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Mark delivered').last);
     await tester.pumpAndSettle();
@@ -95,8 +97,9 @@ void main() {
       'delivered_date': '2026-11-09',
     });
     expect(find.text('Marked as delivered'), findsOneWidget);
-    expect(find.text('Delivered'), findsOneWidget);
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.textContaining('INV-000105'));
     await tester.pumpAndSettle();
     expect(find.text('Mark delivered'), findsNothing, reason: 'delivered');
   });
@@ -174,7 +177,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.local_shipping_outlined).last);
+      await tester.tap(find.byIcon(Icons.inventory_2_outlined).last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
