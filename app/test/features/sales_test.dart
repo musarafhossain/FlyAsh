@@ -190,6 +190,25 @@ FakeRoutes salesRoutes() => {
     }),
     {},
   ),
+  'GET /sales/107': (_) => (
+    200,
+    envelope(200, 'ok', {
+      ...detail104(),
+      'id': 107,
+      'payments': [
+        for (var i = 1; i <= 7; i++)
+          {
+            'id': 900 + i,
+            'amount': '1000.00',
+            'payment_date': '2026-11-0$i',
+            'method': 'cash',
+            'note': 'Part $i',
+            'created_by': {'id': 1, 'name': 'Test Owner'},
+          },
+      ],
+    }),
+    {},
+  ),
   'GET /sales/106': (_) => (
     200,
     envelope(200, 'ok', booking106(delivered: !delivery701Deleted)),
@@ -425,6 +444,17 @@ void main() {
     expect(find.text('Items (2)'), findsOneWidget);
     expect(find.text('5,000 × ₹6.50'), findsOneWidget);
     expect(find.text('₹32,500'), findsOneWidget);
+    // Both items sit in one card, split by a divider.
+    final itemsCard = find.byKey(const ValueKey('saleItemsCard'));
+    expect(itemsCard, findsOneWidget);
+    expect(
+      find.descendant(of: itemsCard, matching: find.text('5,000 × ₹6.50')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: itemsCard, matching: find.byType(Divider)),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
       find.text('Due'),
@@ -497,6 +527,33 @@ void main() {
     expect(menu, isNot(contains('Mark delivered')));
   });
 
+  testWidgets('booking detail: + on the Payments and Deliveries headers opens '
+      'their sheets, empty states have icons, no bottom Add delivery', (
+    tester,
+  ) async {
+    await openSales(tester, location: '/sales/105');
+    final noPay = find.text('No payment received yet');
+    await tester.scrollUntilVisible(noPay, 200, scrollable: pageScroll);
+    expect(find.byIcon(Icons.payments_outlined), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Add delivery'), findsNothing);
+
+    final addPay = find.byTooltip('Add payment');
+    await tester.ensureVisible(addPay);
+    await tester.pumpAndSettle();
+    await tester.tap(addPay);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+
+    final addDel = find.byTooltip('Add delivery');
+    await tester.scrollUntilVisible(addDel, 200, scrollable: pageScroll);
+    await tester.pumpAndSettle();
+    await tester.tap(addDel);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
   testWidgets('booking summary: paid minus delivered is the advance left', (
     tester,
   ) async {
@@ -544,29 +601,67 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
   });
 
-  testWidgets('delivery history: product filter, sort and Clear only change '
-      'which rows show', (tester) async {
+  testWidgets('delivery history has no filter chips', (tester) async {
     delivery701Deleted = false;
     await openSales(tester, location: '/sales/106');
-    final chip = find.widgetWithText(ActionChip, 'All products');
-    await tester.scrollUntilVisible(chip, 200, scrollable: pageScroll);
+    final row = find.text('12 Nov 2026');
+    await tester.scrollUntilVisible(row, 200, scrollable: pageScroll);
     expect(find.text('Deliveries (1)'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
+    // Timeline card: month on top, then a line per product, qty right.
+    expect(find.text('NOV 2026'), findsOneWidget);
+    final entry = find.byKey(const ValueKey('701'));
+    expect(
+      find.descendant(of: entry, matching: find.text('Fly Ash Brick 9×4×3')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: entry, matching: find.text('1,000 pcs')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: entry, matching: find.text('₹6,000')),
+      findsOneWidget,
+    );
+  });
 
-    await tester.tap(find.widgetWithText(ActionChip, 'Newest first'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(ActionChip, 'Oldest first'), findsOneWidget);
+  testWidgets('payments show 5 per page with Previous / Next', (tester) async {
+    await openSales(tester, location: '/sales/107');
+    final pager = find.text('1–5 of 7');
+    await tester.scrollUntilVisible(pager, 200, scrollable: pageScroll);
+    expect(find.text('Payments (7)'), findsOneWidget);
+    expect(find.text('Part 1'), findsOneWidget);
+    expect(find.text('Part 5'), findsOneWidget);
+    expect(find.text('Part 6'), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.chevron_left),
+          )
+          .onPressed,
+      isNull,
+    );
 
-    expect(find.text('Clear'), findsNothing);
-    await tester.tap(chip);
+    await tester.tap(find.byTooltip('Next'));
     await tester.pumpAndSettle();
-    await tapMenu(tester, 'Fly Ash Brick 9×4×3');
-    expect(find.text('Clear'), findsOneWidget);
-    expect(find.text('12 Nov 2026'), findsOneWidget);
+    expect(find.text('6–7 of 7'), findsOneWidget);
+    expect(find.text('Part 1'), findsNothing);
+    expect(find.text('Part 6'), findsOneWidget);
+    expect(find.text('Part 7'), findsOneWidget);
 
-    await tester.tap(find.text('Clear'));
+    await tester.tap(find.byTooltip('Previous'));
     await tester.pumpAndSettle();
-    expect(find.text('Clear'), findsNothing);
-    expect(find.text('12 Nov 2026'), findsOneWidget);
+    expect(find.text('Part 1'), findsOneWidget);
+  });
+
+  testWidgets('a few payments show no pager', (tester) async {
+    await openSales(tester, location: '/sales/104');
+    await tester.scrollUntilVisible(
+      find.text('Payments (1)'),
+      200,
+      scrollable: pageScroll,
+    );
+    expect(find.byTooltip('Next'), findsNothing);
   });
 
   testWidgets('a sale on the customer page opens the sale', (tester) async {

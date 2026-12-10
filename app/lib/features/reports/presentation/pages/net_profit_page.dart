@@ -34,7 +34,7 @@ import '../widgets/report_view.dart';
 enum TrendSeries { net, sales, purchases, expenses }
 
 /// Reports = a business dashboard (03-AppFlow §9, 04-UI-UX §5.9):
-/// period (sheet on a phone, chips on a wider screen) + Export →
+/// period chips (every width) + Export →
 /// net profit (Profit / Loss / Break-even) + Sales · Purchases · Expenses →
 /// sales vs costs bars → product mix donut (revenue / quantity) → monthly
 /// trend chart → month by month (cards on a phone, a table on a desktop).
@@ -167,34 +167,6 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     return DateTimeRange(start: start, end: end);
   }
 
-  Future<void> _openPeriodSheet() async {
-    final l = context.l10n;
-    final picked = await showModalBottomSheet<ReportPeriod>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (p, label) in _presets(l))
-                ListTile(
-                  key: Key('period-${p.name}'),
-                  title: Text(label),
-                  trailing: _period == p
-                      ? Icon(Icons.check, color: sheet.tokens.primary)
-                      : null,
-                  selected: _period == p,
-                  onTap: () => Navigator.of(sheet).pop(p),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (picked != null && mounted) await _choose(picked);
-  }
-
   Future<void> _export({required bool pdf}) async {
     final data = _data;
     if (data == null) return;
@@ -248,7 +220,6 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
         ? ''
         : periodText(range.from!, range.to ?? range.from!);
     final presets = _presets(l);
-    final periodLabel = presets.firstWhere((e) => e.$1 == _period).$2;
 
     final export = Builder(
       builder: (anchor) => TextButton.icon(
@@ -306,69 +277,34 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
       ),
       body: LayoutBuilder(
         builder: (context, box) {
-          final compact = box.maxWidth < Breakpoints.medium;
           final wide = box.maxWidth >= Breakpoints.expanded;
 
-          final toolbar = compact
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: OutlinedButton.icon(
-                              key: const Key('reportPeriods'),
-                              onPressed: _openPeriodSheet,
-                              icon: const Icon(Icons.date_range, size: 18),
-                              label: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      periodLabel,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const Icon(Icons.arrow_drop_down, size: 20),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        export,
-                      ],
+          // Every width: all periods as chips, dates + Export under them.
+          final toolbar = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                key: const Key('reportPeriods'),
+                spacing: Space.s2,
+                runSpacing: Space.s1,
+                children: [
+                  for (final (p, label) in presets)
+                    CompactChoiceChip(
+                      key: Key('period-${p.name}'),
+                      label: label,
+                      selected: _period == p,
+                      onSelected: (_) => _choose(p),
                     ),
-                    const SizedBox(height: Space.s1),
-                    datesLine,
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Wrap(
-                      key: const Key('reportPeriods'),
-                      spacing: Space.s2,
-                      runSpacing: Space.s1,
-                      children: [
-                        for (final (p, label) in presets)
-                          CompactChoiceChip(
-                            key: Key('period-${p.name}'),
-                            label: label,
-                            selected: _period == p,
-                            onSelected: (_) => _choose(p),
-                          ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Expanded(child: datesLine),
-                        export,
-                      ],
-                    ),
-                  ],
-                );
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(child: datesLine),
+                  export,
+                ],
+              ),
+            ],
+          );
 
           final net = ReportNetCard(
             key: const Key('netProfitCard'),
@@ -395,6 +331,15 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                 label: l.reportExpenses,
                 value: Fmt.money(data?.expenses),
                 tint: KpiTint.amber,
+                loading: data == null,
+              ),
+              // 4th tile keeps the phone layout a tidy 2x2 grid.
+              KpiChip(
+                key: const Key('profitMarginKpi'),
+                icon: Icons.percent,
+                label: l.profitMargin,
+                value: _margin(data),
+                tint: KpiTint.green,
                 loading: data == null,
               ),
             ],
@@ -431,7 +376,7 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
               const SizedBox(height: Space.s3),
               comparison,
             ],
-            SectionHeader(l.productSales),
+            const SizedBox(height: Space.s4),
             ReportProductMix(
               sales: sales,
               metric: _metric,
@@ -464,7 +409,10 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
               child: data == null
                   ? const _ChartPlaceholder()
                   : data.monthly.isEmpty
-                  ? _Empty(l.noReportData)
+                  ? ReportEmpty(
+                      icon: Icons.bar_chart_rounded,
+                      text: l.noReportData,
+                    )
                   : ReportBarChart(
                       chart: ReportChart(
                         title: _trendLabel(l),
@@ -483,7 +431,12 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
             ),
             SectionHeader(l.byMonth),
             if (data != null && data.monthly.isEmpty)
-              AppCard(child: _Empty(l.noReportData))
+              AppCard(
+                child: ReportEmpty(
+                  icon: Icons.calendar_month_outlined,
+                  text: l.noReportData,
+                ),
+              )
             else if (wide)
               ReportMonthTable(months: data?.monthly.reversed.toList())
             else if (data == null)
@@ -576,17 +529,10 @@ class _ChartPlaceholder extends StatelessWidget {
   );
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.s6),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: AppTypography.body.copyWith(color: context.tokens.textTertiary),
-    ),
-  );
+/// Net profit as a share of sales, e.g. "18%"; "—" when nothing was sold.
+String _margin(NetProfitReport? data) {
+  final sales = double.tryParse(data?.sales ?? '') ?? 0;
+  if (sales <= 0) return '—';
+  final net = double.tryParse(data?.netProfit ?? '') ?? 0;
+  return '${(net / sales * 100).round()}%';
 }

@@ -70,7 +70,8 @@ class DataTableCard extends StatelessWidget {
               for (final c in columns)
                 Text(
                   c.label,
-                  maxLines: 1,
+                  maxLines: 2,
+                  textAlign: c.alignEnd ? TextAlign.end : TextAlign.start,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.label.copyWith(
                     color: t.textSecondary,

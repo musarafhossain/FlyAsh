@@ -46,6 +46,20 @@ abstract final class Fmt {
     (Decimal.tryParse(value ?? '') ?? Decimal.zero).round(scale: 2).toDouble(),
   );
 
+  /// Short money for tight spots (a donut centre): below a lakh it is the
+  /// whole rupees ("₹48,500"); from a lakh "₹2.52L", from a crore "₹1.2Cr"
+  /// (up to 2 decimals, trailing zeros dropped).
+  static String moneyCompact(String? value) {
+    final d = Decimal.tryParse(value ?? '') ?? Decimal.zero;
+    final abs = d.abs().toDouble();
+    final sign = d < Decimal.zero ? '-' : '';
+    String short(double v, String unit) =>
+        '$sign₹${NumberFormat('0.##', 'en_IN').format(v)}$unit';
+    if (abs >= 1e7) return short(abs / 1e7, 'Cr');
+    if (abs >= 1e5) return short(abs / 1e5, 'L');
+    return _money0.format(d.round().toDouble());
+  }
+
   /// 12400 or "12400.00" → "12,400" (quantities, counts). Keeps up to 2 decimals.
   static String count(Object? value) {
     final d = Decimal.tryParse(value?.toString() ?? '') ?? Decimal.zero;

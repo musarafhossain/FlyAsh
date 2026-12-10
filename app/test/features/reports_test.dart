@@ -128,14 +128,12 @@ RequestOptions last(String p) => api.requests.lastWhere((r) => r.path == p);
 
 int count(String p) => api.requests.where((r) => r.path == p).length;
 
-/// Picks a period: a sheet on phones, a chip on wider screens.
+/// Picks a period chip (every width shows them all).
 Future<void> pickPeriod(WidgetTester tester, String name) async {
-  final button = find.byKey(const Key('reportPeriods'));
-  if (tester.widget(button) is ButtonStyleButton) {
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-  }
-  await tester.tap(find.byKey(Key('period-$name')).last);
+  final chip = find.byKey(Key('period-$name'));
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
   await tester.pumpAndSettle();
 }
 
@@ -174,14 +172,14 @@ void main() {
   });
 
   testWidgets(
-    'net profit card + 3 cards: Sales (with tax), Purchases, Expenses',
+    'net profit card + 4 cards (2x2 on phones): Sales, Purchases, Expenses, Profit margin',
     (tester) async {
       await openAt(tester, '/reports');
       expect(last('/reports/net-profit').queryParameters, {
         'from': '2026-11-01',
         'to': '2026-11-16',
       });
-      expect(find.byType(KpiChip), findsNWidgets(3));
+      expect(find.byType(KpiChip), findsNWidgets(4));
       expect(
         find.descendant(
           of: find.byKey(const Key('netProfitCard')),
@@ -196,7 +194,20 @@ void main() {
         ),
         findsOneWidget,
       );
-      for (final label in ['Sales (with tax)', 'Purchases', 'Expenses']) {
+      // 13,150 net on 19,500 sales.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profitMarginKpi')),
+          matching: find.text('67%'),
+        ),
+        findsOneWidget,
+      );
+      for (final label in [
+        'Sales (with tax)',
+        'Purchases',
+        'Expenses',
+        'Profit margin',
+      ]) {
         expect(
           find.descendant(of: find.byType(KpiChip), matching: find.text(label)),
           findsOneWidget,
@@ -307,7 +318,8 @@ void main() {
       'from': '2026-11-01',
       'to': '2026-11-16',
     });
-    expect(find.text('Product sales'), findsOneWidget);
+    expect(find.text('Product performance'), findsOneWidget);
+    expect(find.text('Product sales'), findsOneWidget, reason: 'donut centre');
     final bricks = find.byKey(const Key('productSales-1'));
     final sand = find.byKey(const Key('productSales-2'));
     expect(
@@ -315,7 +327,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: bricks, matching: find.text('12,400')),
+      find.descendant(of: bricks, matching: find.text('12,400 sold')),
       findsOneWidget,
     );
     expect(
@@ -323,7 +335,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: sand, matching: find.text('2.5')),
+      find.descendant(of: sand, matching: find.text('2.5 sold')),
       findsOneWidget,
     );
     expect(
@@ -340,7 +352,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Real cards and labels, values pulsing.
-    expect(find.byType(KpiChip), findsNWidgets(3));
+    expect(find.byType(KpiChip), findsNWidgets(4));
     expect(find.byKey(const Key('netProfitCard')), findsOneWidget);
     expect(find.byKey(const Key('reportComparison')), findsOneWidget);
     expect(find.byKey(const Key('productSales')), findsOneWidget);
@@ -427,14 +439,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('phone: periods in a sheet; desktop: chips in a toolbar', (
+  testWidgets('phone and desktop: all periods are chips, no sheet', (
     tester,
   ) async {
     await openAt(tester, '/reports', size: const Size(390, 900));
-    expect(find.byKey(const Key('period-today')), findsNothing);
-    await tester.tap(find.byKey(const Key('reportPeriods')));
-    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
     expect(find.byKey(const Key('period-today')), findsOneWidget);
+    expect(find.byKey(const Key('period-lastMonth')), findsOneWidget);
     expect(find.byKey(const Key('period-custom')), findsOneWidget);
     await tester.tap(find.byKey(const Key('period-thisYear')));
     await tester.pumpAndSettle();

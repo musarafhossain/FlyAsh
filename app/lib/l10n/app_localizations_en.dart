@@ -955,6 +955,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
+  String pageRange(String from, String to, String total) {
+    return '$from–$to of $total';
+  }
+
+  @override
   String get today => 'Today';
 
   @override
@@ -1319,6 +1324,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReportData => 'Nothing in this period';
 
   @override
+  String get profitMargin => 'Profit margin';
+
+  @override
+  String piecesCount(String count) {
+    return '$count pcs';
+  }
+
+  @override
   String generatedOn(String date) {
     return 'Generated on $date';
   }
@@ -1448,6 +1461,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSales => 'Product sales';
+
+  @override
+  String get productPerformance => 'Product performance';
+
+  @override
+  String productUnitsSold(String count) {
+    return '$count sold';
+  }
+
+  @override
+  String productRevenueShare(String pct) {
+    return '$pct of product revenue';
+  }
+
+  @override
+  String productQuantityShare(String pct) {
+    return '$pct of quantity sold';
+  }
 
   @override
   String get export => 'Export';
@@ -1820,21 +1851,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overallDeliveryProgress => 'Delivery progress';
-
-  @override
-  String get allProducts => 'All products';
-
-  @override
-  String get newestFirst => 'Newest first';
-
-  @override
-  String get oldestFirst => 'Oldest first';
-
-  @override
-  String get dateRange => 'Date range';
-
-  @override
-  String get noDeliveriesMatch => 'No deliveries match these filters';
 
   @override
   String get fullyDelivered => 'Fully delivered';

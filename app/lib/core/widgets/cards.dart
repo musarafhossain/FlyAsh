@@ -171,63 +171,95 @@ class KpiChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final (fg, bg) = kpiTintColors(t, tint);
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(Space.s3),
-      // Label and value on the left, the tinted icon on the right.
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: t.textSecondary),
-                ),
-                const SizedBox(height: Space.s1),
-                if (loading)
-                  // Exactly the value's line height: no jump when it loads.
-                  SkeletonLine(style: AppTypography.h3)
-                else
-                  // A long amount shrinks to fit, but the line keeps its
-                  // full height (same as the loading placeholder).
-                  Stack(
-                    alignment: Alignment.centerLeft,
-                    children: [
-                      Text(
-                        '0',
-                        style: AppTypography.h3.copyWith(
-                          color: Colors.transparent,
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: CountUpText(
-                          value,
-                          style: AppTypography.h3.copyWith(
-                            color: t.textPrimary,
-                            fontFeatures: AppTypography.tabular,
+    final labelStyle = AppTypography.caption.copyWith(color: t.textSecondary);
+    // A narrow tile (3 in a row on a phone) drops the icon and gives the
+    // label two lines, so neither the label nor the amount gets cut off.
+    return LayoutBuilder(
+      builder: (context, c) {
+        final narrow = c.maxWidth < 150;
+        return AppCard(
+          onTap: onTap,
+          padding: const EdgeInsets.all(Space.s3),
+          // Label and value on the left, the tinted icon on the right.
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (narrow)
+                      // Always two lines tall: tiles in a row stay level.
+                      Stack(
+                        children: [
+                          Text(
+                            '0\n0',
+                            style: labelStyle.copyWith(
+                              color: Colors.transparent,
+                            ),
                           ),
-                        ),
+                          Text(
+                            label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: labelStyle,
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
                       ),
-                    ],
+                    const SizedBox(height: Space.s1),
+                    if (loading)
+                      // Exactly the value's line height: no jump when it loads.
+                      SkeletonLine(style: AppTypography.h3)
+                    else
+                      // A long amount shrinks to fit, but the line keeps its
+                      // full height (same as the loading placeholder).
+                      Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [
+                          Text(
+                            '0',
+                            style: AppTypography.h3.copyWith(
+                              color: Colors.transparent,
+                            ),
+                          ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: CountUpText(
+                              value,
+                              style: AppTypography.h3.copyWith(
+                                color: t.textPrimary,
+                                fontFeatures: AppTypography.tabular,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              if (!narrow) ...[
+                const SizedBox(width: Space.s2),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: Radii.mdAll,
                   ),
+                  child: Icon(icon, size: 20, color: fg),
+                ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: Space.s2),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: bg, borderRadius: Radii.mdAll),
-            child: Icon(icon, size: 20, color: fg),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

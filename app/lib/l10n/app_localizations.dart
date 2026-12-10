@@ -1850,6 +1850,12 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get next;
 
+  /// No description provided for @pageRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} of {total}'**
+  String pageRange(String from, String to, String total);
+
   /// No description provided for @today.
   ///
   /// In en, this message translates to:
@@ -2528,6 +2534,18 @@ abstract class AppLocalizations {
   /// **'Nothing in this period'**
   String get noReportData;
 
+  /// No description provided for @profitMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit margin'**
+  String get profitMargin;
+
+  /// No description provided for @piecesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pcs'**
+  String piecesCount(String count);
+
   /// No description provided for @generatedOn.
   ///
   /// In en, this message translates to:
@@ -2760,6 +2778,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product sales'**
   String get productSales;
+
+  /// No description provided for @productPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Product performance'**
+  String get productPerformance;
+
+  /// No description provided for @productUnitsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sold'**
+  String productUnitsSold(String count);
+
+  /// No description provided for @productRevenueShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} of product revenue'**
+  String productRevenueShare(String pct);
+
+  /// No description provided for @productQuantityShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct} of quantity sold'**
+  String productQuantityShare(String pct);
 
   /// No description provided for @export.
   ///
@@ -3401,36 +3443,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delivery progress'**
   String get overallDeliveryProgress;
-
-  /// No description provided for @allProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'All products'**
-  String get allProducts;
-
-  /// No description provided for @newestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Newest first'**
-  String get newestFirst;
-
-  /// No description provided for @oldestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Oldest first'**
-  String get oldestFirst;
-
-  /// No description provided for @dateRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Date range'**
-  String get dateRange;
-
-  /// No description provided for @noDeliveriesMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'No deliveries match these filters'**
-  String get noDeliveriesMatch;
 
   /// No description provided for @fullyDelivered.
   ///

@@ -379,42 +379,131 @@ class LineItemSummaryCard extends StatelessWidget {
   }
 }
 
+/// "Nothing here yet" on a card: a muted icon in a soft circle, then the
+/// [text] (an empty list on a detail page or the dashboard).
+class EmptyCard extends StatelessWidget {
+  const EmptyCard({super.key, required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return AppCard(
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: t.surfaceVariant,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: t.textTertiary),
+          ),
+          const SizedBox(width: Space.s3),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTypography.body.copyWith(color: t.textTertiary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Title row of a detail list ("Payments (3)") with an optional [onAdd]
+/// plus button on the right.
+class DetailSectionHeader extends StatelessWidget {
+  const DetailSectionHeader(
+    this.title, {
+    super.key,
+    this.onAdd,
+    this.addTooltip,
+    this.showAdd = false,
+  });
+
+  final String title;
+
+  /// Null while an action runs (the button shows disabled).
+  final VoidCallback? onAdd;
+  final String? addTooltip;
+  final bool showAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s2),
+      child: SizedBox(
+        height: 40,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: AppTypography.title.copyWith(color: t.textPrimary),
+              ),
+            ),
+            if (showAdd)
+              IconButton.filledTonal(
+                tooltip: addTooltip,
+                onPressed: onAdd,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.add),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A titled list inside a detail page (a sale's items, payments …): the
-/// title, then the rows on one card split by lines, or [empty] text.
+/// title (with an optional plus button), then the rows on one card split by
+/// lines, or [empty] text with [emptyIcon], and an optional [footer] under
+/// the card (e.g. a pager).
 class DetailSection extends StatelessWidget {
   const DetailSection({
     super.key,
     required this.title,
     required this.children,
     this.empty,
+    this.emptyIcon = Icons.inbox_outlined,
+    this.footer,
+    this.onAdd,
+    this.addTooltip,
+    this.showAdd = false,
   });
 
   final String title;
   final List<Widget> children;
   final String? empty;
+  final IconData emptyIcon;
+  final Widget? footer;
+  final VoidCallback? onAdd;
+  final String? addTooltip;
+  final bool showAdd;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.s2),
-          child: Text(
-            title,
-            style: AppTypography.title.copyWith(color: t.textPrimary),
-          ),
+        DetailSectionHeader(
+          title,
+          onAdd: onAdd,
+          addTooltip: addTooltip,
+          showAdd: showAdd,
         ),
         if (children.isEmpty && empty != null)
-          AppCard(
-            child: Text(
-              empty!,
-              style: AppTypography.body.copyWith(color: t.textTertiary),
-            ),
-          )
+          EmptyCard(icon: emptyIcon, text: empty!)
         else
           ListGroup(children: children),
+        ?footer,
       ],
     );
   }

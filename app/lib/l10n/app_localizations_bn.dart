@@ -952,6 +952,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get next => 'পরের';
 
   @override
+  String pageRange(String from, String to, String total) {
+    return '$totalটির মধ্যে $from–$to';
+  }
+
+  @override
   String get today => 'আজ';
 
   @override
@@ -1314,6 +1319,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noReportData => 'এই সময়ে কিছু নেই';
 
   @override
+  String get profitMargin => 'লাভের হার';
+
+  @override
+  String piecesCount(String count) {
+    return '$count পিস';
+  }
+
+  @override
   String generatedOn(String date) {
     return 'তৈরি: $date';
   }
@@ -1441,6 +1454,24 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get productSales => 'প্রোডাক্ট বিক্রি';
+
+  @override
+  String get productPerformance => 'প্রোডাক্ট পারফরম্যান্স';
+
+  @override
+  String productUnitsSold(String count) {
+    return '$count বিক্রি';
+  }
+
+  @override
+  String productRevenueShare(String pct) {
+    return 'প্রোডাক্ট আয়ের $pct';
+  }
+
+  @override
+  String productQuantityShare(String pct) {
+    return 'বিক্রি পরিমাণের $pct';
+  }
 
   @override
   String get export => 'এক্সপোর্ট';
@@ -1809,21 +1840,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get overallDeliveryProgress => 'ডেলিভারির অগ্রগতি';
-
-  @override
-  String get allProducts => 'সব প্রোডাক্ট';
-
-  @override
-  String get newestFirst => 'নতুন আগে';
-
-  @override
-  String get oldestFirst => 'পুরনো আগে';
-
-  @override
-  String get dateRange => 'তারিখের সীমা';
-
-  @override
-  String get noDeliveriesMatch => 'এই ফিল্টারে কোনো ডেলিভারি নেই';
 
   @override
   String get fullyDelivered => 'পুরো ডেলিভারি হয়েছে';

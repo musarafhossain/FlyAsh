@@ -79,9 +79,11 @@ class ReportNetCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Label left, badge pinned to the right edge.
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
+                    Flexible(
                       child: Text(
                         l.netProfit,
                         style: AppTypography.caption.copyWith(
@@ -324,11 +326,13 @@ class _Slice {
     this.value,
     this.color, {
     this.ids = const <String>{},
+    this.others = false,
   });
   final String label;
   final double value;
   final Color color;
   final Set<String> ids;
+  final bool others;
 }
 
 /// How many products get their own slice; the rest are "Others".
@@ -387,6 +391,7 @@ class ReportProductMix extends StatelessWidget {
           ranked.skip(_topSlices).fold(0, (s, p) => s + valueOf(p)),
           othersColor,
           ids: {for (final p in ranked.skip(_topSlices)) p.productId},
+          others: true,
         ),
     ];
     Color colorOf(ProductSales p) => slices
@@ -395,12 +400,25 @@ class ReportProductMix extends StatelessWidget {
           orElse: () => _Slice('', 0, othersColor),
         )
         .color;
-    String shareOf(ProductSales p) {
-      final v = valueOf(p);
-      if (total <= 0 || v <= 0) return '0%';
-      final pct = v / total * 100;
-      return pct > 0 && pct < 1 ? '<1%' : '${pct.round()}%';
+    double fractionOf(double v) => total <= 0 || v <= 0 ? 0 : v / total;
+    // One decimal, like "47.8%"; a sliver is "<0.1%", never "0.0%".
+    String pctOf(double v) {
+      final pct = fractionOf(v) * 100;
+      if (pct <= 0) return '0%';
+      return pct < 0.1 ? '<0.1%' : '${pct.toStringAsFixed(1)}%';
     }
+
+    final title = Row(
+      children: [
+        Expanded(
+          child: Text(
+            l.productPerformance,
+            style: AppTypography.title.copyWith(color: t.textPrimary),
+          ),
+        ),
+        Icon(Icons.pie_chart_outline_rounded, size: 20, color: t.textTertiary),
+      ],
+    );
 
     final tabs = SegmentedTabs<ProductMetric>(
       key: const Key('productMetric'),
@@ -412,30 +430,20 @@ class ReportProductMix extends StatelessWidget {
       onChanged: onMetric,
     );
 
-    // Nothing to divide: no donut, the list says so.
-    final showChart = loading || total > 0;
-    final othersCount = ranked.length > _topSlices
-        ? ranked.length - _topSlices
-        : 0;
-    final chart = SizedBox(
+    const donutSize = 128.0;
+    final donut = SizedBox(
       key: const Key('productDonut'),
-      height: 200,
+      width: donutSize,
+      height: donutSize,
       child: loading
-          ? const Center(
-              child: SkeletonBox(width: 168, height: 168, radius: 84),
-            )
-          : total <= 0
-          ? Center(
-              child: Text(
-                l.noReportData,
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: t.textTertiary),
-              ),
+          ? const SkeletonBox(
+              width: donutSize,
+              height: donutSize,
+              radius: donutSize / 2,
             )
           : Semantics(
               label: [
-                for (final s in slices)
-                  '${s.label} ${(s.value / total * 100).round()}%',
+                for (final s in slices) '${s.label} ${pctOf(s.value)}',
               ].join(', '),
               child: ExcludeSemantics(
                 child: Stack(
@@ -444,7 +452,7 @@ class ReportProductMix extends StatelessWidget {
                     PieChart(
                       PieChartData(
                         sectionsSpace: 2,
-                        centerSpaceRadius: 58,
+                        centerSpaceRadius: 44,
                         startDegreeOffset: -90,
                         pieTouchData: PieTouchData(enabled: false),
                         sections: [
@@ -452,39 +460,41 @@ class ReportProductMix extends StatelessWidget {
                             PieChartSectionData(
                               value: s.value,
                               color: s.color,
-                              radius: 26,
+                              radius: 16,
                               showTitle: false,
                             ),
                         ],
                       ),
                     ),
                     SizedBox(
-                      width: 100,
+                      width: 76,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            metric == ProductMetric.revenue
-                                ? l.revenue
-                                : l.quantity,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
-                              color: t.textSecondary,
-                            ),
-                          ),
                           // Revenue adds up; mixed-unit quantities don't.
                           if (metric == ProductMetric.revenue)
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                Fmt.money(total.toStringAsFixed(2)),
+                                Fmt.moneyCompact(total.toStringAsFixed(2)),
+                                key: const Key('productTotal'),
                                 style: AppTypography.bodyStrong.copyWith(
                                   color: t.textPrimary,
                                   fontFeatures: AppTypography.tabular,
                                 ),
                               ),
                             ),
+                          Text(
+                            metric == ProductMetric.revenue
+                                ? l.productSales
+                                : l.quantity,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: t.textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -494,41 +504,90 @@ class ReportProductMix extends StatelessWidget {
             ),
     );
 
-    // Grey rows in the list belong to the Others slice: say so.
-    final othersLegend = !loading && othersCount > 0
-        ? Padding(
-            padding: const EdgeInsets.only(top: Space.s2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: othersColor,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: Space.s2),
-                Flexible(
-                  child: Text(
-                    '${l.reportOthers} · ${Fmt.count('$othersCount')}',
-                    key: const Key('othersLegend'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      color: t.textSecondary,
+    // Beside the donut: one line per slice, the share on the right.
+    final legend = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (loading)
+          for (var i = 0; i < 3; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.s1),
+              child: SkeletonLine(style: AppTypography.body, width: 120),
+            )
+        else
+          for (final s in slices)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.s1),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: s.color,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: Space.s2),
+                  Expanded(
+                    child: Text(
+                      s.others
+                          ? '${l.reportOthers} · ${Fmt.count('${s.ids.length}')}'
+                          : s.label,
+                      key: s.others ? const Key('othersLegend') : null,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        color: t.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s2),
+                  Text(
+                    pctOf(s.value),
+                    style: AppTypography.bodyStrong.copyWith(
+                      color: t.textPrimary,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )
-        : null;
+      ],
+    );
+
+    // Nothing to divide: no donut, the list says so.
+    final summary = !loading && total <= 0
+        ? (rows.isEmpty
+              ? null
+              : ReportEmpty(
+                  icon: Icons.pie_chart_outline,
+                  text: l.noReportData,
+                ))
+        : LayoutBuilder(
+            // Too narrow for the legend beside the donut: stack them.
+            builder: (context, c) => c.maxWidth < 300
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(child: donut),
+                      const SizedBox(height: Space.s3),
+                      legend,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      donut,
+                      const SizedBox(width: Space.s4),
+                      Expanded(child: legend),
+                    ],
+                  ),
+          );
 
     final note = metric == ProductMetric.quantity
         ? Padding(
-            padding: const EdgeInsets.only(top: Space.s2),
+            padding: const EdgeInsets.only(top: Space.s3),
             child: Text(
               l.mixedUnitsNote,
               key: const Key('mixedUnitsNote'),
@@ -538,73 +597,57 @@ class ReportProductMix extends StatelessWidget {
         : null;
 
     final list = loading
-        ? Column(
-            children: [
-              const _ProductRow(row: null),
-              Divider(height: 1, color: t.border),
-              const _ProductRow(row: null),
-            ],
+        ? const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_ProductBlock(row: null), _ProductBlock(row: null)],
           )
         : rows.isEmpty
-        ? Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.s6),
-            child: Text(
-              l.noReportData,
-              textAlign: TextAlign.center,
-              style: AppTypography.body.copyWith(color: t.textTertiary),
-            ),
-          )
+        ? ReportEmpty(icon: Icons.inventory_2_outlined, text: l.noReportData)
         : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, p) in rows.indexed) ...[
-                if (i > 0) Divider(height: 1, color: t.border),
-                _ProductRow(row: p, color: colorOf(p), share: shareOf(p)),
-              ],
+              for (final p in rows)
+                _ProductBlock(
+                  row: p,
+                  color: colorOf(p),
+                  share: metric == ProductMetric.revenue
+                      ? l.productRevenueShare(pctOf(valueOf(p)))
+                      : l.productQuantityShare(pctOf(valueOf(p))),
+                  fraction: fractionOf(valueOf(p)),
+                ),
             ],
           );
 
-    final header = _ProductHeader(metric: metric);
+    final overview = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [?summary, ?note],
+    );
 
     return AppCard(
       key: const Key('productSales'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          title,
+          const SizedBox(height: Space.s3),
           tabs,
           const SizedBox(height: Space.s4),
-          if (wide && showChart)
+          if (wide && summary != null)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 240,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      chart,
-                      ?othersLegend,
-                      ?note,
-                    ],
-                  ),
-                ),
+                SizedBox(width: 340, child: overview),
                 const SizedBox(width: Space.s5),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [header, list],
-                  ),
-                ),
+                Expanded(child: list),
               ],
             )
           else ...[
-            if (showChart) chart,
-            ?othersLegend,
-            ?note,
-            const SizedBox(height: Space.s3),
-            LayoutBuilder(
-              builder: (context, box) =>
-                  box.maxWidth >= 520 ? header : const SizedBox.shrink(),
-            ),
+            if (summary != null || note != null) ...[
+              overview,
+              const SizedBox(height: Space.s3),
+              Divider(height: 1, color: t.border),
+              const SizedBox(height: Space.s1),
+            ],
             list,
           ],
         ],
@@ -613,115 +656,110 @@ class ReportProductMix extends StatelessWidget {
   }
 }
 
-class _ProductHeader extends StatelessWidget {
-  const _ProductHeader({required this.metric});
-  final ProductMetric metric;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final t = context.tokens;
-    final style = AppTypography.label.copyWith(color: t.textTertiary);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.s1),
-      child: Row(
-        children: [
-          const SizedBox(width: 10 + Space.s3),
-          Expanded(child: Text(l.product, style: style)),
-          const SizedBox(width: Space.s3),
-          Text('${l.quantity} · ${l.amount}', style: style),
-          const SizedBox(width: Space.s3),
-          SizedBox(
-            width: 48,
-            child: Text(l.reportShare, textAlign: TextAlign.end, style: style),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One product: swatch, name, then the quantity sold, its amount and its
-/// share. [row] null = loading.
-class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.row, this.color, this.share});
+/// One product: name and amount, how much was sold and its share, then a
+/// bar in the product's colour as long as that share. [row] null = loading.
+class _ProductBlock extends StatelessWidget {
+  const _ProductBlock({
+    required this.row,
+    this.color,
+    this.share,
+    this.fraction = 0,
+  });
 
   final ProductSales? row;
   final Color? color;
   final String? share;
 
+  /// 0..1 of the total, the bar's length.
+  final double fraction;
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final t = context.tokens;
     final p = row;
+    final strong = AppTypography.bodyStrong.copyWith(
+      color: t.textPrimary,
+      fontFeatures: AppTypography.tabular,
+    );
+    final small = AppTypography.caption.copyWith(
+      color: t.textSecondary,
+      fontFeatures: AppTypography.tabular,
+    );
     return Padding(
       key: p == null ? null : Key('productSales-${p.productId}'),
-      padding: const EdgeInsets.symmetric(vertical: Space.s2),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: Space.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(
-              color: p == null ? t.surfaceVariant : color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: Space.s3),
-          Expanded(
-            child: p == null
-                ? SkeletonLine(style: AppTypography.bodyStrong, width: 120)
-                : Text(
-                    p.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: t.textPrimary,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: Space.s3),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (p == null) ...[
-                SkeletonLine(style: AppTypography.bodyStrong, width: 60),
-                SkeletonLine(
-                  style: AppTypography.caption,
-                  width: 80,
-                  sample: '₹0',
-                ),
-              ] else ...[
-                Text(
-                  Fmt.count(p.quantity),
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: t.textPrimary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-                Text(
-                  Fmt.money(p.amount),
-                  style: AppTypography.caption.copyWith(
-                    color: t.textSecondary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-              ],
+              Expanded(
+                child: p == null
+                    ? SkeletonLine(style: AppTypography.bodyStrong, width: 120)
+                    : Text(
+                        p.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: strong,
+                      ),
+              ),
+              const SizedBox(width: Space.s3),
+              p == null
+                  ? SkeletonLine(
+                      style: AppTypography.bodyStrong,
+                      width: 72,
+                      sample: '₹0',
+                    )
+                  : Text(Fmt.money(p.amount), style: strong),
             ],
           ),
-          const SizedBox(width: Space.s3),
-          SizedBox(
-            width: 48,
-            child: p == null
-                ? SkeletonLine(style: AppTypography.caption, width: 36)
-                : Text(
-                    share ?? '',
-                    textAlign: TextAlign.end,
-                    style: AppTypography.caption.copyWith(
-                      color: t.textSecondary,
-                      fontFeatures: AppTypography.tabular,
-                    ),
+          const SizedBox(height: Space.s1),
+          Row(
+            children: [
+              Expanded(
+                child: p == null
+                    ? SkeletonLine(style: AppTypography.caption, width: 90)
+                    : Text(
+                        l.productUnitsSold(Fmt.count(p.quantity)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: small,
+                      ),
+              ),
+              const SizedBox(width: Space.s3),
+              Flexible(
+                child: p == null
+                    ? SkeletonLine(style: AppTypography.caption, width: 110)
+                    : Text(
+                        share ?? '',
+                        key: Key('productShare-${p.productId}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: small,
+                      ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.s2),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: SizedBox(
+              height: 6,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(color: t.surfaceVariant),
+                  FractionallySizedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: fraction.clamp(0.0, 1.0),
+                    child: ColoredBox(color: color ?? t.surfaceVariant),
                   ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -765,9 +803,11 @@ class ReportMonthCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Month left, net profit pinned to the right edge.
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
+              Flexible(
                 child: m == null
                     ? Align(
                         alignment: Alignment.centerLeft,
@@ -946,6 +986,41 @@ class ReportMonthTable extends StatelessWidget {
               if (i > 0) Divider(height: 1, color: t.border),
               row(m),
             ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Nothing in this period" placeholder with a relatable icon on top.
+class ReportEmpty extends StatelessWidget {
+  const ReportEmpty({super.key, required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.s6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: t.surfaceVariant,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 24, color: t.textTertiary),
+          ),
+          const SizedBox(height: Space.s3),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: AppTypography.body.copyWith(color: t.textTertiary),
+          ),
         ],
       ),
     );

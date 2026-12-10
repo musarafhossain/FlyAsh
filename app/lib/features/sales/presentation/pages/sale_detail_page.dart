@@ -39,8 +39,8 @@ import '../../../../core/widgets/app_refresh_indicator.dart';
 /// Sale detail (04-UI-UX "Sale detail"). The invoice no. is the app bar
 /// title only. Phone (< 600): overview pills → customer card (Call /
 /// WhatsApp icons, opens the customer) → overall delivery progress (booking)
-/// → item cards → money summary → payments → delivery history (filters,
-/// month groups) + Add delivery. Tablet (600–1023): overview | customer, item
+/// → item cards → money summary → payments (5 per page) → delivery history
+/// (newest first, month groups) + Add delivery. Tablet (600–1023): overview | customer, item
 /// grid. Desktop (≥ 1024): KPI row; items / payments / deliveries tables
 /// left; customer, money summary and action buttons right. Actions
 /// (03-AppFlow §5.2): Edit and ⋮ (app bar) with Add payment / Add delivery /
@@ -383,7 +383,7 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
     final s = sale.summary;
     final busy = _busy;
     return [
-      if (!s.isCancelled && !Sale.isZeroAmount(s.dueAmount))
+      if (_canAddPayment(sale))
         FilledButton.icon(
           onPressed: busy ? null : _addPayment,
           icon: const Icon(Icons.add_card),
@@ -413,14 +413,23 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
     sale: sale,
     table: table,
     onDelete: _busy ? null : _deleteDelivery,
-    onAdd: sale.summary.status == 'booked' && !table
-        ? (_busy ? null : _addDelivery)
-        : null,
-    showAdd: sale.summary.status == 'booked' && !table,
+    onAdd: _busy ? null : _addDelivery,
+    showAdd: sale.summary.status == 'booked',
+  );
+
+  bool _canAddPayment(Sale sale) =>
+      !sale.summary.isCancelled && !Sale.isZeroAmount(sale.summary.dueAmount);
+
+  Widget _payments(Sale sale) => _Payments(
+    sale: sale,
+    onDelete: _busy ? null : _deletePayment,
+    onAdd: _busy ? null : _addPayment,
+    showAdd: _canAddPayment(sale),
   );
 
   /// Phone (< 600): overview → customer → overall progress → items →
-  /// payment info → deliveries (with Add delivery).
+  /// payment info → deliveries (plus buttons on the Payments and Deliveries
+  /// headers).
   Widget _mobile(Sale sale) => PageBody(
     maxWidth: 720,
     children: [
@@ -436,7 +445,7 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
       const SizedBox(height: Space.s4),
       _Summary(sale: sale),
       const SizedBox(height: Space.s4),
-      _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+      _payments(sale),
       if (_isBooking(sale)) ...[
         const SizedBox(height: Space.s4),
         _deliveries(sale),
@@ -463,11 +472,11 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
         _OverallProgress(sale: sale),
       ],
       const SizedBox(height: Space.s4),
-      _Items(sale: sale, grid: true),
+      _Items(sale: sale),
       const SizedBox(height: Space.s4),
       _Summary(sale: sale),
       const SizedBox(height: Space.s4),
-      _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+      _payments(sale),
       if (_isBooking(sale)) ...[
         const SizedBox(height: Space.s4),
         _deliveries(sale),
@@ -530,10 +539,7 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
                   ],
                   _Items(sale: sale, table: true),
                   const SizedBox(height: Space.s4),
-                  _Payments(
-                    sale: sale,
-                    onDelete: _busy ? null : _deletePayment,
-                  ),
+                  _payments(sale),
                   if (_isBooking(sale)) ...[
                     const SizedBox(height: Space.s4),
                     _deliveries(sale, table: true),
@@ -865,13 +871,12 @@ class _OverallProgress extends StatelessWidget {
   }
 }
 
-/// "Items (n)": cards on phone, a 2-column card grid on tablet, a table on
-/// desktop. Booking items carry ordered / delivered / remaining and progress.
+/// "Items (n)": one card with the items split by dividers on phone and
+/// tablet, a table on desktop. Booking items carry ordered / delivered / remaining and progress.
 class _Items extends StatelessWidget {
-  const _Items({required this.sale, this.grid = false, this.table = false});
+  const _Items({required this.sale, this.table = false});
 
   final Sale sale;
-  final bool grid;
   final bool table;
 
   @override
@@ -890,33 +895,19 @@ class _Items extends StatelessWidget {
     Widget body;
     if (table) {
       body = _ItemsTable(items: sale.items, booking: booking);
-    } else if (grid) {
-      body = LayoutBuilder(
-        builder: (context, c) {
-          final cols = c.maxWidth >= 560 ? 2 : 1;
-          final w = (c.maxWidth - Space.s3 * (cols - 1)) / cols;
-          return Wrap(
-            spacing: Space.s3,
-            runSpacing: Space.s3,
-            children: [
-              for (final item in sale.items)
-                SizedBox(
-                  width: w,
-                  child: _ItemCard(item: item, booking: booking),
-                ),
-            ],
-          );
-        },
-      );
     } else {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < sale.items.length; i++) ...[
-            if (i > 0) const SizedBox(height: Space.s2),
-            _ItemCard(item: sale.items[i], booking: booking),
+      body = AppCard(
+        key: const ValueKey('saleItemsCard'),
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < sale.items.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: t.border),
+              _ItemCard(item: sale.items[i], booking: booking),
+            ],
           ],
-        ],
+        ),
       );
     }
     return Column(
@@ -944,7 +935,8 @@ class _ItemCard extends StatelessWidget {
     final pending =
         item.remaining * (Decimal.tryParse(item.unitPrice) ?? Decimal.zero);
     final percentText = l.percentDelivered('${_percent(p)}');
-    return AppCard(
+    return Padding(
+      padding: const EdgeInsets.all(Space.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1075,11 +1067,10 @@ class _Stat extends StatelessWidget {
 
 /// A table cell that shrinks instead of cutting money or numbers.
 class _Fit extends StatelessWidget {
-  const _Fit(this.text, {this.strong = false, this.color});
+  const _Fit(this.text, {this.strong = false});
 
   final String text;
   final bool strong;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -1091,7 +1082,7 @@ class _Fit extends StatelessWidget {
         maxLines: 1,
         style: (strong ? AppTypography.bodyStrong : AppTypography.body)
             .copyWith(
-              color: color ?? (strong ? t.textPrimary : t.textSecondary),
+              color: strong ? t.textPrimary : t.textSecondary,
               fontFeatures: AppTypography.tabular,
             ),
       ),
@@ -1142,39 +1133,52 @@ class _ItemsTable extends StatelessWidget {
     }
     return DataTableCard(
       columns: [
-        TableColumnDef(l.product, flex: 3),
+        TableColumnDef(l.product, flex: 4),
         TableColumnDef(l.unitPriceLabel, flex: 2, alignEnd: true),
         TableColumnDef(l.ordered, flex: 2, alignEnd: true),
         TableColumnDef(l.delivered, flex: 2, alignEnd: true),
         TableColumnDef(l.remaining, flex: 2, alignEnd: true),
-        TableColumnDef(l.overallDeliveryProgress, flex: 2),
         TableColumnDef(l.total, flex: 2, alignEnd: true),
         TableColumnDef(l.toDeliverValue, flex: 2, alignEnd: true),
       ],
       rows: [
         for (final i in items)
           [
-            name(i),
+            // Progress sits under the name, so the numbers keep their room.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                name(i),
+                const SizedBox(height: Space.s2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ProgressBar(
+                        value: i.deliveryProgress,
+                        label: i.productName,
+                        text: l.percentDelivered(
+                          '${_percent(i.deliveryProgress)}',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Space.s2),
+                    Text(
+                      '${_percent(i.deliveryProgress)}%',
+                      style: AppTypography.caption.copyWith(
+                        color: i.deliveryProgress == 1
+                            ? t.success
+                            : t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
             _Fit(Fmt.money(i.unitPrice)),
             _Fit(Fmt.count(i.quantity)),
             _Fit(Fmt.count(i.deliveredQuantity)),
             _Fit(Fmt.count(i.remaining.toString())),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _ProgressBar(
-                  value: i.deliveryProgress,
-                  label: i.productName,
-                  text: l.percentDelivered('${_percent(i.deliveryProgress)}'),
-                ),
-                const SizedBox(height: Space.s1),
-                _Fit(
-                  '${_percent(i.deliveryProgress)}%',
-                  color: i.deliveryProgress == 1 ? t.success : null,
-                ),
-              ],
-            ),
             _Fit(Fmt.money(i.lineTotal), strong: true),
             _Fit(
               Fmt.money(
@@ -1188,11 +1192,9 @@ class _ItemsTable extends StatelessWidget {
   }
 }
 
-/// Delivery history: filter by product (hides rows only; amounts stay the
-/// delivery's own), date range and newest / oldest; grouped by month. Long
-/// press → Delete (or the ⋮ cell in the desktop table). A flat table on
-/// desktop.
-class _Deliveries extends StatefulWidget {
+/// Delivery history, newest first and grouped by month. Long press → Delete
+/// (or the ⋮ cell in the desktop table). A flat table on desktop.
+class _Deliveries extends StatelessWidget {
   const _Deliveries({
     required this.sale,
     this.onDelete,
@@ -1207,90 +1209,13 @@ class _Deliveries extends StatefulWidget {
   /// delivered (or closed) booking: deleting reopens it as Booked.
   final ValueChanged<SaleDelivery>? onDelete;
 
-  /// Add delivery button under the list (null = disabled while busy).
+  /// Plus button on the header (null = disabled while busy).
   final VoidCallback? onAdd;
   final bool showAdd;
   final bool table;
 
-  @override
-  State<_Deliveries> createState() => _DeliveriesState();
-}
-
-class _DeliveriesState extends State<_Deliveries> {
-  String? _itemId;
-  DateTimeRange? _range;
-  bool _newestFirst = true;
-
-  bool get _filtered => _itemId != null || _range != null;
-
-  static String _ymd(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
-
-  List<SaleDelivery> _visible() {
-    final from = _range == null ? null : _ymd(_range!.start);
-    final to = _range == null ? null : _ymd(_range!.end);
-    final list = [
-      for (final d in widget.sale.deliveries)
-        if ((_itemId == null || d.items.any((i) => i.saleItemId == _itemId)) &&
-            (from == null || d.deliveredDate.compareTo(from) >= 0) &&
-            (to == null || d.deliveredDate.compareTo(to) <= 0))
-          d,
-    ];
-    list.sort(
-      (a, b) => _newestFirst
-          ? b.deliveredDate.compareTo(a.deliveredDate)
-          : a.deliveredDate.compareTo(b.deliveredDate),
-    );
-    return list;
-  }
-
-  Future<void> _pickRange() async {
-    final dates = [
-      for (final d in widget.sale.deliveries)
-        DateTime.tryParse(d.deliveredDate),
-    ].whereType<DateTime>().toList()..sort();
-    final now = DateTime.now();
-    final first = dates.isNotEmpty && dates.first.year < 2020
-        ? dates.first
-        : DateTime(2020);
-    final last = dates.isNotEmpty && dates.last.isAfter(now) ? dates.last : now;
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: first,
-      lastDate: last,
-      initialDateRange: _range,
-    );
-    if (picked != null && mounted) setState(() => _range = picked);
-  }
-
-  void _pickProduct(BuildContext anchor) {
-    final l = context.l10n;
-    showActionMenu(
-      anchor,
-      groups: [
-        [
-          ActionMenuItem(
-            icon: Icons.select_all,
-            label: l.allProducts,
-            onSelected: () => setState(() => _itemId = null),
-          ),
-        ],
-        [
-          for (final i in widget.sale.items)
-            ActionMenuItem(
-              icon: _itemId == i.id ? Icons.check : Icons.inventory_2_outlined,
-              label: i.productName,
-              onSelected: () => setState(() => _itemId = i.id),
-            ),
-        ],
-      ],
-    );
-  }
-
   void _openMenu(BuildContext anchor, SaleDelivery d) {
-    final l = context.l10n;
+    final l = anchor.l10n;
     showActionMenu(
       anchor,
       groups: [
@@ -1299,7 +1224,7 @@ class _DeliveriesState extends State<_Deliveries> {
             icon: Icons.delete_outline,
             label: l.delete,
             destructive: true,
-            onSelected: () => widget.onDelete!(d),
+            onSelected: () => onDelete!(d),
           ),
         ],
       ],
@@ -1310,84 +1235,29 @@ class _DeliveriesState extends State<_Deliveries> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = context.tokens;
-    final sale = widget.sale;
     final names = {for (final i in sale.items) i.id: i.productName};
-    final canDelete = widget.onDelete != null && !sale.summary.isCancelled;
-    final visible = _visible();
+    final canDelete = onDelete != null && !sale.summary.isCancelled;
+    final visible = [...sale.deliveries]
+      ..sort((a, b) => b.deliveredDate.compareTo(a.deliveredDate));
 
     String products(SaleDelivery d) => [
       for (final i in d.items)
         '${names[i.saleItemId] ?? ''} ${Fmt.count(i.quantity)}',
     ].join(', ');
 
-    final header = Padding(
-      padding: const EdgeInsets.only(bottom: Space.s2),
-      child: Text(
-        l.deliveriesCount(sale.deliveries.length),
-        style: AppTypography.title.copyWith(color: t.textPrimary),
-      ),
-    );
-
-    final toolbar = sale.deliveries.isEmpty
-        ? null
-        : Padding(
-            padding: const EdgeInsets.only(bottom: Space.s2),
-            child: Wrap(
-              spacing: Space.s2,
-              runSpacing: Space.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Builder(
-                  builder: (chip) => ActionChip(
-                    avatar: const Icon(Icons.inventory_2_outlined, size: 18),
-                    label: Text(
-                      _itemId == null
-                          ? l.allProducts
-                          : (names[_itemId] ?? l.allProducts),
-                    ),
-                    onPressed: () => _pickProduct(chip),
-                  ),
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.date_range, size: 18),
-                  label: Text(
-                    _range == null
-                        ? l.dateRange
-                        : '${Fmt.date(_ymd(_range!.start))} – '
-                              '${Fmt.date(_ymd(_range!.end))}',
-                  ),
-                  onPressed: _pickRange,
-                ),
-                ActionChip(
-                  avatar: const Icon(Icons.swap_vert, size: 18),
-                  label: Text(_newestFirst ? l.newestFirst : l.oldestFirst),
-                  onPressed: () => setState(() => _newestFirst = !_newestFirst),
-                ),
-                if (_filtered)
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _itemId = null;
-                      _range = null;
-                    }),
-                    child: Text(l.clear),
-                  ),
-              ],
-            ),
-          );
-
-    Widget emptyCard(String text) => AppCard(
-      child: Text(
-        text,
-        style: AppTypography.body.copyWith(color: t.textTertiary),
-      ),
+    final header = DetailSectionHeader(
+      l.deliveriesCount(sale.deliveries.length),
+      showAdd: showAdd,
+      onAdd: onAdd,
+      addTooltip: l.addDelivery,
     );
 
     final List<Widget> content;
-    if (sale.deliveries.isEmpty) {
-      content = [emptyCard(l.noDeliveriesYet)];
-    } else if (visible.isEmpty) {
-      content = [emptyCard(l.noDeliveriesMatch)];
-    } else if (widget.table) {
+    if (visible.isEmpty) {
+      content = [
+        EmptyCard(icon: Icons.local_shipping_outlined, text: l.noDeliveriesYet),
+      ];
+    } else if (table) {
       content = [
         DataTableCard(
           columns: [
@@ -1403,7 +1273,12 @@ class _DeliveriesState extends State<_Deliveries> {
                 _Fit(Fmt.date(d.deliveredDate), strong: true),
                 Text(
                   [
-                    products(d),
+                    // One product: the quantity column already says how
+                    // many; several: keep each product's own quantity.
+                    if (d.items.length == 1)
+                      names[d.items.first.saleItemId] ?? ''
+                    else
+                      products(d),
                     if ((d.note ?? '').isNotEmpty) d.note!,
                   ].join(' · '),
                   style: AppTypography.body.copyWith(color: t.textSecondary),
@@ -1436,7 +1311,7 @@ class _DeliveriesState extends State<_Deliveries> {
         ),
       ];
     } else {
-      // Month groups, in the chosen order.
+      // Month groups, newest first.
       final groups = <String, List<SaleDelivery>>{};
       for (final d in visible) {
         final key = d.deliveredDate.length >= 7
@@ -1444,55 +1319,190 @@ class _DeliveriesState extends State<_Deliveries> {
             : d.deliveredDate;
         (groups[key] ??= []).add(d);
       }
+      // One card per month: the month label on top, then a timeline of
+      // deliveries (a truck dot on a line), each with one line per product.
       content = [
         for (final e in groups.entries) ...[
-          Padding(
-            padding: const EdgeInsets.only(
-              top: Space.s1,
-              bottom: Space.s1,
-              left: Space.s1,
-            ),
-            child: Text(
-              Fmt.month(e.key),
-              style: AppTypography.label.copyWith(color: t.textTertiary),
-            ),
-          ),
-          ListGroup(
-            children: [
-              for (final d in e.value)
-                DetailRow(
-                  key: ValueKey(d.id),
-                  leading: const PaymentAvatar(Icons.local_shipping_outlined),
-                  title: Fmt.date(d.deliveredDate),
-                  subtitle: [
-                    products(d),
-                    if ((d.note ?? '').isNotEmpty) d.note!,
-                  ].join(' · '),
-                  amount: Fmt.money(d.amount),
-                  onLongPress: !canDelete ? null : (row) => _openMenu(row, d),
+          AppCard(
+            key: ValueKey('deliveryMonth-${e.key}'),
+            padding: const EdgeInsets.only(top: Space.s4, bottom: Space.s1),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+                  child: Text(
+                    Fmt.month(e.key).toUpperCase(),
+                    style: AppTypography.label.copyWith(color: t.textTertiary),
+                  ),
                 ),
-            ],
+                const SizedBox(height: Space.s1),
+                for (final (i, d) in e.value.indexed)
+                  _DeliveryEntry(
+                    key: ValueKey(d.id),
+                    delivery: d,
+                    names: names,
+                    first: i == 0,
+                    last: i == e.value.length - 1,
+                    onLongPress: !canDelete ? null : (row) => _openMenu(row, d),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: Space.s2),
+          const SizedBox(height: Space.s3),
         ],
       ];
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        ?toolbar,
-        ...content,
-        if (widget.showAdd) ...[
-          const SizedBox(height: Space.s2),
-          OutlinedButton.icon(
-            onPressed: widget.onAdd,
-            icon: const Icon(Icons.add),
-            label: Text(l.addDelivery),
+      children: [header, ...content],
+    );
+  }
+}
+
+/// One delivery on the month timeline:
+///
+///   (🚚)  27 Nov 2026                      ₹1,800
+///    │    Cement Brick                     300 pcs
+///    │    Big Fly Ash Brick                150 pcs
+///
+/// The line joins the dots of the month's deliveries; a divider separates
+/// entries. Long press opens the row menu (Delete).
+class _DeliveryEntry extends StatelessWidget {
+  const _DeliveryEntry({
+    super.key,
+    required this.delivery,
+    required this.names,
+    required this.first,
+    required this.last,
+    this.onLongPress,
+  });
+
+  final SaleDelivery delivery;
+  final Map<String, String> names;
+  final bool first;
+  final bool last;
+  final ValueChanged<BuildContext>? onLongPress;
+
+  static const _dot = 36.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final d = delivery;
+    final caption = AppTypography.caption.copyWith(color: t.textSecondary);
+    final line = Container(width: 2, color: t.border);
+
+    return Builder(
+      builder: (row) => ListRowSurface(
+        onLongPress: onLongPress == null ? null : () => onLongPress!(row),
+        padding: const EdgeInsets.symmetric(horizontal: Space.s4),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Timeline: line above the dot (not on the first), the dot,
+              // line below (not on the last).
+              SizedBox(
+                width: _dot,
+                child: Column(
+                  children: [
+                    SizedBox(height: Space.s3, child: first ? null : line),
+                    Container(
+                      width: _dot,
+                      height: _dot,
+                      decoration: BoxDecoration(
+                        color: t.successBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.local_shipping_outlined,
+                        size: 18,
+                        color: t.success,
+                      ),
+                    ),
+                    Expanded(child: last ? const SizedBox() : line),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.s3),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: last
+                        ? null
+                        : Border(bottom: BorderSide(color: t.border)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      top: Space.s3 + 8,
+                      bottom: Space.s3,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                Fmt.date(d.deliveredDate),
+                                style: AppTypography.bodyStrong.copyWith(
+                                  color: t.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: Space.s2),
+                            Text(
+                              Fmt.money(d.amount),
+                              style: AppTypography.bodyStrong.copyWith(
+                                color: t.textPrimary,
+                                fontFeatures: AppTypography.tabular,
+                              ),
+                            ),
+                          ],
+                        ),
+                        for (final i in d.items) ...[
+                          const SizedBox(height: Space.s1),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  names[i.saleItemId] ?? '',
+                                  style: caption,
+                                ),
+                              ),
+                              const SizedBox(width: Space.s2),
+                              Text(
+                                l.piecesCount(Fmt.count(i.quantity)),
+                                style: caption.copyWith(
+                                  fontFeatures: AppTypography.tabular,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if ((d.note ?? '').isNotEmpty) ...[
+                          const SizedBox(height: Space.s1),
+                          Text(
+                            d.note!,
+                            style: AppTypography.caption.copyWith(
+                              color: t.textTertiary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }
@@ -1582,28 +1592,90 @@ class _Summary extends StatelessWidget {
   }
 }
 
-class _Payments extends ConsumerWidget {
-  const _Payments({required this.sale, this.onDelete});
+/// Payments, a page of [pageSize] at a time with a Previous / Next pager
+/// under the list once there are more.
+class _Payments extends ConsumerStatefulWidget {
+  const _Payments({
+    required this.sale,
+    this.onDelete,
+    this.onAdd,
+    this.showAdd = false,
+  });
 
   final Sale sale;
+
+  /// Plus button on the header (null = disabled while busy).
+  final VoidCallback? onAdd;
+  final bool showAdd;
 
   /// Long press → Delete on each payment (null while an action runs).
   final ValueChanged<SalePayment>? onDelete;
 
+  static const pageSize = 5;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Payments> createState() => _PaymentsState();
+}
+
+class _PaymentsState extends ConsumerState<_Payments> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final t = context.tokens;
+    final onDelete = widget.onDelete;
     final payments = [
-      for (final p in sale.payments)
+      for (final p in widget.sale.payments)
         if (!ref.isRemoved(p.id)) p,
     ];
+    const size = _Payments.pageSize;
+    final pages = payments.isEmpty ? 1 : (payments.length + size - 1) ~/ size;
+    // A delete can empty the last page: stay on the last one left.
+    final page = _page.clamp(0, pages - 1);
+    final from = page * size;
+    final to = (from + size).clamp(0, payments.length);
+
     return DetailSection(
       title: l.paymentsCount('${payments.length}'),
       empty: l.noPaymentsYet,
+      emptyIcon: Icons.payments_outlined,
+      showAdd: widget.showAdd,
+      onAdd: widget.onAdd,
+      addTooltip: l.addPayment,
+      footer: pages <= 1
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: Space.s1),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    l.pageRange('${from + 1}', '$to', '${payments.length}'),
+                    style: AppTypography.label.copyWith(color: t.textTertiary),
+                  ),
+                  const SizedBox(width: Space.s1),
+                  IconButton(
+                    tooltip: l.previous,
+                    onPressed: page == 0
+                        ? null
+                        : () => setState(() => _page = page - 1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  IconButton(
+                    tooltip: l.next,
+                    onPressed: page >= pages - 1
+                        ? null
+                        : () => setState(() => _page = page + 1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+            ),
       children: [
-        for (final p in payments)
+        for (final p in payments.sublist(from, to))
           DetailRow(
+            key: ValueKey(p.id),
             leading: PaymentAvatar(paymentMethodIcon(p.method)),
             title:
                 '${Fmt.date(p.paymentDate)} · ${l.paymentMethodText(p.method)}',
@@ -1620,7 +1692,7 @@ class _Payments extends ConsumerWidget {
                           icon: Icons.delete_outline,
                           label: l.deletePayment,
                           destructive: true,
-                          onSelected: () => onDelete!(p),
+                          onSelected: () => onDelete(p),
                         ),
                       ],
                     ],

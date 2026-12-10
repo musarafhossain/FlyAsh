@@ -13,8 +13,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/router/app_shell.dart';
 import '../../../../core/router/section_app_bar.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/cards.dart';
 import '../../../../core/widgets/list_items.dart';
@@ -227,14 +225,7 @@ class _Body extends ConsumerWidget {
         ),
         if (loading) const SkeletonList(count: 3),
         if (d != null && d.recentSales.isEmpty)
-          AppCard(
-            child: Text(
-              l.noSalesYet,
-              style: AppTypography.body.copyWith(
-                color: context.tokens.textTertiary,
-              ),
-            ),
-          ),
+          EmptyCard(icon: Icons.receipt_long_outlined, text: l.noSalesYet),
         if (d != null && d.recentSales.isNotEmpty)
           ListGroup(
             flat: true,

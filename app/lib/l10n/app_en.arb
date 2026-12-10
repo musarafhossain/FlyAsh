@@ -456,6 +456,14 @@
   "deleteSaleMessage": "It will be removed from all lists and reports.",
   "previous": "Previous",
   "next": "Next",
+  "pageRange": "{from}–{to} of {total}",
+  "@pageRange": {
+    "placeholders": {
+      "from": {"type": "String"},
+      "to": {"type": "String"},
+      "total": {"type": "String"}
+    }
+  },
   "today": "Today",
   "phoneOptional": "Phone (optional)",
   "addLabour": "Add labour",
@@ -642,6 +650,9 @@
   "netProfit": "Net profit",
   "received": "Received",
   "noReportData": "Nothing in this period",
+  "profitMargin": "Profit margin",
+  "piecesCount": "{count} pcs",
+  "@piecesCount": { "placeholders": { "count": { "type": "String" } } },
   "generatedOn": "Generated on {date}",
   "@generatedOn": {
     "placeholders": {
@@ -717,6 +728,13 @@
   "presetLast7Days": "Last 7 days",
   "presetLast3Months": "Last 3 months",
   "productSales": "Product sales",
+  "productPerformance": "Product performance",
+  "productUnitsSold": "{count} sold",
+  "@productUnitsSold": { "placeholders": { "count": { "type": "String" } } },
+  "productRevenueShare": "{pct} of product revenue",
+  "@productRevenueShare": { "placeholders": { "pct": { "type": "String" } } },
+  "productQuantityShare": "{pct} of quantity sold",
+  "@productQuantityShare": { "placeholders": { "pct": { "type": "String" } } },
   "export": "Export",
   "bookingDue": "Booking due",
   "bookingDueAmount": "Booking {amount}",
@@ -945,11 +963,6 @@
   "pendingAmount": "{amount} pending",
   "@pendingAmount": {"placeholders": {"amount": {"type": "String"}}},
   "overallDeliveryProgress": "Delivery progress",
-  "allProducts": "All products",
-  "newestFirst": "Newest first",
-  "oldestFirst": "Oldest first",
-  "dateRange": "Date range",
-  "noDeliveriesMatch": "No deliveries match these filters",
   "fullyDelivered": "Fully delivered",
   "product": "Product",
   "actions": "Actions",

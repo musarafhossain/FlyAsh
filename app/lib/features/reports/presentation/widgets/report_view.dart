@@ -93,6 +93,18 @@ class ReportTable {
   final void Function(int row)? onTapRow;
 }
 
+/// An axis amount in Indian short form: 950, 6.5k, 1.2L, 3Cr.
+String compactAmount(double v) {
+  final a = v.abs();
+  final sign = v < 0 ? '-' : '';
+  String trim(double x) =>
+      x.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+  if (a >= 1e7) return '$sign${trim(a / 1e7)}Cr';
+  if (a >= 1e5) return '$sign${trim(a / 1e5)}L';
+  if (a >= 1e3) return '$sign${trim(a / 1e3)}k';
+  return '$sign${a.round()}';
+}
+
 /// Upright bars (one series in the accent colour; losses in the error
 /// colour). Tap a bar for its date and amount. Thin bars with rounded tops,
 /// a recessive grid, labels thinned out when there are many days.
@@ -135,7 +147,26 @@ class ReportBarChart extends StatelessWidget {
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
-            leftTitles: const AxisTitles(),
+            // Short amounts (5k, 1.2L) so the bars can be read at a glance.
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 40,
+                getTitlesWidget: (v, meta) {
+                  // Not the padded top edge (it would be clipped).
+                  if (v == meta.max) return const SizedBox.shrink();
+                  return SideTitleWidget(
+                    meta: meta,
+                    child: Text(
+                      compactAmount(v),
+                      style: AppTypography.micro.copyWith(
+                        color: t.textTertiary,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
