@@ -3395,6 +3395,8 @@ Content-Type: application/json
 
 One delivery of a booked sale: a date, how much of each item and a note. A booking can be delivered over several days (e.g. book 500, deliver 100, 250, 150). When nothing is left, the sale becomes `delivered` (its `delivered_date` is the last delivery's date).
 
+Since 2026-12-10 a delivery may be more than what is left (the customer took extra). The extra is billed: the item's `quantity` grows to the total delivered and `line_total`, `subtotal`, `total` and `due` go up (e.g. book 10,000 × ₹6, deliver 10,320 → the line becomes 10,320 × ₹6 = ₹61,920). Deleting that delivery later does not shrink the quantity back; edit the sale to correct it.
+
 Each delivery's `amount` is its share of the sale total, with tax: `total × delivered value ÷ subtotal`, rounded cumulatively so the amounts always add up. Reports count booking revenue on each delivery's `delivered_date`.
 
 **Request body**
@@ -3405,7 +3407,7 @@ Each delivery's `amount` is its share of the sale total, with tax: `total × del
 | `note` | string | no | Max 500, nullable |
 | `items` | array | yes | 1–50 rows, distinct `sale_item_id` |
 | `items[].sale_item_id` | id | yes | An item of this sale |
-| `items[].quantity` | number | yes | 0 – remaining, 2 decimals; zero rows are skipped, at least one must be > 0 |
+| `items[].quantity` | number | yes | ≥ 0, 2 decimals; more than remaining bills the extra (see above); zero rows are skipped, at least one must be > 0 |
 
 **Example request**
 
@@ -3470,7 +3472,6 @@ Content-Type: application/json
 | `sales.deliver_only_booked` | Only a booked sale can be marked as delivered |
 | `sales.delivered_before_booking` | Delivered date cannot be before the booking date |
 | `sales.delivery_item_not_in_sale` | This item is not part of this sale |
-| `sales.delivery_over_remaining` | {product}: only {remaining} left to deliver |
 | `sales.delivery_empty` | Enter a quantity for at least one item |
 
 ❌ **404 Not Found** · No such sale · ❌ **422** · Validation failed

@@ -1524,9 +1524,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryNoteOptional => 'Note (optional)';
 
   @override
-  String overRemaining(String remaining) {
-    return 'Only $remaining left';
+  String get overDeliveryTitle => 'Deliver more than booked?';
+
+  @override
+  String overDeliveryLine(
+    String product,
+    String extra,
+    String price,
+    String amount,
+  ) {
+    return '$product: $extra extra × $price = $amount';
   }
+
+  @override
+  String overDeliveryTotal(String amount) {
+    return 'The bill goes up by $amount.';
+  }
+
+  @override
+  String get overDeliveryTax => 'Tax is added on top.';
 
   @override
   String get enterSomeQuantity => 'Enter a quantity for at least one item';

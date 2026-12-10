@@ -463,7 +463,33 @@
   "closeBookingMessage": "যতটা ডেলিভারি হয়েছে ততটা রেখে বুকিং শেষ হবে। বাকি পরিমাণ বাদ যাবে আর বিল কমে যাবে।",
   "removeDeliveriesFirst": "এই বুকিংয়ে ডেলিভারি আছে। আগে ডেলিভারিগুলো মুছুন, অথবা বুকিং বন্ধ করুন।",
   "deliveryNoteOptional": "নোট (ঐচ্ছিক)",
-  "overRemaining": "আর মাত্র {remaining} বাকি",
+  "overDeliveryTitle": "বুকিংয়ের চেয়ে বেশি ডেলিভারি?",
+  "overDeliveryLine": "{product}: {extra} বেশি × {price} = {amount}",
+  "@overDeliveryLine": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overDeliveryTotal": "বিল {amount} বাড়বে।",
+  "@overDeliveryTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overDeliveryTax": "এর উপর ট্যাক্স যোগ হবে।",
   "enterSomeQuantity": "অন্তত একটা আইটেমের পরিমাণ দিন",
   "deliverAllRemaining": "বাকি সব ডেলিভারি",
   "saveDelivery": "ডেলিভারি সেভ করুন",

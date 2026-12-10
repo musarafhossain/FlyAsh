@@ -184,8 +184,9 @@ export default class SaleService {
   }
 
   /**
-   * Records one delivery of a booking (some or all of what is left). The
-   * booking becomes delivered when every item is fully delivered.
+   * Records one delivery of a booking (some or all of what is left, or more:
+   * the extra is added to the bill). The booking becomes delivered when
+   * every item is fully delivered.
    */
   static async addDelivery(sale: Sale, input: DeliveryInput, userId: string | null) {
     const deliveredDate = this.assertCanDeliver(sale, input.delivered_date)
@@ -505,6 +506,8 @@ export default class SaleService {
     const byId = new Map(items.map((item) => [item.id, item]))
 
     const toSave: { item: SaleItem; quantity: string }[] = []
+    // Running delivered total per item (a request may list an item twice).
+    const deliveredSoFar = new Map<string, number>()
     for (const line of lines) {
       const item = byId.get(line.sale_item_id)
       if (!item) {
@@ -512,12 +515,16 @@ export default class SaleService {
       }
       const quantity = toPaise(line.quantity)
       if (quantity === 0) continue
-      const remaining = toPaise(item.quantity) - toPaise(item.deliveredQuantity)
-      if (quantity > remaining) {
-        throw new AppError('sales.delivery_over_remaining', 400, null, {
-          product: item.productName,
-          remaining: String(Math.max(0, remaining) / 100),
-        })
+      // Delivering more than is left bills the extra: the item's quantity
+      // grows to the total delivered (recalculate then raises the total).
+      const before = deliveredSoFar.get(item.id) ?? toPaise(item.deliveredQuantity)
+      const delivered = before + quantity
+      deliveredSoFar.set(item.id, delivered)
+      if (delivered > toPaise(item.quantity)) {
+        item.useTransaction(trx)
+        item.quantity = fromPaise(delivered)
+        item.lineTotal = fromPaise(multiply(item.quantity, item.unitPrice))
+        await item.save()
       }
       toSave.push({ item, quantity: fromPaise(quantity) })
     }

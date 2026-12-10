@@ -113,7 +113,6 @@
     "closed": "Booking closed with the delivered quantities",
     "delivery_empty": "Enter a quantity for at least one item",
     "delivery_item_not_in_sale": "This item is not part of this sale",
-    "delivery_over_remaining": "{product}: only {remaining} left to deliver",
     "sale_after_delivery": "Sale date cannot be after the first delivery",
     "quantity_below_delivered": "{product}: quantity cannot be less than the delivered {delivered}",
     "item_has_deliveries": "{product} has deliveries. Remove those deliveries first",

@@ -113,7 +113,6 @@
     "closed": "যতটা ডেলিভারি হয়েছে ততটা রেখে বুকিং বন্ধ হয়েছে",
     "delivery_empty": "অন্তত একটা আইটেমের পরিমাণ দিন",
     "delivery_item_not_in_sale": "এই আইটেম এই বিক্রির অংশ নয়",
-    "delivery_over_remaining": "{product}: ডেলিভারি দিতে আর মাত্র {remaining} বাকি",
     "sale_after_delivery": "বিক্রির তারিখ প্রথম ডেলিভারির পরে হতে পারবে না",
     "quantity_below_delivered": "{product}: পরিমাণ ডেলিভারি হওয়া {delivered}-এর কম হতে পারবে না",
     "item_has_deliveries": "{product}-এর ডেলিভারি আছে। আগে ডেলিভারিগুলো মুছুন",

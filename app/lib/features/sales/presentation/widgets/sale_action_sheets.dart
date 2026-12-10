@@ -10,6 +10,7 @@ import '../../../../core/utils/dates.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../domain/sale.dart';
 import '../pages/sale_form_page.dart' show kPaymentMethods;
 import '../sale_labels.dart';
@@ -288,7 +289,9 @@ class _DeliverSheetState extends State<_DeliverSheet> {
 }
 
 /// Sheet for one (partial) delivery of a booking: a date, a quantity per item
-/// (up to what is left) and a note. Returns null when dismissed.
+/// and a note. More than what is left is allowed (the customer took extra):
+/// the extra is billed, so saving first confirms how much the bill goes up.
+/// Returns null when dismissed.
 Future<DeliveryInput?> showAddDeliverySheet(
   BuildContext context, {
   required Sale sale,
@@ -308,9 +311,10 @@ class _AddDeliverySheet extends StatefulWidget {
 class _AddDeliverySheetState extends State<_AddDeliverySheet> {
   final _form = GlobalKey<FormState>();
   final _note = TextEditingController();
+  // Every item, also fully delivered ones: extra can still be added to them.
   late final List<SaleItem> _items = [
     for (final i in widget.sale.items)
-      if (i.id.isNotEmpty && i.remaining > Decimal.zero) i,
+      if (i.id.isNotEmpty) i,
   ];
   late final List<TextEditingController> _qty = [
     for (final _ in _items) TextEditingController(text: '0'),
@@ -337,7 +341,47 @@ class _AddDeliverySheetState extends State<_AddDeliverySheet> {
     });
   }
 
-  void _save() {
+  /// When a quantity is more than what is left, asks before saving: one line
+  /// per item with its billed extra and the total the bill goes up by.
+  /// True when nothing is extra or the user agreed.
+  Future<bool> _confirmExtra() async {
+    final l = context.l10n;
+    final lines = <String>[];
+    var total = Decimal.zero;
+    for (var i = 0; i < _items.length; i++) {
+      final item = _items[i];
+      final extra = _value(_qty[i]) - item.remaining;
+      if (extra <= Decimal.zero) continue;
+      final price = Decimal.tryParse(item.unitPrice) ?? Decimal.zero;
+      final amount = extra * price;
+      total += amount;
+      lines.add(
+        l.overDeliveryLine(
+          item.productName,
+          Fmt.count(extra.toString()),
+          Fmt.money(item.unitPrice),
+          Fmt.money(amount.toString()),
+        ),
+      );
+    }
+    if (lines.isEmpty) return true;
+    final taxed =
+        (Decimal.tryParse(widget.sale.taxPercent) ?? Decimal.zero) >
+        Decimal.zero;
+    return showConfirmDialog(
+      context,
+      title: l.overDeliveryTitle,
+      message: [
+        ...lines,
+        '',
+        l.overDeliveryTotal(Fmt.money(total.toString())),
+        if (taxed) l.overDeliveryTax,
+      ].join('\n'),
+      confirmLabel: l.saveDelivery,
+    );
+  }
+
+  Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final items = <(String, String)>[
       for (var i = 0; i < _items.length; i++)
@@ -350,6 +394,8 @@ class _AddDeliverySheetState extends State<_AddDeliverySheet> {
       ).showSnackBar(SnackBar(content: Text(context.l10n.enterSomeQuantity)));
       return;
     }
+    if (!await _confirmExtra()) return;
+    if (!mounted) return;
     Navigator.of(context).pop(
       DeliveryInput(
         deliveredDate: _date,
@@ -402,15 +448,7 @@ class _AddDeliverySheetState extends State<_AddDeliverySheet> {
                   Fmt.count(_items[i].remaining.toString()),
                 ),
               ),
-              validator: (x) {
-                if ((x ?? '').trim().isEmpty) return null;
-                final e = v.money(x);
-                if (e != null) return e;
-                final remaining = _items[i].remaining;
-                return Decimal.parse(x!.trim()) > remaining
-                    ? l.overRemaining(Fmt.count(remaining.toString()))
-                    : null;
-              },
+              validator: (x) => (x ?? '').trim().isEmpty ? null : v.money(x),
             ),
           ],
           Align(

@@ -461,13 +461,30 @@ test.group('Sales: deliveries', (group) => {
     assert.lengthOf(removed.body().data.deliveries, 2)
   })
 
-  test('delivery guards: over remaining, empty, wrong item, before booking', async ({ client }) => {
+  test('delivering more than booked bills the extra', async ({ client, assert }) => {
     const { user, sale, itemId } = await booking(client)
 
+    await deliver(client, user, sale.id, {
+      delivered_date: '2026-11-05',
+      items: [{ sale_item_id: itemId, quantity: 400 }],
+    }).then((r: any) => r.assertStatus(200))
+
+    // 100 left, 150 delivered: the item grows to 550 and the booking is done
     const over = await deliver(client, user, sale.id, {
-      items: [{ sale_item_id: itemId, quantity: 501 }],
+      delivered_date: '2026-11-06',
+      items: [{ sale_item_id: itemId, quantity: 150 }],
     })
-    over.assertStatus(400)
+    over.assertStatus(200)
+    assert.containsSubset(over.body().data, {
+      status: 'delivered',
+      subtotal: '3575.00',
+      total: '3575.00',
+      items: [{ quantity: '550.00', line_total: '3575.00', delivered_quantity: '550.00' }],
+    })
+  })
+
+  test('delivery guards: empty, wrong item, before booking', async ({ client }) => {
+    const { user, sale, itemId } = await booking(client)
 
     const empty = await deliver(client, user, sale.id, {
       items: [{ sale_item_id: itemId, quantity: 0 }],

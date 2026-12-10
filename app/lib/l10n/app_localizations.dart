@@ -2881,11 +2881,34 @@ abstract class AppLocalizations {
   /// **'Note (optional)'**
   String get deliveryNoteOptional;
 
-  /// No description provided for @overRemaining.
+  /// No description provided for @overDeliveryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Only {remaining} left'**
-  String overRemaining(String remaining);
+  /// **'Deliver more than booked?'**
+  String get overDeliveryTitle;
+
+  /// No description provided for @overDeliveryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{product}: {extra} extra × {price} = {amount}'**
+  String overDeliveryLine(
+    String product,
+    String extra,
+    String price,
+    String amount,
+  );
+
+  /// No description provided for @overDeliveryTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill goes up by {amount}.'**
+  String overDeliveryTotal(String amount);
+
+  /// No description provided for @overDeliveryTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax is added on top.'**
+  String get overDeliveryTax;
 
   /// No description provided for @enterSomeQuantity.
   ///

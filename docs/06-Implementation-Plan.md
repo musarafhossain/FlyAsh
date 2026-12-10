@@ -126,6 +126,7 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [x] Booking detail clarity: summary shows value delivered / value to deliver, each item shows the value still to deliver, wording "ডেলিভারি বাকি" instead of "বাকি"; "by {user}" removed from payment and delivery rows (2026-11-30)
 - [x] Delivery delete by long press also works on delivered/closed bookings (it reopens them as Booked); detail rows with a cut-off subtitle open on a tap to show the full text and close on the next tap (2026-11-30)
 - [x] Sale detail: "Mark delivered" removed from the ⋮ menu (still in the sales list row menu); a booking's summary shows "Advance left (not delivered yet)" = paid − value delivered, or "Due for delivered goods" when more was delivered than paid (2026-11-30)
+- [x] Over-delivery: a delivery may be more than what is left (client feedback: 10,000 booked, 10,320 taken). The extra is billed: the item's quantity grows to the total delivered, so total and due go up. The Add delivery sheet lists every item and confirms the bill increase before saving; error `sales.delivery_over_remaining` removed (2026-12-10)
 
 ### Step 9 · Labours & attendance
 - [ ] API: labours CRUD + status (left date), `GET/PUT /attendance`, labour monthly calendar

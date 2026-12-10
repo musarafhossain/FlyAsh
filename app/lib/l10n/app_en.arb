@@ -785,14 +785,33 @@
   "closeBookingMessage": "The booking ends at what was delivered. Undelivered quantities are removed and the bill becomes smaller.",
   "removeDeliveriesFirst": "This booking has deliveries. Delete them first, or close the booking at what was delivered.",
   "deliveryNoteOptional": "Note (optional)",
-  "overRemaining": "Only {remaining} left",
-  "@overRemaining": {
+  "overDeliveryTitle": "Deliver more than booked?",
+  "overDeliveryLine": "{product}: {extra} extra × {price} = {amount}",
+  "@overDeliveryLine": {
     "placeholders": {
-      "remaining": {
+      "product": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }
   },
+  "overDeliveryTotal": "The bill goes up by {amount}.",
+  "@overDeliveryTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overDeliveryTax": "Tax is added on top.",
   "enterSomeQuantity": "Enter a quantity for at least one item",
   "deliverAllRemaining": "Deliver all remaining",
   "saveDelivery": "Save delivery",

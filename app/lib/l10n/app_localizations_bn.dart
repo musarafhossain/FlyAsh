@@ -1517,9 +1517,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get deliveryNoteOptional => 'নোট (ঐচ্ছিক)';
 
   @override
-  String overRemaining(String remaining) {
-    return 'আর মাত্র $remaining বাকি';
+  String get overDeliveryTitle => 'বুকিংয়ের চেয়ে বেশি ডেলিভারি?';
+
+  @override
+  String overDeliveryLine(
+    String product,
+    String extra,
+    String price,
+    String amount,
+  ) {
+    return '$product: $extra বেশি × $price = $amount';
   }
+
+  @override
+  String overDeliveryTotal(String amount) {
+    return 'বিল $amount বাড়বে।';
+  }
+
+  @override
+  String get overDeliveryTax => 'এর উপর ট্যাক্স যোগ হবে।';
 
   @override
   String get enterSomeQuantity => 'অন্তত একটা আইটেমের পরিমাণ দিন';
