@@ -936,5 +936,21 @@
   "reportSupplierDuesHint": "Suppliers you still have to pay",
   "suppliersWithDue": "Suppliers with dues",
   "purchasePrefix": "Purchase prefix",
-  "purchasePrefixHint": "Used for new purchase numbers, e.g. PUR-0001"
+  "purchasePrefixHint": "Used for new purchase numbers, e.g. PUR-0001",
+  "ordered": "Ordered",
+  "delivered": "Delivered",
+  "remaining": "Remaining",
+  "percentDelivered": "{percent}% delivered",
+  "@percentDelivered": {"placeholders": {"percent": {"type": "String"}}},
+  "pendingAmount": "{amount} pending",
+  "@pendingAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "overallDeliveryProgress": "Delivery progress",
+  "allProducts": "All products",
+  "newestFirst": "Newest first",
+  "oldestFirst": "Oldest first",
+  "dateRange": "Date range",
+  "noDeliveriesMatch": "No deliveries match these filters",
+  "fullyDelivered": "Fully delivered",
+  "product": "Product",
+  "actions": "Actions"
 }

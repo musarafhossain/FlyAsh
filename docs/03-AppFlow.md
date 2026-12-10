@@ -194,7 +194,7 @@ flowchart TD
 
 ### 5.2 Sale detail actions
 
-The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in the page body.
+The app bar has ✏ **Edit** and a **⋮** menu. In the body, the Deliveries section of a Booked booking ends with an **Add delivery** button (phone and tablet), and on desktop (≥ 1024 px) a side **Actions** card has Add payment · Add delivery · Close booking under the same conditions as the menu. The Deliveries section can be filtered by product and date range and sorted newest/oldest first; filters only hide rows (2026-12-11).
 
 | Action | Where / shown when | Flow |
 |---|---|---|
@@ -206,8 +206,8 @@ The app bar has ✏ **Edit** and a **⋮** menu. There are no action buttons in 
 | **Cancel booking** | ⋮, booking + `booked` | If it has deliveries → dialog "Remove deliveries first, or close the booking". If it has payments → dialog "Remove payments first (refund)". Else confirm → `POST /sales/:id/cancel` |
 | **Delete sale** | ⋮ | Confirm "Delete INV-000101? It will be removed from all reports" → `DELETE /sales/:id` → back to the list |
 | **Delete payment** | long press a payment row | Confirm → `DELETE …/payments/:id` |
-| **Delete delivery** | long press a row in the Deliveries section (any booking that is not cancelled, delivered and closed too) | Confirm → `DELETE …/deliveries/:id` (the quantities go back to "to deliver"; a delivered or closed booking goes back to Booked) |
-| **Call / WhatsApp** | customer card, only if the customer has a phone | `url_launcher` (`tel:` / `https://wa.me/91…`) |
+| **Delete delivery** | long press a row in the Deliveries section (desktop table: the row's ⋮) (any booking that is not cancelled, delivered and closed too) | Confirm → `DELETE …/deliveries/:id` (the quantities go back to "to deliver"; a delivered or closed booking goes back to Booked) |
+| **Call / WhatsApp** | icon buttons (with tooltips) on the customer card, only if the customer has a phone | `url_launcher` (`tel:` / `https://wa.me/91…`) |
 | **Send receipt on WhatsApp** | ⋮ (disabled with "No phone number for this customer" when the customer has no phone) | Build the PDF → Android: WhatsApp (or WhatsApp Business) opens the customer's chat with the PDF attached and a line "Factory: receipt INV-…. Total ₹…, due ₹…." → the user taps Send. Web / Windows: the PDF is saved (downloaded) and the chat opens on wa.me with that line, to attach the file there. No WhatsApp → "WhatsApp is not installed on this phone" |
 | **Share receipt** | ⋮ | Build the PDF on the device (factory profile from `GET /settings/factory`) → share sheet (WhatsApp, mail, Files …; on the web it downloads, on Windows a save dialog). Failure → "Could not make the receipt" |
 | **Print receipt** | ⋮ | Same PDF → system print dialog (also offers "Save as PDF") |

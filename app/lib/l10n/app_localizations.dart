@@ -3365,6 +3365,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Used for new purchase numbers, e.g. PUR-0001'**
   String get purchasePrefixHint;
+
+  /// No description provided for @ordered.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered'**
+  String get ordered;
+
+  /// No description provided for @delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get delivered;
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remaining;
+
+  /// No description provided for @percentDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% delivered'**
+  String percentDelivered(String percent);
+
+  /// No description provided for @pendingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} pending'**
+  String pendingAmount(String amount);
+
+  /// No description provided for @overallDeliveryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery progress'**
+  String get overallDeliveryProgress;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get allProducts;
+
+  /// No description provided for @newestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newestFirst;
+
+  /// No description provided for @oldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get oldestFirst;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRange;
+
+  /// No description provided for @noDeliveriesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries match these filters'**
+  String get noDeliveriesMatch;
+
+  /// No description provided for @fullyDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully delivered'**
+  String get fullyDelivered;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get product;
+
+  /// No description provided for @actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get actions;
 }
 
 class _AppLocalizationsDelegate

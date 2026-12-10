@@ -20,6 +20,7 @@ import '../../../../core/utils/contact_launcher.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/action_menu.dart';
 import '../../../../core/widgets/cards.dart';
+import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/form_submit.dart';
 import '../../../../core/widgets/list_items.dart';
 import '../../../../core/widgets/page_layout.dart';
@@ -35,12 +36,16 @@ import '../widgets/sale_action_sheets.dart';
 import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
-/// Sale detail (04-UI-UX "Sale detail"): invoice no. and status pills →
-/// customer card (Call / WhatsApp, opens the customer) → items → money
-/// summary (subtotal, transport, discount, tax, total, paid, due)
-/// → payments. Actions (03-AppFlow §5.2): Add payment · Mark delivered ·
-/// Cancel booking (buttons), Edit and Delete (app bar), delete a payment
-/// (⋮ on its row). ⋮ → Share receipt / Print receipt (F17, receipt_pdf.dart).
+/// Sale detail (04-UI-UX "Sale detail"). The invoice no. is the app bar
+/// title only. Phone (< 600): overview pills → customer card (Call /
+/// WhatsApp icons, opens the customer) → overall delivery progress (booking)
+/// → item cards → money summary → payments → delivery history (filters,
+/// month groups) + Add delivery. Tablet (600–1023): overview | customer, item
+/// grid. Desktop (≥ 1024): KPI row; items / payments / deliveries tables
+/// left; customer, money summary and action buttons right. Actions
+/// (03-AppFlow §5.2): Edit and ⋮ (app bar) with Add payment / Add delivery /
+/// Close booking, receipts (F17, receipt_pdf.dart), Cancel booking, Delete;
+/// long press deletes a payment or delivery.
 class SaleDetailPage extends ConsumerStatefulWidget {
   const SaleDetailPage({super.key, required this.saleId});
 
@@ -274,7 +279,7 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
     ref.onDataChanged({DataTag.sales}, () => unawaited(_load()));
     final l = context.l10n;
     final sale = _sale;
-    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+    final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       appBar: AppBar(
@@ -364,86 +369,292 @@ class _SaleDetailPageState extends ConsumerState<SaleDetailPage> {
                 : const SaleDetailSkeleton())
           : AppRefreshIndicator(
               onRefresh: () => QueryCache.fresh(_load),
-              child: wide ? _wide(sale) : _narrow(sale),
+              child: width < Breakpoints.medium
+                  ? _mobile(sale)
+                  : width < Breakpoints.expanded
+                  ? _tablet(sale)
+                  : _desktop(sale),
             ),
     );
   }
 
-  /// Phone/tablet: one column.
-  Widget _narrow(Sale sale) => PageBody(
+  List<Widget> _actionButtons(Sale sale) {
+    final l = context.l10n;
+    final s = sale.summary;
+    final busy = _busy;
+    return [
+      if (!s.isCancelled && !Sale.isZeroAmount(s.dueAmount))
+        FilledButton.icon(
+          onPressed: busy ? null : _addPayment,
+          icon: const Icon(Icons.add_card),
+          label: Text(l.addPayment),
+        ),
+      if (s.status == 'booked')
+        OutlinedButton.icon(
+          onPressed: busy ? null : _addDelivery,
+          icon: const Icon(Icons.inventory_2_outlined),
+          label: Text(l.addDelivery),
+        ),
+      if (s.status == 'booked' && sale.deliveries.isNotEmpty)
+        OutlinedButton.icon(
+          onPressed: busy ? null : _close,
+          icon: const Icon(Icons.task_alt),
+          label: Text(l.closeBooking),
+        ),
+    ];
+  }
+
+  bool _isBooking(Sale sale) => sale.summary.type == 'booking';
+
+  bool _showProgress(Sale sale) =>
+      _isBooking(sale) && !sale.summary.isCancelled;
+
+  Widget _deliveries(Sale sale, {bool table = false}) => _Deliveries(
+    sale: sale,
+    table: table,
+    onDelete: _busy ? null : _deleteDelivery,
+    onAdd: sale.summary.status == 'booked' && !table
+        ? (_busy ? null : _addDelivery)
+        : null,
+    showAdd: sale.summary.status == 'booked' && !table,
+  );
+
+  /// Phone (< 600): overview → customer → overall progress → items →
+  /// payment info → deliveries (with Add delivery).
+  Widget _mobile(Sale sale) => PageBody(
     maxWidth: 720,
     children: [
-      _Header(sale: sale),
+      _Overview(sale: sale),
       const SizedBox(height: Space.s3),
       _CustomerCard(sale: sale),
-      const SizedBox(height: Space.s3),
-      _Items(sale: sale),
-      const SizedBox(height: Space.s3),
-      _Summary(sale: sale),
-      const SizedBox(height: Space.s3),
-      _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
-      if (sale.summary.type == 'booking') ...[
+      if (_showProgress(sale)) ...[
         const SizedBox(height: Space.s3),
-        _Deliveries(sale: sale, onDelete: _busy ? null : _deleteDelivery),
+        _OverallProgress(sale: sale),
+      ],
+      const SizedBox(height: Space.s4),
+      _Items(sale: sale),
+      const SizedBox(height: Space.s4),
+      _Summary(sale: sale),
+      const SizedBox(height: Space.s4),
+      _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+      if (_isBooking(sale)) ...[
+        const SizedBox(height: Space.s4),
+        _deliveries(sale),
       ],
     ],
   );
 
-  /// Desktop: items and payments on the left, header, customer and money
-  /// summary on the right.
-  Widget _wide(Sale sale) => PageBody(
-    maxWidth: 1200,
+  /// Tablet (600–1023): overview | customer side by side, items in a grid.
+  Widget _tablet(Sale sale) => PageBody(
+    maxWidth: 1000,
     children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Header(sale: sale),
-                const SizedBox(height: Space.s3),
-                _Items(sale: sale),
-                const SizedBox(height: Space.s3),
-                _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
-                if (sale.summary.type == 'booking') ...[
-                  const SizedBox(height: Space.s3),
-                  _Deliveries(
-                    sale: sale,
-                    onDelete: _busy ? null : _deleteDelivery,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.s4),
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _CustomerCard(sale: sale),
-                const SizedBox(height: Space.s3),
-                _Summary(sale: sale),
-              ],
-            ),
-          ),
-        ],
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _Overview(sale: sale)),
+            const SizedBox(width: Space.s3),
+            Expanded(child: _CustomerCard(sale: sale)),
+          ],
+        ),
       ),
+      if (_showProgress(sale)) ...[
+        const SizedBox(height: Space.s3),
+        _OverallProgress(sale: sale),
+      ],
+      const SizedBox(height: Space.s4),
+      _Items(sale: sale, grid: true),
+      const SizedBox(height: Space.s4),
+      _Summary(sale: sale),
+      const SizedBox(height: Space.s4),
+      _Payments(sale: sale, onDelete: _busy ? null : _deletePayment),
+      if (_isBooking(sale)) ...[
+        const SizedBox(height: Space.s4),
+        _deliveries(sale),
+      ],
     ],
   );
+
+  /// Desktop (≥ 1024): KPI row, then items / payments / deliveries tables on
+  /// the left and customer, money summary and actions on the right.
+  Widget _desktop(Sale sale) {
+    final l = context.l10n;
+    final s = sale.summary;
+    final actions = _actionButtons(sale);
+    final metrics = _SaleMetrics(sale);
+    return PageBody(
+      maxWidth: 1280,
+      children: [
+        _Overview(sale: sale),
+        const SizedBox(height: Space.s3),
+        KpiRow(
+          children: [
+            KpiChip(
+              icon: Icons.receipt_long_outlined,
+              label: l.total,
+              value: Fmt.money(s.total),
+            ),
+            KpiChip(
+              icon: Icons.payments_outlined,
+              label: l.paid,
+              value: Fmt.money(s.paidAmount),
+              tint: KpiTint.green,
+            ),
+            KpiChip(
+              icon: Icons.account_balance_wallet_outlined,
+              label: l.due,
+              value: Fmt.money(s.dueAmount),
+              tint: KpiTint.rose,
+            ),
+            if (_showProgress(sale))
+              KpiChip(
+                icon: Icons.local_shipping_outlined,
+                label: l.toDeliverValue,
+                value: Fmt.money(metrics.pending.toString()),
+                tint: KpiTint.amber,
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.s4),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_showProgress(sale)) ...[
+                    _OverallProgress(sale: sale),
+                    const SizedBox(height: Space.s4),
+                  ],
+                  _Items(sale: sale, table: true),
+                  const SizedBox(height: Space.s4),
+                  _Payments(
+                    sale: sale,
+                    onDelete: _busy ? null : _deletePayment,
+                  ),
+                  if (_isBooking(sale)) ...[
+                    const SizedBox(height: Space.s4),
+                    _deliveries(sale, table: true),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: Space.s4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _CustomerCard(sale: sale),
+                  const SizedBox(height: Space.s3),
+                  _Summary(sale: sale),
+                  if (actions.isNotEmpty) ...[
+                    const SizedBox(height: Space.s3),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l.actions,
+                            style: AppTypography.title.copyWith(
+                              color: context.tokens.textPrimary,
+                            ),
+                          ),
+                          for (final a in actions) ...[
+                            const SizedBox(height: Space.s2),
+                            a,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.sale});
+/// Item-value figures for a booking's delivery progress. Value-based (qty ×
+/// unit price) so a cheap item does not weigh as much as an expensive one;
+/// over-delivered quantity counts only up to what was ordered.
+class _SaleMetrics {
+  factory _SaleMetrics(Sale sale) {
+    var ordered = Decimal.zero;
+    var delivered = Decimal.zero;
+    var pending = Decimal.zero;
+    for (final i in sale.items) {
+      final price = Decimal.tryParse(i.unitPrice) ?? Decimal.zero;
+      final qty = Decimal.tryParse(i.quantity) ?? Decimal.zero;
+      final got = Decimal.tryParse(i.deliveredQuantity) ?? Decimal.zero;
+      ordered += qty * price;
+      delivered += (got > qty ? qty : got) * price;
+      pending += i.remaining * price;
+    }
+    final progress = ordered > Decimal.zero
+        ? (delivered / ordered).toDouble().clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    return _SaleMetrics._(pending, progress);
+  }
+
+  const _SaleMetrics._(this.pending, this.progress);
+
+  final Decimal pending;
+  final double progress;
+}
+
+/// Whole percent for display; never shows 100 % before it is complete.
+int _percent(double p) {
+  final v = (p * 100).round();
+  return p < 1 && v >= 100 ? 99 : v;
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({
+    required this.value,
+    required this.label,
+    required this.text,
+  });
+
+  final double value;
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Semantics(
+      label: label,
+      value: text,
+      child: ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 6,
+            color: value == 1 ? t.success : t.primary,
+            backgroundColor: t.surfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Type / status / payment pills, sale date, delivered date and notes. The
+/// invoice number is the app bar title only.
+class _Overview extends StatelessWidget {
+  const _Overview({required this.sale});
 
   final Sale sale;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = context.tokens;
     final s = sale.summary;
     final booked = s.status == 'booked';
 
@@ -458,10 +669,6 @@ class _Header extends StatelessWidget {
             runSpacing: Space.s2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                s.invoiceNo,
-                style: AppTypography.h2.copyWith(color: t.textPrimary),
-              ),
               StatusPill(l.saleTypeText(s.type), tone: StatusTone.info),
               if (s.isCancelled)
                 StatusPill(l.saleCancelled)
@@ -477,7 +684,7 @@ class _Header extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: Space.s3),
+          const SizedBox(height: Space.s2),
           _Meta(icon: Icons.event, text: line(l.saleDate, s.saleDate)),
           if (sale.deliveredDate != null && s.type == 'booking')
             _Meta(
@@ -486,11 +693,6 @@ class _Header extends StatelessWidget {
             ),
           if (sale.notes != null && sale.notes!.isNotEmpty)
             _Meta(icon: Icons.sticky_note_2_outlined, text: sale.notes!),
-          if (sale.createdBy != null)
-            _Meta(
-              icon: Icons.person_outline,
-              text: l.createdBy(sale.createdBy!),
-            ),
         ],
       ),
     );
@@ -525,6 +727,8 @@ class _Meta extends StatelessWidget {
   }
 }
 
+/// Compact customer card: avatar, name, phone, address; Call and WhatsApp
+/// as icon buttons. Tapping the card opens the customer.
 class _CustomerCard extends StatelessWidget {
   const _CustomerCard({required this.sale});
 
@@ -546,69 +750,290 @@ class _CustomerCard extends StatelessWidget {
     final t = context.tokens;
     final s = sale.summary;
     final name = s.customerName ?? '—';
+    final phone = s.customerPhone;
     return AppCard(
       onTap: s.customerId == null
           ? null
           : () => context.push('/customers/${s.customerId}'),
+      child: Row(
+        children: [
+          InitialsAvatar(name),
+          const SizedBox(width: Space.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: AppTypography.title.copyWith(color: t.textPrimary),
+                ),
+                if (phone != null)
+                  Text(
+                    phone,
+                    style: AppTypography.caption.copyWith(
+                      color: t.textSecondary,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
+                if (sale.customerAddress != null &&
+                    sale.customerAddress!.isNotEmpty)
+                  Text(
+                    sale.customerAddress!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      color: t.textTertiary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (phone != null) ...[
+            IconButton(
+              tooltip: l.call,
+              onPressed: () => _contact(context, ContactLauncher.call),
+              icon: Icon(Icons.call_outlined, color: t.primary),
+            ),
+            IconButton(
+              tooltip: l.whatsApp,
+              onPressed: () => _contact(context, ContactLauncher.whatsApp),
+              icon: Icon(Icons.chat_outlined, color: t.success),
+            ),
+          ] else if (s.customerId != null)
+            Icon(Icons.chevron_right, color: t.textTertiary),
+        ],
+      ),
+    );
+  }
+}
+
+/// Booking only: value-based progress of the whole order.
+class _OverallProgress extends StatelessWidget {
+  const _OverallProgress({required this.sale});
+
+  final Sale sale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final m = _SaleMetrics(sale);
+    final percentText = l.percentDelivered('${_percent(m.progress)}');
+    final pending = !Sale.isZeroAmount(m.pending.toString());
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Space.s3,
+            runSpacing: Space.s1,
+            children: [
+              Text(
+                l.overallDeliveryProgress,
+                style: AppTypography.title.copyWith(color: t.textPrimary),
+              ),
+              Text(
+                percentText,
+                style: AppTypography.bodyStrong.copyWith(
+                  color: m.progress == 1 ? t.success : t.primary,
+                  fontFeatures: AppTypography.tabular,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.s2),
+          _ProgressBar(
+            value: m.progress,
+            label: l.overallDeliveryProgress,
+            text: percentText,
+          ),
+          if (pending) ...[
+            const SizedBox(height: Space.s2),
+            Text(
+              l.pendingAmount(Fmt.money(m.pending.toString())),
+              style: AppTypography.caption.copyWith(
+                color: t.textSecondary,
+                fontFeatures: AppTypography.tabular,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Items (n)": cards on phone, a 2-column card grid on tablet, a table on
+/// desktop. Booking items carry ordered / delivered / remaining and progress.
+class _Items extends StatelessWidget {
+  const _Items({required this.sale, this.grid = false, this.table = false});
+
+  final Sale sale;
+  final bool grid;
+  final bool table;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final booking = sale.summary.type == 'booking' && !sale.summary.isCancelled;
+    final title = Padding(
+      padding: const EdgeInsets.only(bottom: Space.s2),
+      child: Text(
+        l.itemsCount('${sale.items.length}'),
+        style: AppTypography.title.copyWith(color: t.textPrimary),
+      ),
+    );
+
+    Widget body;
+    if (table) {
+      body = _ItemsTable(items: sale.items, booking: booking);
+    } else if (grid) {
+      body = LayoutBuilder(
+        builder: (context, c) {
+          final cols = c.maxWidth >= 560 ? 2 : 1;
+          final w = (c.maxWidth - Space.s3 * (cols - 1)) / cols;
+          return Wrap(
+            spacing: Space.s3,
+            runSpacing: Space.s3,
+            children: [
+              for (final item in sale.items)
+                SizedBox(
+                  width: w,
+                  child: _ItemCard(item: item, booking: booking),
+                ),
+            ],
+          );
+        },
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < sale.items.length; i++) ...[
+            if (i > 0) const SizedBox(height: Space.s2),
+            _ItemCard(item: sale.items[i], booking: booking),
+          ],
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [title, body],
+    );
+  }
+}
+
+/// One item: name (wraps), qty × price and line total; for a booking also
+/// ordered / delivered / remaining, a progress bar, % delivered and the
+/// value still pending. Money never ellipsizes.
+class _ItemCard extends StatelessWidget {
+  const _ItemCard({required this.item, required this.booking});
+
+  final SaleItem item;
+  final bool booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.tokens;
+    final p = item.deliveryProgress;
+    final done = p == 1;
+    final pending =
+        item.remaining * (Decimal.tryParse(item.unitPrice) ?? Decimal.zero);
+    final percentText = l.percentDelivered('${_percent(p)}');
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InitialsAvatar(name),
+              ProductIcon(seed: item.productName, size: 40),
               const SizedBox(width: Space.s3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name,
+                      item.productName,
                       style: AppTypography.title.copyWith(color: t.textPrimary),
                     ),
-                    if (s.customerPhone != null)
-                      Text(
-                        s.customerPhone!,
-                        style: AppTypography.caption.copyWith(
-                          color: t.textSecondary,
-                          fontFeatures: AppTypography.tabular,
-                        ),
+                    Text(
+                      '${Fmt.count(item.quantity)} × ${Fmt.money(item.unitPrice)}',
+                      style: AppTypography.caption.copyWith(
+                        color: t.textSecondary,
+                        fontFeatures: AppTypography.tabular,
                       ),
-                    if (sale.customerAddress != null &&
-                        sale.customerAddress!.isNotEmpty)
-                      Text(
-                        sale.customerAddress!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(
-                          color: t.textTertiary,
-                        ),
-                      ),
+                    ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: t.textTertiary),
+              const SizedBox(width: Space.s2),
+              Text(
+                Fmt.money(item.lineTotal),
+                style: AppTypography.bodyStrong.copyWith(
+                  color: t.textPrimary,
+                  fontFeatures: AppTypography.tabular,
+                ),
+              ),
             ],
           ),
-          if (s.customerPhone != null) ...[
+          if (booking) ...[
             const SizedBox(height: Space.s3),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: () => _contact(context, ContactLauncher.call),
-                    icon: const Icon(Icons.call_outlined),
-                    label: Text(l.call),
-                  ),
+                _Stat(label: l.ordered, value: Fmt.count(item.quantity)),
+                _Stat(
+                  label: l.delivered,
+                  value: Fmt.count(item.deliveredQuantity),
                 ),
-                const SizedBox(width: Space.s3),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () =>
-                        _contact(context, ContactLauncher.whatsApp),
-                    icon: const Icon(Icons.chat_outlined),
-                    label: Text(l.whatsApp),
-                  ),
+                _Stat(
+                  label: l.remaining,
+                  value: Fmt.count(item.remaining.toString()),
                 ),
+              ],
+            ),
+            const SizedBox(height: Space.s2),
+            _ProgressBar(value: p, label: item.productName, text: percentText),
+            const SizedBox(height: Space.s2),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: Space.s3,
+              runSpacing: Space.s1,
+              children: [
+                if (done)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check_circle, size: 16, color: t.success),
+                      const SizedBox(width: Space.s1),
+                      Text(
+                        l.fullyDelivered,
+                        style: AppTypography.caption.copyWith(color: t.success),
+                      ),
+                    ],
+                  )
+                else
+                  Text(
+                    percentText,
+                    style: AppTypography.caption.copyWith(
+                      color: t.textSecondary,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
+                if (pending > Decimal.zero)
+                  Text(
+                    l.pendingAmount(Fmt.money(pending.toString())),
+                    style: AppTypography.caption.copyWith(
+                      color: t.textSecondary,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
               ],
             ),
           ],
@@ -618,119 +1043,455 @@ class _CustomerCard extends StatelessWidget {
   }
 }
 
-class _Items extends StatelessWidget {
-  const _Items({required this.sale});
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
 
-  final Sale sale;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(color: t.textTertiary),
+          ),
+          Text(
+            value,
+            style: AppTypography.bodyStrong.copyWith(
+              color: t.textPrimary,
+              fontFeatures: AppTypography.tabular,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A table cell that shrinks instead of cutting money or numbers.
+class _Fit extends StatelessWidget {
+  const _Fit(this.text, {this.strong = false, this.color});
+
+  final String text;
+  final bool strong;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: (strong ? AppTypography.bodyStrong : AppTypography.body)
+            .copyWith(
+              color: color ?? (strong ? t.textPrimary : t.textSecondary),
+              fontFeatures: AppTypography.tabular,
+            ),
+      ),
+    );
+  }
+}
+
+class _ItemsTable extends StatelessWidget {
+  const _ItemsTable({required this.items, required this.booking});
+
+  final List<SaleItem> items;
+  final bool booking;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final booking = sale.summary.type == 'booking' && !sale.summary.isCancelled;
-    return DetailSection(
-      title: l.itemsCount('${sale.items.length}'),
+    final t = context.tokens;
+    Widget name(SaleItem i) => Row(
       children: [
-        for (final item in sale.items)
-          _SaleItemRow(item: item, showDeliveryProgress: booking),
+        ProductIcon(seed: i.productName, size: 32),
+        const SizedBox(width: Space.s2),
+        Expanded(
+          child: Text(
+            i.productName,
+            style: AppTypography.bodyStrong.copyWith(color: t.textPrimary),
+          ),
+        ),
+      ],
+    );
+    if (!booking) {
+      return DataTableCard(
+        columns: [
+          TableColumnDef(l.product, flex: 4),
+          TableColumnDef(l.unitPriceLabel, flex: 2, alignEnd: true),
+          TableColumnDef(l.quantity, flex: 2, alignEnd: true),
+          TableColumnDef(l.total, flex: 2, alignEnd: true),
+        ],
+        rows: [
+          for (final i in items)
+            [
+              name(i),
+              _Fit(Fmt.money(i.unitPrice)),
+              _Fit(Fmt.count(i.quantity)),
+              _Fit(Fmt.money(i.lineTotal), strong: true),
+            ],
+        ],
+      );
+    }
+    return DataTableCard(
+      columns: [
+        TableColumnDef(l.product, flex: 3),
+        TableColumnDef(l.unitPriceLabel, flex: 2, alignEnd: true),
+        TableColumnDef(l.ordered, flex: 2, alignEnd: true),
+        TableColumnDef(l.delivered, flex: 2, alignEnd: true),
+        TableColumnDef(l.remaining, flex: 2, alignEnd: true),
+        TableColumnDef(l.overallDeliveryProgress, flex: 2),
+        TableColumnDef(l.total, flex: 2, alignEnd: true),
+        TableColumnDef(l.toDeliverValue, flex: 2, alignEnd: true),
+      ],
+      rows: [
+        for (final i in items)
+          [
+            name(i),
+            _Fit(Fmt.money(i.unitPrice)),
+            _Fit(Fmt.count(i.quantity)),
+            _Fit(Fmt.count(i.deliveredQuantity)),
+            _Fit(Fmt.count(i.remaining.toString())),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _ProgressBar(
+                  value: i.deliveryProgress,
+                  label: i.productName,
+                  text: l.percentDelivered('${_percent(i.deliveryProgress)}'),
+                ),
+                const SizedBox(height: Space.s1),
+                _Fit(
+                  '${_percent(i.deliveryProgress)}%',
+                  color: i.deliveryProgress == 1 ? t.success : null,
+                ),
+              ],
+            ),
+            _Fit(Fmt.money(i.lineTotal), strong: true),
+            _Fit(
+              Fmt.money(
+                (i.remaining * (Decimal.tryParse(i.unitPrice) ?? Decimal.zero))
+                    .toString(),
+              ),
+            ),
+          ],
       ],
     );
   }
 }
 
-/// One booked item's progress stays beside its own quantity, so a partial
-/// delivery is understandable without matching rows in the delivery history.
-class _SaleItemRow extends StatelessWidget {
-  const _SaleItemRow({required this.item, required this.showDeliveryProgress});
-
-  final SaleItem item;
-  final bool showDeliveryProgress;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final remainingValue =
-        item.remaining * (Decimal.tryParse(item.unitPrice) ?? Decimal.zero);
-    final deliveryText = l.deliveredRemaining(
-      Fmt.count(item.deliveredQuantity),
-      Fmt.count(item.remaining.toString()),
-      Fmt.money(remainingValue.toString()),
-    );
-    return DetailRow(
-      leading: ProductIcon(seed: item.productName, size: 44),
-      title: item.productName,
-      subtitle: [
-        '${Fmt.count(item.quantity)} × ${Fmt.money(item.unitPrice)}',
-        if (showDeliveryProgress) deliveryText,
-      ].join('\n'),
-      footer: showDeliveryProgress
-          ? Semantics(
-              label: item.productName,
-              value: deliveryText,
-              child: ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: item.deliveryProgress,
-                    minHeight: 6,
-                    color: item.deliveryProgress == 1
-                        ? context.tokens.success
-                        : context.tokens.primary,
-                    backgroundColor: context.tokens.surfaceVariant,
-                  ),
-                ),
-              ),
-            )
-          : null,
-      amount: Fmt.money(item.lineTotal),
-    );
-  }
-}
-
-class _Deliveries extends StatelessWidget {
-  const _Deliveries({required this.sale, this.onDelete});
+/// Delivery history: filter by product (hides rows only; amounts stay the
+/// delivery's own), date range and newest / oldest; grouped by month. Long
+/// press → Delete (or the ⋮ cell in the desktop table). A flat table on
+/// desktop.
+class _Deliveries extends StatefulWidget {
+  const _Deliveries({
+    required this.sale,
+    this.onDelete,
+    this.onAdd,
+    this.showAdd = false,
+    this.table = false,
+  });
 
   final Sale sale;
 
-  /// Long press → Delete on each delivery (null while an action runs). Also
-  /// on a delivered (or closed) booking: deleting reopens it as Booked.
+  /// Delete on each delivery (null while an action runs). Also on a
+  /// delivered (or closed) booking: deleting reopens it as Booked.
   final ValueChanged<SaleDelivery>? onDelete;
+
+  /// Add delivery button under the list (null = disabled while busy).
+  final VoidCallback? onAdd;
+  final bool showAdd;
+  final bool table;
+
+  @override
+  State<_Deliveries> createState() => _DeliveriesState();
+}
+
+class _DeliveriesState extends State<_Deliveries> {
+  String? _itemId;
+  DateTimeRange? _range;
+  bool _newestFirst = true;
+
+  bool get _filtered => _itemId != null || _range != null;
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  List<SaleDelivery> _visible() {
+    final from = _range == null ? null : _ymd(_range!.start);
+    final to = _range == null ? null : _ymd(_range!.end);
+    final list = [
+      for (final d in widget.sale.deliveries)
+        if ((_itemId == null || d.items.any((i) => i.saleItemId == _itemId)) &&
+            (from == null || d.deliveredDate.compareTo(from) >= 0) &&
+            (to == null || d.deliveredDate.compareTo(to) <= 0))
+          d,
+    ];
+    list.sort(
+      (a, b) => _newestFirst
+          ? b.deliveredDate.compareTo(a.deliveredDate)
+          : a.deliveredDate.compareTo(b.deliveredDate),
+    );
+    return list;
+  }
+
+  Future<void> _pickRange() async {
+    final dates = [
+      for (final d in widget.sale.deliveries)
+        DateTime.tryParse(d.deliveredDate),
+    ].whereType<DateTime>().toList()..sort();
+    final now = DateTime.now();
+    final first = dates.isNotEmpty && dates.first.year < 2020
+        ? dates.first
+        : DateTime(2020);
+    final last = dates.isNotEmpty && dates.last.isAfter(now) ? dates.last : now;
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: first,
+      lastDate: last,
+      initialDateRange: _range,
+    );
+    if (picked != null && mounted) setState(() => _range = picked);
+  }
+
+  void _pickProduct(BuildContext anchor) {
+    final l = context.l10n;
+    showActionMenu(
+      anchor,
+      groups: [
+        [
+          ActionMenuItem(
+            icon: Icons.select_all,
+            label: l.allProducts,
+            onSelected: () => setState(() => _itemId = null),
+          ),
+        ],
+        [
+          for (final i in widget.sale.items)
+            ActionMenuItem(
+              icon: _itemId == i.id ? Icons.check : Icons.inventory_2_outlined,
+              label: i.productName,
+              onSelected: () => setState(() => _itemId = i.id),
+            ),
+        ],
+      ],
+    );
+  }
+
+  void _openMenu(BuildContext anchor, SaleDelivery d) {
+    final l = context.l10n;
+    showActionMenu(
+      anchor,
+      groups: [
+        [
+          ActionMenuItem(
+            icon: Icons.delete_outline,
+            label: l.delete,
+            destructive: true,
+            onSelected: () => widget.onDelete!(d),
+          ),
+        ],
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final t = context.tokens;
+    final sale = widget.sale;
     final names = {for (final i in sale.items) i.id: i.productName};
-    return DetailSection(
-      title: l.deliveriesCount(sale.deliveries.length),
-      empty: l.noDeliveriesYet,
-      children: [
-        for (final d in sale.deliveries)
-          DetailRow(
-            leading: const PaymentAvatar(Icons.local_shipping_outlined),
-            title: Fmt.date(d.deliveredDate),
-            subtitle: [
-              [
-                for (final i in d.items)
-                  '${names[i.saleItemId] ?? ''} ${Fmt.count(i.quantity)}',
-              ].join(', '),
-              if ((d.note ?? '').isNotEmpty) d.note!,
-            ].join(' · '),
-            amount: Fmt.money(d.amount),
-            onLongPress: onDelete == null || sale.summary.isCancelled
-                ? null
-                : (row) => showActionMenu(
-                    row,
-                    groups: [
-                      [
-                        ActionMenuItem(
-                          icon: Icons.delete_outline,
-                          label: l.delete,
-                          destructive: true,
-                          onSelected: () => onDelete!(d),
-                        ),
-                      ],
-                    ],
+    final canDelete = widget.onDelete != null && !sale.summary.isCancelled;
+    final visible = _visible();
+
+    String products(SaleDelivery d) => [
+      for (final i in d.items)
+        '${names[i.saleItemId] ?? ''} ${Fmt.count(i.quantity)}',
+    ].join(', ');
+
+    final header = Padding(
+      padding: const EdgeInsets.only(bottom: Space.s2),
+      child: Text(
+        l.deliveriesCount(sale.deliveries.length),
+        style: AppTypography.title.copyWith(color: t.textPrimary),
+      ),
+    );
+
+    final toolbar = sale.deliveries.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(bottom: Space.s2),
+            child: Wrap(
+              spacing: Space.s2,
+              runSpacing: Space.s2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Builder(
+                  builder: (chip) => ActionChip(
+                    avatar: const Icon(Icons.inventory_2_outlined, size: 18),
+                    label: Text(
+                      _itemId == null
+                          ? l.allProducts
+                          : (names[_itemId] ?? l.allProducts),
+                    ),
+                    onPressed: () => _pickProduct(chip),
                   ),
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.date_range, size: 18),
+                  label: Text(
+                    _range == null
+                        ? l.dateRange
+                        : '${Fmt.date(_ymd(_range!.start))} – '
+                              '${Fmt.date(_ymd(_range!.end))}',
+                  ),
+                  onPressed: _pickRange,
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.swap_vert, size: 18),
+                  label: Text(_newestFirst ? l.newestFirst : l.oldestFirst),
+                  onPressed: () => setState(() => _newestFirst = !_newestFirst),
+                ),
+                if (_filtered)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _itemId = null;
+                      _range = null;
+                    }),
+                    child: Text(l.clear),
+                  ),
+              ],
+            ),
+          );
+
+    Widget emptyCard(String text) => AppCard(
+      child: Text(
+        text,
+        style: AppTypography.body.copyWith(color: t.textTertiary),
+      ),
+    );
+
+    final List<Widget> content;
+    if (sale.deliveries.isEmpty) {
+      content = [emptyCard(l.noDeliveriesYet)];
+    } else if (visible.isEmpty) {
+      content = [emptyCard(l.noDeliveriesMatch)];
+    } else if (widget.table) {
+      content = [
+        DataTableCard(
+          columns: [
+            TableColumnDef(l.date, flex: 2),
+            TableColumnDef(l.product, flex: 4),
+            TableColumnDef(l.quantity, flex: 2, alignEnd: true),
+            TableColumnDef(l.amount, flex: 2, alignEnd: true),
+            TableColumnDef(l.actions, alignEnd: true),
+          ],
+          rows: [
+            for (final d in visible)
+              [
+                _Fit(Fmt.date(d.deliveredDate), strong: true),
+                Text(
+                  [
+                    products(d),
+                    if ((d.note ?? '').isNotEmpty) d.note!,
+                  ].join(' · '),
+                  style: AppTypography.body.copyWith(color: t.textSecondary),
+                ),
+                _Fit(
+                  Fmt.count(
+                    d.items
+                        .fold(
+                          Decimal.zero,
+                          (s, i) =>
+                              s +
+                              (Decimal.tryParse(i.quantity) ?? Decimal.zero),
+                        )
+                        .toString(),
+                  ),
+                ),
+                _Fit(Fmt.money(d.amount), strong: true),
+                if (canDelete)
+                  Builder(
+                    builder: (cell) => IconButton(
+                      tooltip: l.delete,
+                      onPressed: () => _openMenu(cell, d),
+                      icon: const Icon(Icons.more_vert),
+                    ),
+                  )
+                else
+                  const SizedBox.shrink(),
+              ],
+          ],
+        ),
+      ];
+    } else {
+      // Month groups, in the chosen order.
+      final groups = <String, List<SaleDelivery>>{};
+      for (final d in visible) {
+        final key = d.deliveredDate.length >= 7
+            ? d.deliveredDate.substring(0, 7)
+            : d.deliveredDate;
+        (groups[key] ??= []).add(d);
+      }
+      content = [
+        for (final e in groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.only(
+              top: Space.s1,
+              bottom: Space.s1,
+              left: Space.s1,
+            ),
+            child: Text(
+              Fmt.month(e.key),
+              style: AppTypography.label.copyWith(color: t.textTertiary),
+            ),
           ),
+          ListGroup(
+            children: [
+              for (final d in e.value)
+                DetailRow(
+                  key: ValueKey(d.id),
+                  leading: const PaymentAvatar(Icons.local_shipping_outlined),
+                  title: Fmt.date(d.deliveredDate),
+                  subtitle: [
+                    products(d),
+                    if ((d.note ?? '').isNotEmpty) d.note!,
+                  ].join(' · '),
+                  amount: Fmt.money(d.amount),
+                  onLongPress: !canDelete ? null : (row) => _openMenu(row, d),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.s2),
+        ],
+      ];
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        ?toolbar,
+        ...content,
+        if (widget.showAdd) ...[
+          const SizedBox(height: Space.s2),
+          OutlinedButton.icon(
+            onPressed: widget.onAdd,
+            icon: const Icon(Icons.add),
+            label: Text(l.addDelivery),
+          ),
+        ],
       ],
     );
   }
@@ -883,24 +1644,45 @@ class SaleDetailSkeleton extends StatelessWidget {
     const money = SkeletonLines(count: 6, title: true);
     const payments = SkeletonLines(count: 2, title: true);
     const gap = SizedBox(height: Space.s3);
-    if (MediaQuery.sizeOf(context).width >= Breakpoints.expanded) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= Breakpoints.expanded) {
       return const DetailSkeleton(
-        maxWidth: 1200,
+        maxWidth: 1280,
         children: [
+          header,
+          gap,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                flex: 3,
-                child: Column(children: [header, gap, items, gap, payments]),
-              ),
-              SizedBox(width: Space.s5),
-              Expanded(
                 flex: 2,
-                child: Column(children: [customer, gap, money]),
+                child: Column(children: [items, gap, payments]),
               ),
+              SizedBox(width: Space.s4),
+              Expanded(child: Column(children: [customer, gap, money])),
             ],
           ),
+        ],
+      );
+    }
+    if (width >= Breakpoints.medium) {
+      return const DetailSkeleton(
+        maxWidth: 1000,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: header),
+              SizedBox(width: Space.s3),
+              Expanded(child: customer),
+            ],
+          ),
+          gap,
+          items,
+          gap,
+          money,
+          gap,
+          payments,
         ],
       );
     }

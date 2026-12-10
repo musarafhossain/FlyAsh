@@ -1787,4 +1787,50 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get purchasePrefixHint =>
       'নতুন কেনার নম্বরে ব্যবহার হবে, যেমন PUR-0001';
+
+  @override
+  String get ordered => 'অর্ডার';
+
+  @override
+  String get delivered => 'ডেলিভারি হয়েছে';
+
+  @override
+  String get remaining => 'বাকি';
+
+  @override
+  String percentDelivered(String percent) {
+    return '$percent% ডেলিভারি হয়েছে';
+  }
+
+  @override
+  String pendingAmount(String amount) {
+    return '$amount বাকি';
+  }
+
+  @override
+  String get overallDeliveryProgress => 'ডেলিভারির অগ্রগতি';
+
+  @override
+  String get allProducts => 'সব প্রোডাক্ট';
+
+  @override
+  String get newestFirst => 'নতুন আগে';
+
+  @override
+  String get oldestFirst => 'পুরনো আগে';
+
+  @override
+  String get dateRange => 'তারিখের সীমা';
+
+  @override
+  String get noDeliveriesMatch => 'এই ফিল্টারে কোনো ডেলিভারি নেই';
+
+  @override
+  String get fullyDelivered => 'পুরো ডেলিভারি হয়েছে';
+
+  @override
+  String get product => 'প্রোডাক্ট';
+
+  @override
+  String get actions => 'অ্যাকশন';
 }

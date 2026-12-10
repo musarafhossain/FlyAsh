@@ -419,7 +419,7 @@ void main() {
     expect(find.text('Partial'), findsOneWidget);
     expect(find.text('Sale date: 08 Nov 2026'), findsOneWidget);
     expect(find.text('Deliver before noon'), findsOneWidget);
-    expect(find.text('Entered by Test Owner'), findsOneWidget);
+    expect(find.text('Entered by Test Owner'), findsNothing);
     expect(find.text('Basirhat, North 24 Parganas'), findsOneWidget);
 
     expect(find.text('Items (2)'), findsOneWidget);
@@ -451,8 +451,8 @@ void main() {
     tester,
   ) async {
     await openSales(tester, location: '/sales/104');
-    await tester.tap(find.text('Call'));
-    await tester.tap(find.text('WhatsApp'));
+    await tester.tap(find.byTooltip('Call'));
+    await tester.tap(find.byTooltip('WhatsApp'));
     await tester.pumpAndSettle();
     expect(launched, [
       Uri.parse('tel:+919830000000'),
@@ -472,14 +472,15 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('Delivery date: 15 Nov 2026'), findsNothing);
     expect(find.text('Bongaon station road'), findsNothing);
-    expect(
-      find.textContaining('Delivered 1,250 · To deliver 3,750'),
-      findsOneWidget,
-    );
-    final progress = tester.widget<LinearProgressIndicator>(
+    expect(find.text('Delivery progress'), findsWidgets);
+    expect(find.text('25% delivered'), findsWidgets);
+    final bars = tester.widgetList<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
-    expect(progress.value, 0.25);
+    expect(bars, isNotEmpty);
+    for (final bar in bars) {
+      expect(bar.value, 0.25);
+    }
     await tester.scrollUntilVisible(
       find.text('No payment received yet'),
       200,
@@ -543,6 +544,31 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
   });
 
+  testWidgets('delivery history: product filter, sort and Clear only change '
+      'which rows show', (tester) async {
+    delivery701Deleted = false;
+    await openSales(tester, location: '/sales/106');
+    final chip = find.widgetWithText(ActionChip, 'All products');
+    await tester.scrollUntilVisible(chip, 200, scrollable: pageScroll);
+    expect(find.text('Deliveries (1)'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Newest first'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ActionChip, 'Oldest first'), findsOneWidget);
+
+    expect(find.text('Clear'), findsNothing);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    await tapMenu(tester, 'Fly Ash Brick 9×4×3');
+    expect(find.text('Clear'), findsOneWidget);
+    expect(find.text('12 Nov 2026'), findsOneWidget);
+
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear'), findsNothing);
+    expect(find.text('12 Nov 2026'), findsOneWidget);
+  });
+
   testWidgets('a sale on the customer page opens the sale', (tester) async {
     await openSales(tester, location: '/customers/1');
     await tester.ensureVisible(find.text('INV-000104'));
@@ -558,7 +584,14 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
   });
 
-  for (final size in const [Size(360, 800), Size(800, 1000), Size(1440, 900)]) {
+  for (final size in const [
+    Size(320, 700),
+    Size(360, 800),
+    Size(800, 1000),
+    Size(1024, 800),
+    Size(1440, 900),
+    Size(1920, 1080),
+  ]) {
     for (final dark in [false, true]) {
       testWidgets('no overflow at ${size.width.toInt()} px '
           '(${dark ? 'dark' : 'light'}, Bengali)', (tester) async {
@@ -572,7 +605,12 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        for (final path in ['/sales', '/sales/104', '/sales/105']) {
+        for (final path in [
+          '/sales',
+          '/sales/104',
+          '/sales/105',
+          '/sales/106',
+        ]) {
           testContainer.read(routerProvider).go(path);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: path);

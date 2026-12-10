@@ -168,7 +168,12 @@ void main() {
       await testerSetBengali(tester);
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.add_card));
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate((w) => w is PopupMenuItem),
+          matching: find.byIcon(Icons.add_card),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       // On wide screens the sheet covers only the content pane, so close it

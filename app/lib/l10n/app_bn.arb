@@ -565,5 +565,19 @@
   "reportSupplierDuesHint": "যে সাপ্লায়ারদের টাকা দেওয়া বাকি",
   "suppliersWithDue": "বাকি থাকা সাপ্লায়ার",
   "purchasePrefix": "কেনার প্রিফিক্স",
-  "purchasePrefixHint": "নতুন কেনার নম্বরে ব্যবহার হবে, যেমন PUR-0001"
+  "purchasePrefixHint": "নতুন কেনার নম্বরে ব্যবহার হবে, যেমন PUR-0001",
+  "ordered": "অর্ডার",
+  "delivered": "ডেলিভারি হয়েছে",
+  "remaining": "বাকি",
+  "percentDelivered": "{percent}% ডেলিভারি হয়েছে",
+  "pendingAmount": "{amount} বাকি",
+  "overallDeliveryProgress": "ডেলিভারির অগ্রগতি",
+  "allProducts": "সব প্রোডাক্ট",
+  "newestFirst": "নতুন আগে",
+  "oldestFirst": "পুরনো আগে",
+  "dateRange": "তারিখের সীমা",
+  "noDeliveriesMatch": "এই ফিল্টারে কোনো ডেলিভারি নেই",
+  "fullyDelivered": "পুরো ডেলিভারি হয়েছে",
+  "product": "প্রোডাক্ট",
+  "actions": "অ্যাকশন"
 }

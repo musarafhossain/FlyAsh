@@ -1798,4 +1798,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get purchasePrefixHint =>
       'Used for new purchase numbers, e.g. PUR-0001';
+
+  @override
+  String get ordered => 'Ordered';
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String percentDelivered(String percent) {
+    return '$percent% delivered';
+  }
+
+  @override
+  String pendingAmount(String amount) {
+    return '$amount pending';
+  }
+
+  @override
+  String get overallDeliveryProgress => 'Delivery progress';
+
+  @override
+  String get allProducts => 'All products';
+
+  @override
+  String get newestFirst => 'Newest first';
+
+  @override
+  String get oldestFirst => 'Oldest first';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get noDeliveriesMatch => 'No deliveries match these filters';
+
+  @override
+  String get fullyDelivered => 'Fully delivered';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get actions => 'Actions';
 }
