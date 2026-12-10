@@ -145,6 +145,7 @@ S = about 1–2 days, M = about 3–4 days, L = about 5–7 days (one developer)
 - [x] API: the 6 report endpoints (05 §5.9) using `ReportService`
 - [x] App: reports grid, report screen (period presets, summary, `fl_chart` chart, table), PDF + Excel export (F16, 2026-11-16). Later the same day: Reports = the net profit report only
 - [x] Test: net profit = sales with tax − expenses on sample data (`reports.spec.ts`)
+- [x] App (2026-12-11): Reports redesigned as a responsive dashboard: period sheet on phone / chips on tablet and desktop, large net profit card with a Profit / Loss / Break-even badge, Home-style KPI chips, comparison bars, product donut (Revenue / Quantity, top 5 + Others), trend chart, month cards (table on desktop); placeholders match the loaded layout, stale data stays visible and Export is off while loading or on error. Formulas and export unchanged (03 §9 lists the formula's limits). Tests in `reports_test.dart`
 
 ### Step 14 · Settings, factory profile, localization
 - [ ] API: `GET/PUT /settings/factory`

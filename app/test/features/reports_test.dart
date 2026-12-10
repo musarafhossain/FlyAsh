@@ -22,54 +22,71 @@ Reply _ok(Object? data) => (200, envelope(200, 'ok', data), {});
 /// expenses, with a row per month; `GET /reports/sales`: what was sold of
 /// each product.
 class FakeReports {
+  FakeReports({this.totals, this.monthly, this.products, this.fail = false});
+
   final requests = <RequestOptions>[];
 
+  /// Overrides for the edge cases (loss, break-even, empty, many products).
+  final Map<String, String>? totals;
+  final List<Object>? monthly;
+  final List<Object>? products;
+  final bool fail;
+
   FakeRoutes get routes => {
-    'GET /reports/net-profit': (o) => _ok({
-      'from': o.queryParameters['from'],
-      'to': o.queryParameters['to'],
-      'sales': '19500.00',
-      'purchases': '5000.00',
-      'expenses': '1350.00',
-      'net_profit': '13150.00',
-      'monthly': [
-        {
-          'month': '2026-10',
-          'sales': '9000.00',
-          'purchases': '2000.00',
-          'expenses': '350.00',
-          'net_profit': '6650.00',
-        },
-        {
-          'month': '2026-11',
-          'sales': '10500.00',
-          'purchases': '3000.00',
-          'expenses': '1000.00',
-          'net_profit': '6500.00',
-        },
-      ],
-    }),
-    'GET /reports/sales': (o) => _ok({
-      'from': o.queryParameters['from'],
-      'to': o.queryParameters['to'],
-      'count': 9,
-      'amount': '19500.00',
-      'by_product': [
-        {
-          'product_id': 1,
-          'product_name': 'Fly ash bricks',
-          'quantity': '12400.00',
-          'amount': '12000.00',
-        },
-        {
-          'product_id': 2,
-          'product_name': 'Sand',
-          'quantity': '2.50',
-          'amount': '7500.00',
-        },
-      ],
-      'daily': [],
-    }),
+    'GET /reports/net-profit': (o) => fail
+        ? (500, envelope(500, 'Something went wrong', null), {})
+        : _ok({
+            'from': o.queryParameters['from'],
+            'to': o.queryParameters['to'],
+            'sales': '19500.00',
+            'purchases': '5000.00',
+            'expenses': '1350.00',
+            'net_profit': '13150.00',
+            ...?totals,
+            'monthly':
+                monthly ??
+                [
+                  {
+                    'month': '2026-10',
+                    'sales': '9000.00',
+                    'purchases': '2000.00',
+                    'expenses': '350.00',
+                    'net_profit': '6650.00',
+                  },
+                  {
+                    'month': '2026-11',
+                    'sales': '10500.00',
+                    'purchases': '3000.00',
+                    'expenses': '1000.00',
+                    'net_profit': '6500.00',
+                  },
+                ],
+          }),
+    'GET /reports/sales': (o) => fail
+        ? (500, envelope(500, 'Something went wrong', null), {})
+        : _ok({
+            'from': o.queryParameters['from'],
+            'to': o.queryParameters['to'],
+            'count': 9,
+            'amount': '19500.00',
+            'by_product':
+                products ??
+                [
+                  {
+                    'product_id': 1,
+                    'product_name': 'Fly ash bricks',
+                    'quantity': '12400.00',
+                    'amount': '12000.00',
+                  },
+                  {
+                    'product_id': 2,
+                    'product_name': 'Sand',
+                    'quantity': '2.50',
+                    'amount': '7500.00',
+                  },
+                ],
+            'daily': [],
+          }),
   };
 }
 
@@ -82,8 +99,9 @@ Future<void> openAt(
   bool dark = false,
   bool bengali = false,
   bool settle = true,
+  FakeReports? fake,
 }) async {
-  api = FakeReports();
+  api = fake ?? FakeReports();
   setScreenSize(tester, size);
   await tester.pumpWidget(
     await testApp(
@@ -108,6 +126,26 @@ String path() =>
 
 RequestOptions last(String p) => api.requests.lastWhere((r) => r.path == p);
 
+int count(String p) => api.requests.where((r) => r.path == p).length;
+
+/// Picks a period: a sheet on phones, a chip on wider screens.
+Future<void> pickPeriod(WidgetTester tester, String name) async {
+  final button = find.byKey(const Key('reportPeriods'));
+  if (tester.widget(button) is ButtonStyleButton) {
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(Key('period-$name')).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Reports opens net profit directly (no list of reports)', (
     tester,
@@ -120,7 +158,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byType(KpiChip),
+        of: find.byKey(const Key('netProfitCard')),
         matching: find.text('Net profit'),
       ),
       findsOneWidget,
@@ -135,33 +173,46 @@ void main() {
     );
   });
 
-  testWidgets('4 cards: Sales (with tax), Purchases, Expenses, Net profit', (
-    tester,
-  ) async {
-    await openAt(tester, '/reports');
-    expect(last('/reports/net-profit').queryParameters, {
-      'from': '2026-11-01',
-      'to': '2026-11-16',
-    });
-    expect(find.byType(KpiChip), findsNWidgets(4));
-    for (final label in [
-      'Sales (with tax)',
-      'Purchases',
-      'Expenses',
-      'Net profit',
-    ]) {
+  testWidgets(
+    'net profit card + 3 cards: Sales (with tax), Purchases, Expenses',
+    (tester) async {
+      await openAt(tester, '/reports');
+      expect(last('/reports/net-profit').queryParameters, {
+        'from': '2026-11-01',
+        'to': '2026-11-16',
+      });
+      expect(find.byType(KpiChip), findsNWidgets(3));
       expect(
-        find.descendant(of: find.byType(KpiChip), matching: find.text(label)),
+        find.descendant(
+          of: find.byKey(const Key('netProfitCard')),
+          matching: find.text('₹13,150'),
+        ),
         findsOneWidget,
-        reason: label,
       );
-    }
-    expect(find.text('₹19,500'), findsOneWidget);
-    expect(find.text('₹5,000'), findsOneWidget);
-    expect(find.text('₹1,350'), findsOneWidget);
-    expect(find.text('₹13,150'), findsOneWidget);
-    expect(find.text('Sales (without tax)'), findsNothing);
-  });
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('netProfitCard')),
+          matching: find.text('Profit'),
+        ),
+        findsOneWidget,
+      );
+      for (final label in ['Sales (with tax)', 'Purchases', 'Expenses']) {
+        expect(
+          find.descendant(of: find.byType(KpiChip), matching: find.text(label)),
+          findsOneWidget,
+          reason: label,
+        );
+      }
+      for (final v in ['₹19,500', '₹5,000', '₹1,350']) {
+        expect(
+          find.descendant(of: find.byType(KpiChip), matching: find.text(v)),
+          findsOneWidget,
+          reason: v,
+        );
+      }
+      expect(find.text('Sales (without tax)'), findsNothing);
+    },
+  );
 
   testWidgets('by month: chart + a card per month, newest first', (
     tester,
@@ -200,12 +251,14 @@ void main() {
         tester.widget<ReportBarChart>(find.byType(ReportBarChart)).chart;
     expect(chart().title, 'Net profit');
     expect(chart().points.map((p) => p.$2), [6650, 6500]);
-    await tester.tap(find.byKey(const Key('chartSeries-purchases')));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('chartSeries-purchases')));
     expect(chart().title, 'Purchases');
     expect(chart().points.map((p) => p.$2), [2000, 3000]);
-    await tester.tap(find.byKey(const Key('chartSeries-net')));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const Key('chartSeries-sales')));
+    expect(chart().points.map((p) => p.$2), [9000, 10500]);
+    await tapVisible(tester, find.byKey(const Key('chartSeries-expenses')));
+    expect(chart().points.map((p) => p.$2), [350, 1000]);
+    await tapVisible(tester, find.byKey(const Key('chartSeries-net')));
     expect(chart().title, 'Net profit');
   });
 
@@ -213,21 +266,18 @@ void main() {
     tester,
   ) async {
     await openAt(tester, '/reports');
-    await tester.tap(find.byKey(const Key('period-last7Days')));
-    await tester.pumpAndSettle();
+    await pickPeriod(tester, 'last7Days');
     expect(last('/reports/net-profit').queryParameters, {
       'from': '2026-11-10',
       'to': '2026-11-16',
     });
     expect(find.text('10 Nov 2026 – 16 Nov 2026'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('period-today')));
-    await tester.pumpAndSettle();
+    await pickPeriod(tester, 'today');
     expect(last('/reports/net-profit').queryParameters, {
       'from': '2026-11-16',
       'to': '2026-11-16',
     });
-    await tester.tap(find.byKey(const Key('period-lastMonth')));
-    await tester.pumpAndSettle();
+    await pickPeriod(tester, 'lastMonth');
     expect(last('/reports/net-profit').queryParameters, {
       'from': '2026-10-01',
       'to': '2026-10-31',
@@ -238,8 +288,7 @@ void main() {
     tester,
   ) async {
     await openAt(tester, '/reports');
-    await tester.tap(find.byKey(const Key('period-last3Months')));
-    await tester.pumpAndSettle();
+    await pickPeriod(tester, 'last3Months');
     for (final p in ['/reports/net-profit', '/reports/sales']) {
       expect(last(p).queryParameters, {
         'from': '2026-09-01',
@@ -291,14 +340,32 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Real cards and labels, values pulsing.
-    expect(find.byType(KpiChip), findsNWidgets(4));
+    expect(find.byType(KpiChip), findsNWidgets(3));
+    expect(find.byKey(const Key('netProfitCard')), findsOneWidget);
+    expect(find.byKey(const Key('reportComparison')), findsOneWidget);
+    expect(find.byKey(const Key('productSales')), findsOneWidget);
     expect(find.text('Net profit'), findsWidgets);
     expect(find.byType(SkeletonBox), findsWidgets);
     expect(find.byKey(const Key('reportChart')), findsOneWidget);
-    final chartBefore = tester.getRect(find.byKey(const Key('reportChart')));
+    Rect rect(String k) => tester.getRect(find.byKey(Key(k)));
+    const fixed = ['reportPeriods', 'netProfitCard', 'reportComparison'];
+    final before = {for (final k in fixed) k: rect(k)};
+    final mixBefore = rect('productSales');
+    final chartBefore = rect('reportChart');
     await tester.pumpAndSettle();
-    final chartAfter = tester.getRect(find.byKey(const Key('reportChart')));
-    expect(chartAfter.top, chartBefore.top, reason: 'chart stays in place');
+    for (final k in fixed) {
+      expect(rect(k), before[k], reason: '$k stays in place');
+    }
+    // The product list may only grow by its own content (a long name that
+    // wraps to two lines); the chart below moves by exactly that much.
+    final mixAfter = rect('productSales');
+    final chartAfter = rect('reportChart');
+    expect(mixAfter.top, mixBefore.top);
+    expect(
+      chartAfter.top - chartBefore.top,
+      mixAfter.height - mixBefore.height,
+      reason: 'chart stays in place apart from wrapped product names',
+    );
     expect(chartAfter.height, chartBefore.height);
   });
 
@@ -325,15 +392,216 @@ void main() {
     expect(path(), '/reports');
   });
 
-  for (final size in const [Size(320, 700), Size(360, 800), Size(1440, 900)]) {
+  for (final w in const <double>[
+    320,
+    360,
+    390,
+    600,
+    768,
+    1024,
+    1280,
+    1440,
+    1920,
+  ]) {
     for (final dark in [false, true]) {
-      testWidgets('no overflow at ${size.width.toInt()} px '
+      testWidgets('no overflow at ${w.toInt()} px '
           '(${dark ? 'dark' : 'light'}, Bengali)', (tester) async {
-        await openAt(tester, '/reports', size: size, dark: dark, bengali: true);
+        await openAt(
+          tester,
+          '/reports',
+          size: Size(w, 900),
+          dark: dark,
+          bengali: true,
+        );
         expect(tester.takeException(), isNull);
       });
     }
   }
+
+  testWidgets('large text (2x) at 360 px: no overflow', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openAt(tester, '/reports', size: const Size(360, 800));
+    expect(tester.takeException(), isNull);
+    await openAt(tester, '/reports', size: const Size(1280, 900));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('phone: periods in a sheet; desktop: chips in a toolbar', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports', size: const Size(390, 900));
+    expect(find.byKey(const Key('period-today')), findsNothing);
+    await tester.tap(find.byKey(const Key('reportPeriods')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('period-today')), findsOneWidget);
+    expect(find.byKey(const Key('period-custom')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('period-thisYear')));
+    await tester.pumpAndSettle();
+    expect(last('/reports/net-profit').queryParameters['from'], '2026-01-01');
+
+    await openAt(tester, '/reports', size: const Size(1280, 900));
+    expect(find.byKey(const Key('period-today')), findsOneWidget);
+    expect(find.byKey(const Key('period-custom')), findsOneWidget);
+  });
+
+  testWidgets('picking the period already shown does not reload', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports', size: const Size(1280, 900));
+    final before = count('/reports/net-profit');
+    await pickPeriod(tester, 'thisMonth');
+    expect(count('/reports/net-profit'), before);
+    await pickPeriod(tester, 'today');
+    expect(count('/reports/net-profit'), before + 1);
+  });
+
+  testWidgets('while a new period loads: old numbers stay, Export is off', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports', size: const Size(1280, 900));
+    await tester.tap(find.byKey(const Key('period-today')));
+    await tester.pump();
+    expect(find.byKey(const Key('reportUpdating')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('netProfitCard')),
+        matching: find.text('₹13,150'),
+      ),
+      findsOneWidget,
+      reason: 'stale data stays visible',
+    );
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('reportExport')))
+          .onPressed,
+      isNull,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reportUpdating')), findsNothing);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('reportExport')))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('loss and break-even are labelled', (tester) async {
+    await openAt(
+      tester,
+      '/reports',
+      fake: FakeReports(totals: {'net_profit': '-2500.00'}),
+    );
+    final card = find.byKey(const Key('netProfitCard'));
+    expect(find.descendant(of: card, matching: find.text('Loss')), findsOne);
+    await openAt(
+      tester,
+      '/reports',
+      fake: FakeReports(totals: {'net_profit': '0.00'}),
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('Break-even')),
+      findsOne,
+    );
+  });
+
+  testWidgets('no data: empty messages, no crash', (tester) async {
+    await openAt(
+      tester,
+      '/reports',
+      fake: FakeReports(
+        totals: {
+          'sales': '0.00',
+          'purchases': '0.00',
+          'expenses': '0.00',
+          'net_profit': '0.00',
+        },
+        monthly: [],
+        products: [],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ReportBarChart), findsNothing);
+    expect(find.text('Nothing in this period'), findsWidgets);
+    expect(find.byKey(const Key('productDonut')), findsNothing);
+  });
+
+  testWidgets('API failure shows the error with Retry; Export is off', (
+    tester,
+  ) async {
+    await openAt(tester, '/reports', fake: FakeReports(fail: true));
+    expect(find.byType(ErrorState), findsOneWidget);
+    expect(
+      tester
+          .widget<ButtonStyleButton>(find.byKey(const Key('reportExport')))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('many products with long names: top slices + Others', (
+    tester,
+  ) async {
+    await openAt(
+      tester,
+      '/reports',
+      size: const Size(320, 800),
+      fake: FakeReports(
+        products: [
+          for (var i = 1; i <= 12; i++)
+            {
+              'product_id': i,
+              'product_name':
+                  'Product number $i with a very long descriptive name',
+              'quantity': '${i * 10}.00',
+              'amount': '${i * 1000}.00',
+            },
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('productDonut')), findsOneWidget);
+    expect(find.byKey(const Key('othersLegend')), findsOneWidget);
+    expect(find.textContaining('Others'), findsOneWidget);
+    for (var i = 1; i <= 12; i++) {
+      expect(find.byKey(Key('productSales-$i')), findsOneWidget, reason: '$i');
+    }
+  });
+
+  testWidgets('product mix: Quantity mode notes mixed units', (tester) async {
+    await openAt(tester, '/reports');
+    expect(find.byKey(const Key('mixedUnitsNote')), findsNothing);
+    await tapVisible(tester, find.text('Quantity').first);
+    expect(find.byKey(const Key('mixedUnitsNote')), findsOneWidget);
+  });
+
+  testWidgets('desktop: month table and side-by-side summary', (tester) async {
+    await openAt(tester, '/reports', size: const Size(1440, 900));
+    expect(find.byKey(const Key('monthTable')), findsOneWidget);
+    expect(find.byKey(const Key('month-2026-11')), findsOneWidget);
+    final net = tester.getRect(find.byKey(const Key('netProfitCard')));
+    final cmp = tester.getRect(find.byKey(const Key('reportComparison')));
+    expect(cmp.left, greaterThan(net.right), reason: 'side by side');
+    expect(cmp.top, net.top);
+  });
+
+  testWidgets('loading skeleton keeps the desktop layout', (tester) async {
+    await openAt(
+      tester,
+      '/reports',
+      size: const Size(1440, 900),
+      settle: false,
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('monthTable')), findsOneWidget);
+    final before = tester.getRect(find.byKey(const Key('reportComparison')));
+    await tester.pumpAndSettle();
+    final after = tester.getRect(find.byKey(const Key('reportComparison')));
+    expect(after.top, before.top);
+    expect(after.left, before.left);
+  });
 
   group('export files', () {
     const view = ReportView(

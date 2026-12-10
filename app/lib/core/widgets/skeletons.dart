@@ -495,18 +495,23 @@ class SkeletonLine extends StatelessWidget {
     required this.style,
     this.width,
     this.widthFactor = 0.8,
+    this.sample = '0',
   });
 
   final TextStyle style;
   final double? width;
   final double widthFactor;
 
+  /// Invisible text that sets the line's height. Use the same glyphs as the
+  /// real value when they come from a taller fallback font (e.g. '₹0').
+  final String sample;
+
   @override
   Widget build(BuildContext context) => SizedBox(
     width: width ?? double.infinity,
     child: Stack(
       children: [
-        Text('0', style: style.copyWith(color: Colors.transparent)),
+        Text(sample, style: style.copyWith(color: Colors.transparent)),
         Positioned.fill(
           child: Align(
             alignment: Alignment.centerLeft,

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,23 +20,28 @@ import '../../../../core/widgets/action_menu.dart';
 import '../../../../core/widgets/cards.dart';
 import '../../../../core/widgets/controls.dart';
 import '../../../../core/widgets/form_submit.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/page_layout.dart';
-import '../../../../core/widgets/skeletons.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../data/reports_repository_impl.dart';
 import '../../domain/reports.dart';
 import '../report_export.dart';
 import '../report_views.dart';
+import '../widgets/report_sections.dart';
 import '../widgets/report_view.dart';
 
-/// Reports = net profit (03-AppFlow §9): period chips → Sales (with tax) ·
-/// Purchases · Expenses · Net profit → by month (a chart of net profit or
-/// purchases, and a card per month) → product sales (the quantity and amount
-/// sold of each product in the period). Export (next to the dates) → PDF /
-/// Excel.
+/// Which monthly figure the trend chart shows.
+enum TrendSeries { net, sales, purchases, expenses }
+
+/// Reports = a business dashboard (03-AppFlow §9, 04-UI-UX §5.9):
+/// period (sheet on a phone, chips on a wider screen) + Export →
+/// net profit (Profit / Loss / Break-even) + Sales · Purchases · Expenses →
+/// sales vs costs bars → product mix donut (revenue / quantity) → monthly
+/// trend chart → month by month (cards on a phone, a table on a desktop).
 ///
-/// While loading, the same cards show with pulsing placeholders instead of
-/// the numbers, so nothing moves when the data arrives.
+/// Changing the period keeps the old numbers on screen, dimmed and marked
+/// "Updating…", until the new ones arrive; Export waits for them. The first
+/// load shows the same sections with placeholders, so nothing jumps.
 class NetProfitPage extends ConsumerStatefulWidget {
   const NetProfitPage({super.key});
 
@@ -49,12 +53,13 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
   ReportPeriod _period = ReportPeriod.thisMonth;
   DateRange _custom = const DateRange();
 
-  /// The chart shows net profit, or purchases, by month.
-  bool _chartPurchases = false;
+  ProductMetric _metric = ProductMetric.revenue;
+  TrendSeries _trend = TrendSeries.net;
 
   NetProfitReport? _data;
   SalesReport? _sales;
   Object? _error;
+  bool _loading = true;
   bool _exporting = false;
 
   /// Ignores answers to an older request.
@@ -73,7 +78,11 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
 
   Future<void> _load() async {
     final request = ++_request;
-    setState(() => _error = null);
+    // The old numbers stay (dimmed) until the new ones arrive.
+    setState(() {
+      _error = null;
+      _loading = true;
+    });
     try {
       final repo = ref.read(reportsRepositoryProvider);
       final range = _range;
@@ -86,42 +95,115 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
         setState(() {
           _data = results[0] as NetProfitReport;
           _sales = results[1] as SalesReport;
+          _loading = false;
         });
       }
     } on Failure catch (e) {
-      if (mounted && request == _request) setState(() => _error = e);
+      if (mounted && request == _request) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
     }
   }
 
+  List<(ReportPeriod, String)> _presets(AppLocalizations l) => [
+    (ReportPeriod.today, l.presetToday),
+    (ReportPeriod.last7Days, l.presetLast7Days),
+    (ReportPeriod.thisMonth, l.presetThisMonth),
+    (ReportPeriod.lastMonth, l.presetLastMonth),
+    (ReportPeriod.last3Months, l.presetLast3Months),
+    (ReportPeriod.thisYear, l.presetThisYear),
+    (ReportPeriod.custom, l.presetCustom),
+  ];
+
   Future<void> _choose(ReportPeriod p) async {
+    // The same preset again: nothing to fetch.
+    if (p == _period && p != ReportPeriod.custom) return;
+    var custom = _custom;
     if (p == ReportPeriod.custom) {
       final today = Ymd.parse(_today);
+      final last = DateTime(today.year, today.month, today.day);
+      final current = _period == ReportPeriod.custom ? _custom : _range;
       final picked = await showDateRangePicker(
         context: context,
         firstDate: DateTime(2020),
-        lastDate: DateTime(today.year, today.month, today.day),
+        lastDate: last,
+        initialDateRange: _pickerRange(current, last),
       );
       if (picked == null || !mounted) return;
+      if (picked.start.isAfter(picked.end) || picked.end.isAfter(last)) {
+        showMessage(context, context.l10n.invalidDateRange);
+        return;
+      }
       String ymd(DateTime d) =>
           Ymd.format(DateTime.utc(d.year, d.month, d.day));
-      _custom = DateRange(from: ymd(picked.start), to: ymd(picked.end));
+      custom = DateRange(from: ymd(picked.start), to: ymd(picked.end));
+      // The same custom range again: nothing to fetch.
+      if (_period == ReportPeriod.custom &&
+          custom.from == _custom.from &&
+          custom.to == _custom.to) {
+        return;
+      }
     }
     setState(() {
       _period = p;
-      _data = null;
-      _sales = null;
+      _custom = custom;
     });
     unawaited(_load());
+  }
+
+  /// The picker opens on the range on screen, if it fits the picker's
+  /// limits.
+  DateTimeRange? _pickerRange(DateRange r, DateTime last) {
+    if (r.from == null || r.to == null) return null;
+    final a = Ymd.parse(r.from!);
+    final b = Ymd.parse(r.to!);
+    final start = DateTime(a.year, a.month, a.day);
+    final end = DateTime(b.year, b.month, b.day);
+    if (start.isBefore(DateTime(2020)) || end.isAfter(last)) return null;
+    if (start.isAfter(end)) return null;
+    return DateTimeRange(start: start, end: end);
+  }
+
+  Future<void> _openPeriodSheet() async {
+    final l = context.l10n;
+    final picked = await showModalBottomSheet<ReportPeriod>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (p, label) in _presets(l))
+                ListTile(
+                  key: Key('period-${p.name}'),
+                  title: Text(label),
+                  trailing: _period == p
+                      ? Icon(Icons.check, color: sheet.tokens.primary)
+                      : null,
+                  selected: _period == p,
+                  onTap: () => Navigator.of(sheet).pop(p),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && mounted) await _choose(picked);
   }
 
   Future<void> _export({required bool pdf}) async {
     final data = _data;
     if (data == null) return;
     final l = context.l10n;
+    // Exactly what is on screen: the loaded report and its own dates.
     final view = netProfitView(l, data, sales: _sales);
     setState(() => _exporting = true);
     try {
-      final name = reportFileName('net-profit', '${_range.from}_${_range.to}');
+      final name = reportFileName('net-profit', '${data.from}_${data.to}');
       final generated = l.generatedOn(
         Fmt.dateTime(DateTime.now().toUtc().toIso8601String()),
       );
@@ -153,11 +235,67 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
     ref.onDataChanged({DataTag.reports}, () => unawaited(_load()));
     final l = context.l10n;
     final t = context.tokens;
+    final reduced = Motion.reduced(context);
+    // Placeholders only before the first answer; later loads keep the old
+    // numbers on screen.
     final data = _data;
     final sales = _sales;
+    final stale = _loading && data != null;
+    final canExport =
+        !_loading && !_exporting && _error == null && data != null;
     final range = _range;
-    final loading = data == null || sales == null;
-    final net = Decimal.tryParse(data?.netProfit ?? '0') ?? Decimal.zero;
+    final dates = range.from == null
+        ? ''
+        : periodText(range.from!, range.to ?? range.from!);
+    final presets = _presets(l);
+    final periodLabel = presets.firstWhere((e) => e.$1 == _period).$2;
+
+    final export = Builder(
+      builder: (anchor) => TextButton.icon(
+        key: const Key('reportExport'),
+        onPressed: canExport
+            ? () => showActionMenu(
+                anchor,
+                groups: [
+                  [
+                    ActionMenuItem(
+                      icon: Icons.picture_as_pdf_outlined,
+                      label: l.exportPdf,
+                      onSelected: () => _export(pdf: true),
+                    ),
+                    ActionMenuItem(
+                      icon: Icons.table_view_outlined,
+                      label: l.exportExcel,
+                      onSelected: () => _export(pdf: false),
+                    ),
+                  ],
+                ],
+              )
+            : null,
+        icon: const Icon(Icons.ios_share, size: 18),
+        label: Text(l.export),
+      ),
+    );
+
+    final datesLine = Row(
+      key: const Key('reportDates'),
+      children: [
+        Flexible(
+          child: Text(
+            dates,
+            style: AppTypography.caption.copyWith(color: t.textSecondary),
+          ),
+        ),
+        if (stale) ...[
+          const SizedBox(width: Space.s2),
+          Text(
+            l.reportUpdating,
+            key: const Key('reportUpdating'),
+            style: AppTypography.caption.copyWith(color: t.primary),
+          ),
+        ],
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -166,169 +304,176 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
         title: Text(l.navReports),
         actions: const [AppBarActions()],
       ),
-      body: PageBody(
-        maxWidth: 960,
-        onRefresh: _load,
-        children: [
-          Wrap(
-            key: const Key('reportPeriods'),
-            spacing: Space.s2,
-            children: [
-              for (final (p, label) in [
-                (ReportPeriod.today, l.presetToday),
-                (ReportPeriod.last7Days, l.presetLast7Days),
-                (ReportPeriod.thisMonth, l.presetThisMonth),
-                (ReportPeriod.lastMonth, l.presetLastMonth),
-                (ReportPeriod.last3Months, l.presetLast3Months),
-                (ReportPeriod.thisYear, l.presetThisYear),
-                (ReportPeriod.custom, l.presetCustom),
-              ])
-                CompactChoiceChip(
-                  key: Key('period-${p.name}'),
-                  label: label,
-                  selected: _period == p,
-                  onSelected: (_) => _choose(p),
-                ),
-            ],
-          ),
-          // The dates · Export (PDF / Excel). Export sits here, not in the
-          // app bar, so the title has room on a phone.
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  range.from == null
-                      ? ''
-                      : periodText(range.from!, range.to ?? range.from!),
-                  style: AppTypography.caption.copyWith(color: t.textSecondary),
-                ),
-              ),
-              Builder(
-                builder: (anchor) => TextButton.icon(
-                  key: const Key('reportExport'),
-                  onPressed: data == null || _exporting
-                      ? null
-                      : () => showActionMenu(
-                          anchor,
-                          groups: [
-                            [
-                              ActionMenuItem(
-                                icon: Icons.picture_as_pdf_outlined,
-                                label: l.exportPdf,
-                                onSelected: () => _export(pdf: true),
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final compact = box.maxWidth < Breakpoints.medium;
+          final wide = box.maxWidth >= Breakpoints.expanded;
+
+          final toolbar = compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: OutlinedButton.icon(
+                              key: const Key('reportPeriods'),
+                              onPressed: _openPeriodSheet,
+                              icon: const Icon(Icons.date_range, size: 18),
+                              label: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      periodLabel,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const Icon(Icons.arrow_drop_down, size: 20),
+                                ],
                               ),
-                              ActionMenuItem(
-                                icon: Icons.table_view_outlined,
-                                label: l.exportExcel,
-                                onSelected: () => _export(pdf: false),
-                              ),
-                            ],
-                          ],
+                            ),
+                          ),
                         ),
-                  icon: const Icon(Icons.ios_share, size: 18),
-                  label: Text(l.export),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.s2),
-          if (_error != null)
-            ErrorState(message: failureText(context, _error!), onRetry: _load)
-          else ...[
-            KpiRow(
-              children: [
-                KpiChip(
-                  icon: Icons.trending_up,
-                  label: l.salesWithTax,
-                  value: Fmt.money(data?.sales),
-                  tint: KpiTint.sky,
-                  loading: loading,
-                ),
-                KpiChip(
-                  icon: Icons.shopping_cart_outlined,
-                  label: l.purchases,
-                  value: Fmt.money(data?.purchases),
-                  tint: KpiTint.rose,
-                  loading: loading,
-                ),
-                KpiChip(
-                  icon: Icons.receipt_long_outlined,
-                  label: l.reportExpenses,
-                  value: Fmt.money(data?.expenses),
-                  tint: KpiTint.amber,
-                  loading: loading,
-                ),
-                KpiChip(
-                  key: const Key('netProfitChip'),
-                  icon: Icons.savings_outlined,
-                  label: l.netProfit,
-                  value: Fmt.money(data?.netProfit),
-                  tint: net < Decimal.zero ? KpiTint.rose : KpiTint.green,
-                  loading: loading,
-                ),
-              ],
-            ),
-            SectionHeader(l.productSales),
-            AppCard(
-              key: const Key('productSales'),
-              child: loading
-                  ? Column(
-                      children: [
-                        const _ProductRow(row: null),
-                        Divider(height: 1, color: t.border),
-                        const _ProductRow(row: null),
-                      ],
-                    )
-                  : sales.byProduct.isEmpty
-                  ? _Empty(l.noReportData)
-                  : Column(
-                      children: [
-                        for (final (i, p) in sales.byProduct.indexed) ...[
-                          if (i > 0) Divider(height: 1, color: t.border),
-                          _ProductRow(row: p),
-                        ],
+                        export,
                       ],
                     ),
+                    const SizedBox(height: Space.s1),
+                    datesLine,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      key: const Key('reportPeriods'),
+                      spacing: Space.s2,
+                      runSpacing: Space.s1,
+                      children: [
+                        for (final (p, label) in presets)
+                          CompactChoiceChip(
+                            key: Key('period-${p.name}'),
+                            label: label,
+                            selected: _period == p,
+                            onSelected: (_) => _choose(p),
+                          ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Expanded(child: datesLine),
+                        export,
+                      ],
+                    ),
+                  ],
+                );
+
+          final net = ReportNetCard(
+            key: const Key('netProfitCard'),
+            net: data?.netProfit,
+          );
+          final kpis = KpiRow(
+            children: [
+              KpiChip(
+                icon: Icons.trending_up,
+                label: l.salesWithTax,
+                value: Fmt.money(data?.sales),
+                tint: KpiTint.sky,
+                loading: data == null,
+              ),
+              KpiChip(
+                icon: Icons.shopping_cart_outlined,
+                label: l.purchases,
+                value: Fmt.money(data?.purchases),
+                tint: KpiTint.rose,
+                loading: data == null,
+              ),
+              KpiChip(
+                icon: Icons.receipt_long_outlined,
+                label: l.reportExpenses,
+                value: Fmt.money(data?.expenses),
+                tint: KpiTint.amber,
+                loading: data == null,
+              ),
+            ],
+          );
+          final comparison = ReportComparison(
+            key: const Key('reportComparison'),
+            data: data,
+          );
+
+          final content = <Widget>[
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        net,
+                        const SizedBox(height: Space.s3),
+                        kpis,
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.s4),
+                  Expanded(child: comparison),
+                ],
+              )
+            else ...[
+              net,
+              const SizedBox(height: Space.s3),
+              kpis,
+              const SizedBox(height: Space.s3),
+              comparison,
+            ],
+            SectionHeader(l.productSales),
+            ReportProductMix(
+              sales: sales,
+              metric: _metric,
+              onMetric: (m) => setState(() => _metric = m),
+              wide: wide,
             ),
-            SectionHeader(l.byMonth),
+            SectionHeader(l.monthlyTrend),
             Wrap(
               key: const Key('chartSeries'),
               spacing: Space.s2,
+              runSpacing: Space.s1,
               children: [
-                for (final (purchases, label) in [
-                  (false, l.netProfit),
-                  (true, l.purchases),
+                for (final (s, label) in [
+                  (TrendSeries.net, l.netProfit),
+                  (TrendSeries.sales, l.salesWithTax),
+                  (TrendSeries.purchases, l.purchases),
+                  (TrendSeries.expenses, l.reportExpenses),
                 ])
                   CompactChoiceChip(
-                    key: Key(
-                      purchases ? 'chartSeries-purchases' : 'chartSeries-net',
-                    ),
+                    key: Key('chartSeries-${s.name}'),
                     label: label,
-                    selected: _chartPurchases == purchases,
-                    onSelected: (_) =>
-                        setState(() => _chartPurchases = purchases),
+                    selected: _trend == s,
+                    onSelected: (_) => setState(() => _trend = s),
                   ),
               ],
             ),
             const SizedBox(height: Space.s2),
             AppCard(
               key: const Key('reportChart'),
-              child: loading
+              child: data == null
                   ? const _ChartPlaceholder()
                   : data.monthly.isEmpty
                   ? _Empty(l.noReportData)
                   : ReportBarChart(
                       chart: ReportChart(
-                        title: _chartPurchases ? l.purchases : l.netProfit,
+                        title: _trendLabel(l),
                         kind: ReportChartKind.bars,
                         points: [
                           for (final m in data.monthly)
                             (
                               Fmt.month(m.month),
-                              double.tryParse(
-                                    _chartPurchases ? m.purchases : m.netProfit,
-                                  ) ??
-                                  0,
+                              double.tryParse(_trendValue(m)) ?? 0,
                             ),
                         ],
                         valueText: (v) => Fmt.money(v.toStringAsFixed(2)),
@@ -336,181 +481,81 @@ class _NetProfitPageState extends ConsumerState<NetProfitPage> {
                       ),
                     ),
             ),
-            const SizedBox(height: Space.s3),
-            // Newest month first; a card per month (no wide table).
-            if (loading)
+            SectionHeader(l.byMonth),
+            if (data != null && data.monthly.isEmpty)
+              AppCard(child: _Empty(l.noReportData))
+            else if (wide)
+              ReportMonthTable(months: data?.monthly.reversed.toList())
+            else if (data == null)
               for (var i = 0; i < 2; i++) ...[
                 if (i > 0) const SizedBox(height: Space.s2),
-                const _MonthCard(month: null),
+                const ReportMonthCard(month: null),
               ]
             else
+              // Newest month first.
               for (final (i, m) in data.monthly.reversed.indexed) ...[
                 if (i > 0) const SizedBox(height: Space.s2),
-                _MonthCard(month: m),
+                ReportMonthCard(month: m),
               ],
-          ],
-          const SizedBox(height: Space.s6),
-        ],
-      ),
-    );
-  }
-}
+          ];
 
-/// One month: name and net profit, then Sales · Purchases · Expenses.
-/// [month] null = loading (same card, placeholders for the text).
-class _MonthCard extends StatelessWidget {
-  const _MonthCard({required this.month});
-
-  final MonthProfit? month;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final t = context.tokens;
-    final m = month;
-    final net = Decimal.tryParse(m?.netProfit ?? '0') ?? Decimal.zero;
-
-    Widget figure(String label, String? value) => Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: t.textTertiary),
-          ),
-          const SizedBox(height: 2),
-          if (value == null)
-            SkeletonLine(style: AppTypography.bodyStrong, widthFactor: 0.7)
-          else
-            Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                // Full line height even when the amount shrinks to fit.
-                Text(
-                  '0',
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: Colors.transparent,
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    Fmt.money(value),
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: t.textPrimary,
-                      fontFeatures: AppTypography.tabular,
+          return PageBody(
+            maxWidth: 1200,
+            onRefresh: _load,
+            children: [
+              toolbar,
+              // A thin bar while a new period loads; the slot is always
+              // there so nothing shifts.
+              SizedBox(
+                height: 4,
+                child: stale && !reduced
+                    ? const LinearProgressIndicator(
+                        key: Key('reportProgress'),
+                        minHeight: 2,
+                      )
+                    : null,
+              ),
+              const SizedBox(height: Space.s2),
+              if (_error != null)
+                ErrorState(
+                  message: failureText(context, _error!),
+                  onRetry: _load,
+                )
+              else
+                Semantics(
+                  // Screen readers hear that the numbers are being updated.
+                  liveRegion: stale,
+                  child: AnimatedOpacity(
+                    key: const Key('reportContent'),
+                    opacity: stale ? 0.55 : 1,
+                    duration: reduced ? Duration.zero : Motion.base,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: content,
                     ),
                   ),
                 ),
-              ],
-            ),
-        ],
-      ),
-    );
-
-    return AppCard(
-      key: m == null ? null : Key('month-${m.month}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              if (m == null)
-                SkeletonLine(style: AppTypography.title, width: 90)
-              else
-                Text(
-                  Fmt.month(m.month),
-                  style: AppTypography.title.copyWith(color: t.textPrimary),
-                ),
-              const Spacer(),
-              if (m == null)
-                SkeletonLine(style: AppTypography.title, width: 80)
-              else
-                Text(
-                  Fmt.money(m.netProfit),
-                  style: AppTypography.title.copyWith(
-                    color: net < Decimal.zero ? t.error : t.success,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
+              const SizedBox(height: Space.s6),
             ],
-          ),
-          const SizedBox(height: Space.s3),
-          Row(
-            children: [
-              figure(l.salesWithTax, m?.sales),
-              const SizedBox(width: Space.s3),
-              figure(l.purchases, m?.purchases),
-              const SizedBox(width: Space.s3),
-              figure(l.reportExpenses, m?.expenses),
-            ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
-}
 
-/// One product: its name, then the quantity sold and its amount.
-/// [row] null = loading.
-class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.row});
+  String _trendLabel(AppLocalizations l) => switch (_trend) {
+    TrendSeries.net => l.netProfit,
+    TrendSeries.sales => l.salesWithTax,
+    TrendSeries.purchases => l.purchases,
+    TrendSeries.expenses => l.reportExpenses,
+  };
 
-  final ProductSales? row;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final p = row;
-    return Padding(
-      key: p == null ? null : Key('productSales-${p.productId}'),
-      padding: const EdgeInsets.symmetric(vertical: Space.s2),
-      child: Row(
-        children: [
-          Expanded(
-            child: p == null
-                ? SkeletonLine(style: AppTypography.bodyStrong, width: 120)
-                : Text(
-                    p.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: t.textPrimary,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: Space.s3),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (p == null) ...[
-                SkeletonLine(style: AppTypography.bodyStrong, width: 60),
-                SkeletonLine(style: AppTypography.caption, width: 80),
-              ] else ...[
-                Text(
-                  Fmt.count(p.quantity),
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: t.textPrimary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-                Text(
-                  Fmt.money(p.amount),
-                  style: AppTypography.caption.copyWith(
-                    color: t.textSecondary,
-                    fontFeatures: AppTypography.tabular,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  String _trendValue(MonthProfit m) => switch (_trend) {
+    TrendSeries.net => m.netProfit,
+    TrendSeries.sales => m.sales,
+    TrendSeries.purchases => m.purchases,
+    TrendSeries.expenses => m.expenses,
+  };
 }
 
 /// The chart card while loading: a few pulsing bars of the chart's height.

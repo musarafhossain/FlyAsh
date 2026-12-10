@@ -1833,4 +1833,45 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get actions => 'অ্যাকশন';
+
+  @override
+  String get reportLoss => 'ক্ষতি';
+
+  @override
+  String get reportBreakEven => 'লাভ-ক্ষতি নেই';
+
+  @override
+  String get netProfitFormula => 'বিক্রি (ট্যাক্স সহ) − কেনা − খরচ';
+
+  @override
+  String get reportComparison => 'বিক্রি বনাম খরচ';
+
+  @override
+  String get revenue => 'আয়';
+
+  @override
+  String get reportShare => 'অংশ';
+
+  @override
+  String get reportOthers => 'অন্যান্য';
+
+  @override
+  String get mixedUnitsNote =>
+      'প্রোডাক্টগুলোর একক আলাদা, তাই এই অংশগুলো শুধু সংখ্যার তুলনা।';
+
+  @override
+  String get monthlyTrend => 'মাসিক ট্রেন্ড';
+
+  @override
+  String get reportMonth => 'মাস';
+
+  @override
+  String get reportPeriod => 'সময়';
+
+  @override
+  String get reportUpdating => 'আপডেট হচ্ছে…';
+
+  @override
+  String get invalidDateRange =>
+      'শুরুর তারিখ শেষের তারিখের আগে বা একই দিন, আর আজকের পরে নয়।';
 }

@@ -350,17 +350,37 @@ Since 2026-11-16 Reports is one screen: the net profit report (the list of six r
 
 ```
 Reports (/reports) = Net profit (app bar title: "Reports", like the sidebar)
- ├─ Period chips: Today · Last 7 days (today and the 6 days before) · This month (default) · Last month · Last 3 months (this month and the 2 before, from the 1st) · This year · Custom (date range picker)
- ├─ The dates · Export → PDF / Excel with a Purchases column (made on the device; share / print / save; downloaded on the web)
- ├─ 4 stat cards: Sales (with tax) · Purchases · Expenses · Net profit (red tint when a loss)
- ├─ Product sales: one card, a row per product sold in the period, highest amount first: name · quantity (e.g. 12,400) · amount (before tax). "No data" when nothing was sold
- ├─ By month: chips Net profit · Purchases pick the chart; bar chart per month (losses red, under a zero line; tap a bar for its value)
- │            then a card per month, newest first: month · net profit (green / red), and Sales · Purchases · Expenses
- ├─ Loading: the same chips, cards, chart card and two month cards, two product rows, with pulsing placeholders where the numbers go (nothing moves when the data arrives)
- └─ Pull to refresh; any data change (sale, delivery, payment, expense …) reloads it
+ ├─ Period: phone (< 600 dp) = one "📅 This month ▾" button that opens a sheet with the 7 presets (tick on the current one);
+ │          tablet / desktop = the same 7 as chips: Today · Last 7 days (today and the 6 days before) · This month (default) ·
+ │          Last month · Last 3 months (this month and the 2 before, from the 1st) · This year · Custom (date range picker)
+ │          Picking the period already on screen (or the same custom range) does nothing; a custom range must end by today
+ │          and start before it ends ("Invalid date range" otherwise). Only the newest request's answer is shown.
+ ├─ The dates (+ "Updating…" while a new period loads) · Export → PDF / Excel with a Purchases column (made on the device;
+ │          share / print / save; downloaded on the web). Export is off while loading, while stale and on error, so the file
+ │          is always exactly the report on screen.
+ ├─ Net profit card (large): amount + badge Profit (green) / Loss (red) / Break-even (neutral)
+ ├─ 3 KPI chips (Home style): Sales (with tax) · Purchases · Expenses
+ ├─ Comparison: Sales vs Purchases vs Expenses as horizontal bars (longest = 100 %)
+ │   (desktop ≥ 1024 dp: net card + chips on the left, comparison on the right)
+ ├─ Product sales: chips Revenue · Quantity → a donut of the top 5 products + "Others", then a row per product sold
+ │   (name · quantity · amount before tax · share %), highest first. More than 5 products → an "Others · N" legend under the
+ │   donut. Products with different units → a note that the Quantity donut mixes units. No sales → no donut, "No data".
+ ├─ Monthly trend: chips Net profit · Sales · Purchases · Expenses pick the bar chart (losses red, under a zero line; tap a bar)
+ ├─ By month, newest first: phone / tablet = a card per month (month · net profit, then Sales · Purchases · Expenses);
+ │   desktop = one table (Month · Sales · Purchases · Expenses · Net profit)
+ ├─ Loading (first time): the same sections with placeholders of the loaded size (net card, chips, bars, donut, two product
+ │   rows, chart, two month cards / table rows), so nothing moves. Later loads keep the old numbers at 55 % opacity with a thin
+ │   progress bar (no bar with reduced motion). Error → the error card with Retry.
+ └─ Pull to refresh; any data change (sale, delivery, payment, purchase, expense …) reloads it
 ```
 
-Net profit = sales with tax (delivered in the period) − purchases (full total by purchase date) − expenses.
+**Net profit = sales with tax (delivered in the period) − purchases (full total by purchase date) − expenses.** The formula is unchanged; its limits:
+
+- Tax (GST) and transport charged on the sale are counted in Sales, so they appear as income although tax is owed to the government.
+- Purchases are counted in full on their purchase date, not when the material is used (no cost of goods sold / stock valuation), so a month with a big purchase looks worse and the next months look better.
+- Paid and unpaid amounts are mixed: an unpaid sale still counts as income, an unpaid purchase as a cost (accrual, not cash).
+
+**Why Sales (with tax) can differ from the product rows' total.** Product rows are the line amounts before tax, before the sale's discount and without transport. Sales (with tax) is the invoice total: lines − discount + transport + tax. Example (Nov–Dec 2026 data): product rows were ₹236 more than Sales because the discounts were ₹266 (Nov ₹216 + Dec ₹50), transport ₹30 and tax ₹0 (266 − 30 = 236). Nothing is missing; the numbers measure different things.
 
 ## 10. Users & Profile
 

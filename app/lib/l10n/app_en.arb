@@ -952,5 +952,18 @@
   "noDeliveriesMatch": "No deliveries match these filters",
   "fullyDelivered": "Fully delivered",
   "product": "Product",
-  "actions": "Actions"
+  "actions": "Actions",
+  "reportLoss": "Loss",
+  "reportBreakEven": "Break-even",
+  "netProfitFormula": "Sales (with tax) − Purchases − Expenses",
+  "reportComparison": "Sales vs costs",
+  "revenue": "Revenue",
+  "reportShare": "Share",
+  "reportOthers": "Others",
+  "mixedUnitsNote": "Products use different units, so these shares compare raw quantities only.",
+  "monthlyTrend": "Monthly trend",
+  "reportMonth": "Month",
+  "reportPeriod": "Period",
+  "reportUpdating": "Updating…",
+  "invalidDateRange": "Pick a start date on or before the end date, not after today."
 }

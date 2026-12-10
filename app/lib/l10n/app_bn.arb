@@ -579,5 +579,18 @@
   "noDeliveriesMatch": "এই ফিল্টারে কোনো ডেলিভারি নেই",
   "fullyDelivered": "পুরো ডেলিভারি হয়েছে",
   "product": "প্রোডাক্ট",
-  "actions": "অ্যাকশন"
+  "actions": "অ্যাকশন",
+  "reportLoss": "ক্ষতি",
+  "reportBreakEven": "লাভ-ক্ষতি নেই",
+  "netProfitFormula": "বিক্রি (ট্যাক্স সহ) − কেনা − খরচ",
+  "reportComparison": "বিক্রি বনাম খরচ",
+  "revenue": "আয়",
+  "reportShare": "অংশ",
+  "reportOthers": "অন্যান্য",
+  "mixedUnitsNote": "প্রোডাক্টগুলোর একক আলাদা, তাই এই অংশগুলো শুধু সংখ্যার তুলনা।",
+  "monthlyTrend": "মাসিক ট্রেন্ড",
+  "reportMonth": "মাস",
+  "reportPeriod": "সময়",
+  "reportUpdating": "আপডেট হচ্ছে…",
+  "invalidDateRange": "শুরুর তারিখ শেষের তারিখের আগে বা একই দিন, আর আজকের পরে নয়।"
 }

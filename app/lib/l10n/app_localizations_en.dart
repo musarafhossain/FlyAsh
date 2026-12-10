@@ -1844,4 +1844,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actions => 'Actions';
+
+  @override
+  String get reportLoss => 'Loss';
+
+  @override
+  String get reportBreakEven => 'Break-even';
+
+  @override
+  String get netProfitFormula => 'Sales (with tax) − Purchases − Expenses';
+
+  @override
+  String get reportComparison => 'Sales vs costs';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get reportShare => 'Share';
+
+  @override
+  String get reportOthers => 'Others';
+
+  @override
+  String get mixedUnitsNote =>
+      'Products use different units, so these shares compare raw quantities only.';
+
+  @override
+  String get monthlyTrend => 'Monthly trend';
+
+  @override
+  String get reportMonth => 'Month';
+
+  @override
+  String get reportPeriod => 'Period';
+
+  @override
+  String get reportUpdating => 'Updating…';
+
+  @override
+  String get invalidDateRange =>
+      'Pick a start date on or before the end date, not after today.';
 }

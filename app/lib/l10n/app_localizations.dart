@@ -3449,6 +3449,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Actions'**
   String get actions;
+
+  /// No description provided for @reportLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss'**
+  String get reportLoss;
+
+  /// No description provided for @reportBreakEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Break-even'**
+  String get reportBreakEven;
+
+  /// No description provided for @netProfitFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (with tax) − Purchases − Expenses'**
+  String get netProfitFormula;
+
+  /// No description provided for @reportComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales vs costs'**
+  String get reportComparison;
+
+  /// No description provided for @revenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue'**
+  String get revenue;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get reportShare;
+
+  /// No description provided for @reportOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get reportOthers;
+
+  /// No description provided for @mixedUnitsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Products use different units, so these shares compare raw quantities only.'**
+  String get mixedUnitsNote;
+
+  /// No description provided for @monthlyTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly trend'**
+  String get monthlyTrend;
+
+  /// No description provided for @reportMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get reportMonth;
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get reportPeriod;
+
+  /// No description provided for @reportUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get reportUpdating;
+
+  /// No description provided for @invalidDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a start date on or before the end date, not after today.'**
+  String get invalidDateRange;
 }
 
 class _AppLocalizationsDelegate
